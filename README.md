@@ -1,40 +1,60 @@
 # 🇧🇷 Cidadão BR — Portal de Cidadania Ativa
 
-App em um único arquivo HTML (`index.html`), 100% client-side (sem servidor e sem chave de API), criado para facilitar o exercício prático da cidadania no Brasil — da política ao dia a dia.
+Portal de cidadania 100% client-side (sem servidor pago e sem chave de API) para facilitar o exercício prático da cidadania no Brasil — da política ao dia a dia.
 
-> **Objetivo:** reunir em um só lugar informações confiáveis, leis diretas ao ponto, canais que realmente respondem e geradores de cobrança/crítica pública para que qualquer cidadão consiga exercer seus direitos sem depender de favor.
+👉 **Acesse online (sem precisar baixar nada):** https://willehelm213.github.io/cidadao-br/
+
+> **Objetivo:** reunir em um só lugar dados oficiais, leis diretas ao ponto, canais que realmente respondem e geradores de cobrança/crítica pública para qualquer cidadão exercer seus direitos sem depender de favor.
 
 ---
 
 ## Como usar
 
-Basta abrir o arquivo [`index.html`](./index.html) diretamente no navegador (computador ou celular) ou ativar o GitHub Pages do repositório.  
-Não precisa de servidor, instalação ou cadastro.
+- **Online (recomendado):** abra https://willehelm213.github.io/cidadao-br/ no navegador ou salve na tela inicial do celular.
+- **Local (.zip):** baixe o repositório e abra o [`index.html`](./index.html) no navegador (com fallback automático para carregar os JSONs da pasta `data/` via GitHub Pages mesmo aberto em `file://`).
 
 ---
 
-## Módulos do Portal (v7)
+## Estrutura do repositório
+
+| Caminho | Descrição |
+| --- | --- |
+| `index.html` | App completo do Portal de Cidadania (Menu Inicial + 6 módulos) |
+| `data/eleitos/<UF>.json` | Base oficial do TSE com **5.568 municípios** (Prefeitos, Vices e **58.174 Vereadores** de 2024) + **27 Governadores, Vices e Deputados Estaduais/Distritais** (2022) — 1,90 MB total |
+| `data/orgaos-uf.json` | Links oficiais diretos de Governo, Assembleia Legislativa, TCE, MP Estadual e Defensoria Pública das 27 UFs |
+
+---
+
+## Módulos do Portal
 
 - **🏠 Menu Inicial (Hub) + Busca Rápida:** guia *"Por que exercer a cidadania na prática?"*, busca instantânea por problema (*internet/SVA, barulho, escola, SUS, banco, prefeito...*) e atalho direto para **Meus Protocolos e Prazos**.
-- **🏛️ Política & Poder:** representantes federais ao vivo (Câmara e Senado), canais locais (TSE/CGU), diagnóstico da cidade (IBGE + Banco Central), e-mail em lote para parlamentares e gerador de pedidos oficiais (LAI, Ouvidoria e MP/TC) com controle de prazos e lembretes `.ics`.
-- **⚖️ Direitos do Dia a Dia:** guias rápidos e gerador de reclamações fundamentadas em lei para **Consumidor & Internet (SVA/Anatel/Procon)**, **Trabalho (CLT/MPT)**, **Saúde (SUS/ANS)** e **Moradia/Serviços (Banco Central/ANEEL)**.
+- **🏛️ Política & Poder:** Prefeito, Vice, Vereadores, Governador e Dep. Estaduais (TSE local), Deputados Federais e Senadores ao vivo (Câmara e Senado), Diagnóstico da cidade (IBGE + Banco Central + **SIOPS Saúde 15%** + **SIOPE Educação 25%**), e-mail em lote e pedidos oficiais (LAI, Ouvidoria, MP/TC) com controle de prazos e lembretes `.ics`.
+- **⚖️ Direitos do Dia a Dia:** guias práticos e gerador de reclamações fundamentadas em lei para **Consumidor & Internet (SVA/Anatel/Procon)**, **Trabalho (CLT/MPT)**, **Saúde (SUS/ANS)** e **Moradia/Serviços (Banco Central/ANEEL)**.
 - **🤝 Convivência & Comunidade:** Escada da Resolução de conflitos, regras reais sobre barulho (art. 42 LCP), lixo/terreno baldio, trânsito/pedestre e gerador de avisos/mediação educada para WhatsApp, síndico ou prefeitura.
 - **🎓 Educação & Universidades:** fiscalização de escolas públicas (PDDE/PNAE/Conselho Escolar), Institutos Federais e Universidades (Fala.BR/MEC/e-MEC/QEdu) e direitos em instituições privadas (Lei 9.870/99), com gerador de cobrança educacional.
 - **🏥 Cuidados & Emergência:** discagem em 1 toque (190, 192, 193, 199, 188, 180, 100, 136, 1331, 151), checklist preventivo salvo no aparelho (Registrato, 2FA, Gov.br, revisão de faturas) e guia de ação rápida contra golpes do Pix (MED).
-- **📢 Mural de Críticas Públicas:** estruturador de críticas regionais baseadas em fatos, com exportação em texto pronto, compartilhamento no WhatsApp e **gerador de Card PNG (1080×1080)** direto no navegador.
+- **📢 Mural de Críticas Públicas:** estruturador de críticas regionais baseadas em fatos, com texto pronto, compartilhamento no WhatsApp e **gerador de Card PNG (1080×1080)** direto no navegador.
 
 ---
 
-## Fontes de dados ao vivo
+## Fontes de dados
 
-- **IBGE** (Localidades, Censo e Indicadores Municipais)
-- **Câmara dos Deputados** (Deputados, Despesas CEAP e Proposições)
-- **Senado Federal** (Senadores em exercício)
-- **Banco Central do Brasil — SGS** (Selic, IPCA, Dólar PTAX, Desocupação e Dívida Bruta)
+- **Ao vivo no navegador (APIs abertas):** Câmara dos Deputados, Senado Federal, IBGE, Banco Central (SGS), **SIOPS (Min. da Saúde — piso 15%)** e **SIOPE (FNDE — piso 25%)**.
+- **Base estática no GitHub (`data/`):** Dados Abertos do TSE (`consulta_cand_2024` e `consulta_cand_2022`) e diretório oficial dos 27 estados.
 
 ---
 
 ## Changelog
+
+### v7.3
+- **Correção para uso via `.zip` (`file://`):** `getTseUf()` e `getOrgaosUf()` agora usam fallback automático para `https://willehelm213.github.io/cidadao-br/data/` quando abertos direto por duplo clique (`file://`), evitando bloqueio de CORS local do navegador.
+- Atualização completa do `README.md` com estrutura de `data/` e link do GitHub Pages.
+
+### v7.2
+- **TSE (Prefeitos, Vices, Vereadores 2024 + Governadores e Dep. Estaduais 2022):** base oficial filtrada em `data/eleitos/<UF>.json` (5.568 municípios e 58.174 vereadores em 1,90 MB) integrada direto na aba **Representantes**.
+- **Diretório oficial das 27 UFs (`data/orgaos-uf.json`):** links diretos para Governo, Assembleia, TCE, MP Estadual e Defensoria (substituindo buscas genéricas no Google).
+- **SIOPS (Min. da Saúde) ao vivo:** exibição do % real aplicado em Saúde (piso de 15% — LC 141/2012) em **Diagnóstico**, **Metas** e textos de cobrança.
+- **SIOPE (FNDE) ao vivo:** exibição do % real aplicado em Educação (piso de 25% — Art. 212 CF) em **Diagnóstico**, **Metas** e textos de cobrança.
 
 ### v7 — Portal de Cidadania Ativa
 - Transformação em portal modular com **Menu Inicial (Hub)**, manifesto *"Por que exercer a cidadania?"* e **Busca Rápida por problema**.

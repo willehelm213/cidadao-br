@@ -1096,25 +1096,36 @@ function normMunKey(s) {
         .trim();
 }
 
+const GH_DATA_BASE = 'https://willehelm213.github.io/cidadao-br/data';
+
+async function fetchLocalOrGhJson(relPath) {
+    const urls = location.protocol === 'file:'
+        ? [`${GH_DATA_BASE}/${relPath}`, `./data/${relPath}`]
+        : [`./data/${relPath}`, `${GH_DATA_BASE}/${relPath}`];
+    for (const u of urls) {
+        try {
+            const r = await fetch(u);
+            if (r.ok) return await r.json();
+        } catch (_) {}
+    }
+    return null;
+}
+
 async function getOrgaosUf() {
     if (orgaosUfCache) return orgaosUfCache;
-    try {
-        const r = await fetch('./data/orgaos-uf.json');
-        if (r.ok) orgaosUfCache = await r.json();
-    } catch (_) {}
+    const j = await fetchLocalOrGhJson('orgaos-uf.json');
+    if (j) orgaosUfCache = j;
     return orgaosUfCache || {};
 }
 
 async function getTseUf(uf) {
     if (!uf) return null;
     if (tseCache[uf]) return tseCache[uf];
-    try {
-        const r = await fetch(`./data/eleitos/${encodeURIComponent(uf)}.json`);
-        if (r.ok) {
-            tseCache[uf] = await r.json();
-            return tseCache[uf];
-        }
-    } catch (_) {}
+    const j = await fetchLocalOrGhJson(`eleitos/${encodeURIComponent(uf)}.json`);
+    if (j) {
+        tseCache[uf] = j;
+        return j;
+    }
     return null;
 }
 
