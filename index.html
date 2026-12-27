@@ -459,10 +459,11 @@ Nome, cidade e UF:</textarea>
             </details>
 
             <details>
-                <summary>Por que Prefeitos e Vereadores não carregam automático aqui?</summary>
+                <summary>De onde vêm Prefeitos, Vereadores, Saúde (SIOPS) e Educação (SIOPE)?</summary>
                 <div class="body">
-                    Este aplicativo roda 100% no seu navegador sem servidor pago. Câmara Federal, Senado, Banco Central e IBGE oferecem APIs públicas abertas que funcionam direto no celular.<br><br>
-                    Já os 5.570 prefeitos e mais de 58 mil vereadores não possuem uma API aberta unificada liberada para navegadores. Por isso, na aba <strong>Representantes</strong>, o app te dá o atalho direto para a página oficial do TSE (DivulgaCand) e do Portal da Transparência da sua cidade.
+                    Este app roda 100% no seu navegador sem servidor pago:<br><br>
+                    • <strong>Dados ao vivo (APIs abertas):</strong> Câmara dos Deputados, Senado Federal, IBGE, Banco Central (SGS), <strong>SIOPS</strong> (piso 15% de Saúde — Min. da Saúde) e <strong>SIOPE</strong> (piso 25% de Educação — FNDE).<br><br>
+                    • <strong>Base estática no GitHub (<code>data/</code>):</strong> Prefeitos, Vices, Vereadores (TSE 2024), Governadores e Deputados Estaduais (TSE 2022), além dos links oficiais dos 27 TCEs, MPs, Assembleias e Defensorias — baixados dos Dados Abertos do TSE para carregar em milissegundos sem depender de API bloqueada.
                 </div>
             </details>
         </div>
@@ -1082,20 +1083,104 @@ async function onMunChange() {
 }
 
 // ==================== 4. ABA REPRESENTANTES ====================
-function renderLocalRepBox(uf, mun) {
+const tseCache = {};
+let orgaosUfCache = null;
+
+function normMunKey(s) {
+    return String(s || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/['’]/g, '')
+        .toUpperCase()
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+async function getOrgaosUf() {
+    if (orgaosUfCache) return orgaosUfCache;
+    try {
+        const r = await fetch('./data/orgaos-uf.json');
+        if (r.ok) orgaosUfCache = await r.json();
+    } catch (_) {}
+    return orgaosUfCache || {};
+}
+
+async function getTseUf(uf) {
+    if (!uf) return null;
+    if (tseCache[uf]) return tseCache[uf];
+    try {
+        const r = await fetch(`./data/eleitos/${encodeURIComponent(uf)}.json`);
+        if (r.ok) {
+            tseCache[uf] = await r.json();
+            return tseCache[uf];
+        }
+    } catch (_) {}
+    return null;
+}
+
+async function renderLocalRepBox(uf, mun) {
     const box = $('localRepBox');
     if (!uf) { box.innerHTML = 'Selecione seu estado e cidade no topo.'; return; }
     const munId = munMap[mun] || '';
     const qBusca = encodeURIComponent(mun ? `prefeito vereadores ${mun} ${uf}` : `governador deputados estaduais ${uf}`);
-    box.innerHTML = `
-        <strong>Executivo Nacional:</strong> Presidência da República (<a class="inline-link" href="https://falabr.cgu.gov.br/" target="_blank" rel="noopener noreferrer">Fala.BR</a>)<br>
-        <strong>${mun ? `${esc(mun)}/${esc(uf)}` : esc(uf)}:</strong> Prefeito, Vereadores, Governador e Dep. Estaduais não possuem API pública aberta unificada para navegador. Consulte os eleitos oficiais no TSE:
-        <div class="btn-wrap">
-            ${lk('Eleitos no TSE', 'https://divulgacandcontas.tse.jus.br/divulga/#/')}
-            ${munId ? lk('Verbas Federais (CGU)', `https://portaldatransparencia.gov.br/localidades/${munId}`) : ''}
-            ${lk('Buscar contatos locais', `https://www.google.com/search?q=${qBusca}`)}
-        </div>
-    `;
+    box.innerHTML = 'Carregando eleitos do TSE (base local) e órgãos oficiais...';
+
+    const [tse, orgaosAll] = await Promise.all([getTseUf(uf), getOrgaosUf()]);
+    if ($('gUf').value !== uf || $('gMun').value !== mun) return;
+    const org = orgaosAll[uf] || {};
+
+    let html = '';
+    if (tse) {
+        const munData = mun ? tse.mun?.[normMunKey(mun)] : null;
+        if (mun && munData) {
+            const p = munData.p ? `<strong>${esc(munData.p[0])}</strong> (${esc(munData.p[1])})` : 'Não encontrado';
+            const vp = munData.vp ? ` • Vice: ${esc(munData.vp[0])} (${esc(munData.vp[1])})` : '';
+            html += `<div style="margin-bottom:8px;">
+                <strong>🏙️ Prefeitura de ${esc(mun)}/${esc(uf)} (TSE 2024):</strong><br>
+                Prefeito(a): ${p}${vp}
+            </div>`;
+            if (munData.v?.length) {
+                html += `<details style="margin-bottom:8px;">
+                    <summary>Vereadores eleitos de ${esc(mun)} (${munData.v.length})</summary>
+                    <div class="body">
+                        ${munData.v.map(([n, pt]) => `<div class="expense-row"><span>${esc(n)}</span><strong>${esc(pt)}</strong></div>`).join('')}
+                    </div>
+                </details>`;
+            }
+        } else if (mun) {
+            html += `<div style="margin-bottom:8px;"><strong>${esc(mun)}/${esc(uf)}:</strong> dados municipais não encontrados na base TSE (consulte o link do TSE abaixo).</div>`;
+        }
+
+        if (tse.gov) {
+            const vgov = tse.vice ? ` • Vice: ${esc(tse.vice[0])} (${esc(tse.vice[1])})` : '';
+            html += `<div style="margin-bottom:8px;">
+                <strong>🏛️ Governo de ${esc(uf)} (TSE 2022):</strong><br>
+                Governador(a): <strong>${esc(tse.gov[0])}</strong> (${esc(tse.gov[1])})${vgov}
+            </div>`;
+        }
+        if (tse.depEst?.length) {
+            html += `<details style="margin-bottom:8px;">
+                <summary>Deputados Estaduais/Distritais de ${esc(uf)} (${tse.depEst.length})</summary>
+                <div class="body">
+                    ${tse.depEst.map(([n, pt]) => `<div class="expense-row"><span>${esc(n)}</span><strong>${esc(pt)}</strong></div>`).join('')}
+                </div>
+            </details>`;
+        }
+    } else {
+        html += `<strong>${mun ? `${esc(mun)}/${esc(uf)}` : esc(uf)}:</strong> base local do TSE indisponível neste modo (abra pelo GitHub Pages ou servidor local).<br>`;
+    }
+
+    html += `<div class="btn-wrap">
+        ${org.gov ? lk(`Governo ${uf}`, org.gov) : ''}
+        ${org.al ? lk(`Assembleia ${uf}`, org.al) : ''}
+        ${org.tce ? lk(`TCE-${uf}`, org.tce) : ''}
+        ${org.mp ? lk(`MP-${uf}`, org.mp) : ''}
+        ${org.def ? lk(`Defensoria ${uf}`, org.def) : ''}
+        ${lk('Eleitos no TSE', 'https://divulgacandcontas.tse.jus.br/divulga/#/')}
+        ${munId ? lk('Verbas Federais (CGU)', `https://portaldatransparencia.gov.br/localidades/${munId}`) : ''}
+        ${lk('Contatos locais', `https://www.google.com/search?q=${qBusca}`)}
+    </div>`;
+    box.innerHTML = html;
 }
 
 function renderPartidos() {
@@ -1124,8 +1209,8 @@ function renderMetas() {
         ['Água tratada', '99% até 2033', 'Lei 14.026/2020', 'Previne doenças de veiculação hídrica.', ''],
         ['Esgoto coletado e tratado', '90% até 2033', 'Lei 14.026/2020', 'Protege saúde e rios. A lei não exige 100%.', v.esg != null ? `${v.esg}% de esgotamento “adequado” (IBGE ${v.esgAno}). Critério diferente do da lei: só referência.` : ''],
         ['Escola, 6 a 14 anos', '100%', 'Constituição, art. 208', 'O ensino é obrigatório.', v.esc != null ? `${v.esc}% (IBGE ${v.escAno})` : ''],
-        ['Saúde (gasto mínimo)', 'Município 15%, Estado 12%', 'LC 141/2012', 'Garante financiamento mínimo do SUS. Base: impostos e transferências.', ''],
-        ['Educação (gasto mínimo)', '25% (União 18%)', 'Constituição, art. 212', 'Garante financiamento do ensino.', ''],
+        ['Saúde (gasto mínimo)', 'Município 15%, Estado 12%', 'LC 141/2012', 'Garante financiamento mínimo do SUS. Base: impostos e transferências.', v.saudePct != null ? `${v.saudePct.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% aplicado (SIOPS ${v.saudeAno}) — ${v.saudePct >= 15 ? 'acima do piso' : 'ABAIXO DO PISO!'}` : ''],
+        ['Educação (gasto mínimo)', '25% (União 18%)', 'Constituição, art. 212', 'Garante financiamento do ensino.', v.educPct != null ? `${v.educPct.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% aplicado (SIOPE ${v.educAno}) — ${v.educPct >= 25 ? 'acima do piso' : 'ABAIXO DO PISO!'}` : ''],
         ['Contas públicas', 'Equilíbrio entre receita e despesa', 'LC 101/2000 (LRF)', 'Déficit repetido gera dívida e corta serviços.', v.saldo != null ? `${v.saldo >= 0 ? 'Superávit' : 'Déficit'} de ${fmtCompact(Math.abs(v.saldo))} (${v.saldoAno})` : ''],
         ['Inflação (IPCA 12 meses)', '3% (de 1,5% a 4,5%)', 'Meta do Conselho Monetário Nacional', 'Preserva o poder de compra.', $('vIpca').textContent.includes('--') ? '' : $('vIpca').textContent]
     ];
@@ -1457,10 +1542,49 @@ function ultimoIBGE(obj) {
     return { ano, val: Number(obj[ano]) };
 }
 
-async function fetchCityData(munId) {
-    const [popRes, indRes] = await Promise.allSettled([
+async function fetchSiopsSaude(munId) {
+    const mun6 = String(munId || '').slice(0, 6);
+    if (mun6.length !== 6) return null;
+    for (const ano of [2025, 2024]) {
+        try {
+            const r = await fetch(`https://siops-consulta-publica-api.saude.gov.br/v1/indicador/municipal/${mun6}/${ano}/2`);
+            if (!r.ok) continue;
+            const arr = await r.json();
+            const ind = (arr || []).find(x => String(x.numero_indicador) === '3.2');
+            if (ind && ind.indicador_calculado) {
+                const num = parseFloat(String(ind.indicador_calculado).replace(/[^\d,.-]/g, '').replace(',', '.'));
+                if (Number.isFinite(num)) return { ano: String(ano), val: num, aplicado: Number(ind.numerador) || null };
+            }
+        } catch (_) {}
+    }
+    return null;
+}
+
+async function fetchSiopeEduc(uf, munId) {
+    const mun6 = String(munId || '').slice(0, 6);
+    if (!uf || mun6.length !== 6) return null;
+    for (const ano of [2025, 2024]) {
+        try {
+            const url = `https://www.fnde.gov.br/olinda-ide/servico/DADOS_ABERTOS_SIOPE/versao/v1/odata/Indicadores_Siope(Ano_Consulta=${ano},Num_Peri=6,Sig_UF='${encodeURIComponent(uf)}')?$filter=COD_MUNI%20eq%20${mun6}%20and%20COD_EXIB%20eq%20'1.1'&$format=json`;
+            const r = await fetch(url);
+            if (!r.ok) continue;
+            const j = await r.json();
+            const row = (j?.value || [])[0];
+            if (row && row.VAL_INDI != null) {
+                const num = parseFloat(String(row.VAL_INDI).replace(',', '.'));
+                if (Number.isFinite(num)) return { ano: String(ano), val: num };
+            }
+        } catch (_) {}
+    }
+    return null;
+}
+
+async function fetchCityData(munId, uf = '') {
+    const [popRes, indRes, saudeRes, educRes] = await Promise.allSettled([
         fetch(`https://servicodados.ibge.gov.br/api/v3/agregados/4714/periodos/2022/variaveis/93?localidades=N6[${munId}]`),
-        fetch(`https://servicodados.ibge.gov.br/api/v1/pesquisas/indicadores/47001|60045|29749|29751|60030/resultados/${munId}`)
+        fetch(`https://servicodados.ibge.gov.br/api/v1/pesquisas/indicadores/47001|60045|29749|29751|60030/resultados/${munId}`),
+        fetchSiopsSaude(munId),
+        uf ? fetchSiopeEduc(uf, munId) : Promise.resolve(null)
     ]);
 
     let pop = 0, rec = null, desp = null, pib = null, escPct = null, esgPct = null;
@@ -1481,7 +1605,9 @@ async function fetchCityData(munId) {
             if (it.id === 60030) esgPct = u;
         });
     }
-    return { pop, rec, desp, pib, escPct, esgPct };
+    const saude = saudeRes.status === 'fulfilled' ? saudeRes.value : null;
+    const educ = educRes.status === 'fulfilled' ? educRes.value : null;
+    return { pop, rec, desp, pib, escPct, esgPct, saude, educ };
 }
 
 async function loadCityDiagnosis(uf, mun) {
@@ -1503,13 +1629,24 @@ async function loadCityDiagnosis(uf, mun) {
     box.innerHTML = 'Calculando diagnóstico oficial a partir da API do IBGE...';
 
     try {
-        const d = await fetchCityData(munId);
+        const d = await fetchCityData(munId, uf);
         if (seq !== diagSeq) return;
 
-        const { pop, rec, desp, pib, escPct, esgPct } = d;
+        const { pop, rec, desp, pib, escPct, esgPct, saude, educ } = d;
         const insights = [];
         const resumoCob = [];
         if (pop) resumoCob.push(`População: ${pop.toLocaleString('pt-BR')} hab. (IBGE 2022)`);
+
+        if (saude) {
+            const ok = saude.val >= 15;
+            resumoCob.push(`Saúde aplicada (SIOPS ${saude.ano}): ${saude.val.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% (piso 15%)`);
+            insights.push(`<div class="insight ${ok ? 'ok' : 'alert'}"><strong>Piso Constitucional de Saúde (SIOPS ${esc(saude.ano)}):</strong> <strong>${saude.val.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%</strong> aplicado${saude.aplicado ? ` (${fmtCompact(saude.aplicado)})` : ''} — mínimo legal de 15% (LC 141/2012).</div>`);
+        }
+        if (educ) {
+            const ok = educ.val >= 25;
+            resumoCob.push(`Educação aplicada (SIOPE ${educ.ano}): ${educ.val.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% (piso 25%)`);
+            insights.push(`<div class="insight ${ok ? 'ok' : 'alert'}"><strong>Piso Constitucional de Educação (SIOPE ${esc(educ.ano)}):</strong> <strong>${educ.val.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%</strong> aplicado — mínimo legal de 25% (Art. 212 CF).</div>`);
+        }
 
         let orcPerCapita = '--', pcVal = null;
         if (rec && pop) {
@@ -1551,6 +1688,8 @@ async function loadCityDiagnosis(uf, mun) {
             nome: `${mun}/${uf}`, pop, pcVal, rec, desp, pib,
             esg: esgPct?.val, esgAno: esgPct?.ano,
             esc: escPct?.val, escAno: escPct?.ano,
+            saudePct: saude?.val, saudeAno: saude?.ano,
+            educPct: educ?.val, educAno: educ?.ano,
             saldo, saldoAno,
             resumo: resumoCob.join('; ')
         };
@@ -1720,9 +1859,10 @@ function montaCobranca() {
         canais.push(lk(`e-SIC / Ouvidoria ${mun}`, `https://www.google.com/search?q=${encodeURIComponent(`e-SIC ouvidoria prefeitura ${mun} ${uf}`)}`));
     }
     if ((esf === 'm' || esf === 'e') && uf) {
-        if (esf === 'e') canais.push(lk(`e-SIC / Ouvidoria ${uf}`, `https://www.google.com/search?q=${encodeURIComponent(`e-SIC ouvidoria governo estado ${uf}`)}`));
-        canais.push(lk(`TCE-${uf}`, `https://www.google.com/search?q=${encodeURIComponent(`Tribunal de Contas Estado ${uf} ouvidoria denuncia`)}`));
-        canais.push(lk(`MP-${uf}`, `https://www.google.com/search?q=${encodeURIComponent(`Ministério Público ${uf} ouvidoria denuncia`)}`));
+        const org = (orgaosUfCache || {})[uf] || {};
+        if (esf === 'e') canais.push(lk(`Governo / Ouvidoria ${uf}`, org.gov || `https://www.google.com/search?q=${encodeURIComponent(`e-SIC ouvidoria governo estado ${uf}`)}`));
+        canais.push(lk(`TCE-${uf}`, org.tce || `https://www.google.com/search?q=${encodeURIComponent(`Tribunal de Contas Estado ${uf} ouvidoria denuncia`)}`));
+        canais.push(lk(`MP-${uf}`, org.mp || `https://www.google.com/search?q=${encodeURIComponent(`Ministério Público ${uf} ouvidoria denuncia`)}`));
     }
     if (esf === 'n') {
         canais.push(lk('MPF (Sala de Atendimento)', 'https://www.mpf.mp.br/mpfservicos'));
