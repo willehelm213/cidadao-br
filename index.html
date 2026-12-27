@@ -6,7 +6,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#0284c7">
-    <title>Cidadão BR — Fiscalização e Cobrança</title>
+    <title>Cidadão BR — Portal de Cidadania Ativa</title>
     <style>
         :root {
             --bg: #f1f5f9;
@@ -120,6 +120,42 @@
         .subtab-btn { flex: 1; padding: 8px; font-size: 12px; margin: 0; background: var(--surface); color: var(--muted); border: 1px solid var(--border); }
         .subtab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
         body.dark .subtab-btn.active { color: #0f172a; }
+
+        /* PORTAL HUB & NOVOS MÓDULOS (v7) */
+        .module-view { display: none; }
+        .module-view.active { display: block; }
+        .back-btn { background: var(--accent-soft); color: var(--accent-text); border: none; border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 800; cursor: pointer; width: auto; margin: 0; display: none; align-items: center; gap: 4px; }
+        .back-btn.visible { display: inline-flex; }
+        .hub-hero { background: linear-gradient(135deg, #0284c7 0%, #0f172a 100%); color: #fff; border: none; }
+        body.dark .hub-hero { background: linear-gradient(135deg, #0369a1 0%, #0f172a 100%); border: 1px solid var(--border); }
+        .hub-hero .subtitle { color: rgba(255,255,255,0.85); }
+        .hub-hero h2 { color: #fff; font-size: 17px; }
+        .hub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+        .hub-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 12px; cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 6px; transition: transform 0.12s, border-color 0.15s; box-shadow: 0 2px 6px rgba(0,0,0,0.04); margin: 0; color: var(--text); }
+        .hub-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+        .hub-card:active { transform: scale(0.98); }
+        .hub-icon { font-size: 26px; line-height: 1; }
+        .hub-title { font-size: 14px; font-weight: 800; color: var(--text); }
+        .hub-desc { font-size: 11.5px; color: var(--muted); line-height: 1.35; font-weight: 500; }
+        .hub-tag { font-size: 10px; font-weight: 700; color: var(--accent-text); background: var(--accent-soft); padding: 2px 7px; border-radius: 12px; align-self: flex-start; margin-top: auto; }
+        .search-result-item { padding: 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); margin-bottom: 6px; cursor: pointer; }
+        .search-result-item:hover { border-color: var(--accent); }
+        .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+        .pill-btn { width: auto; margin: 0; padding: 6px 11px; font-size: 12px; border-radius: 20px; background: var(--surface); color: var(--muted); border: 1px solid var(--border); font-weight: 700; cursor: pointer; }
+        .pill-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+        body.dark .pill-btn.active { color: #0f172a; }
+        .emg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .emg-card { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); text-decoration: none; color: var(--text); }
+        .emg-card:hover { border-color: var(--accent); }
+        .emg-num { font-size: 16px; font-weight: 900; color: var(--no); white-space: nowrap; }
+        .emg-num.info { color: var(--accent); }
+        .crit-card { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+        .crit-meta { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+        .crit-title { font-size: 14px; font-weight: 800; margin-bottom: 4px; }
+        .crit-body { font-size: 12.5px; line-height: 1.45; white-space: pre-wrap; margin-bottom: 8px; }
+        .check-item { display: flex; align-items: flex-start; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; line-height: 1.4; }
+        .check-item:last-child { border-bottom: none; }
+        .check-item input[type="checkbox"] { width: 18px; height: 18px; margin: 2px 0 0 0; flex-shrink: 0; accent-color: var(--yes); }
     </style>
 </head>
 <body>
@@ -129,7 +165,10 @@
     <!-- SELETOR GLOBAL DE LOCAL -->
     <div class="card" style="padding:12px 14px;">
         <h1 style="margin-bottom:8px;">
-            <span>Cidadão BR</span>
+            <div style="display:flex; gap:8px; align-items:center; min-width:0;">
+                <button class="back-btn" id="btnBackMenu" onclick="openModule('home')">← Menu</button>
+                <span id="headerTitle" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Cidadão BR</span>
+            </div>
             <div style="display:flex; gap:6px; align-items:center;">
                 <button class="badge-btn" id="apiStatus" onclick="openApiStatusModal()" title="Ver status das APIs">Carregando...</button>
                 <button class="icon-btn" onclick="toggleTheme()" title="Alternar tema" aria-label="Alternar tema claro e escuro">🌓</button>
@@ -140,6 +179,82 @@
             <select id="gMun" style="margin-bottom:0; flex:1;" aria-label="Seu Município"><option value="">Selecione sua cidade</option></select>
         </div>
     </div>
+
+    <!-- ==================== MÓDULO 0: MENU INICIAL (HUB) ==================== -->
+    <div id="mod-home" class="module-view active">
+        <div class="card hub-hero">
+            <h2>Portal de Cidadania Ativa 🇧🇷</h2>
+            <div class="subtitle" style="margin-bottom:10px;">
+                Tudo o que você precisa para não depender de favor, saber o que te pertence por lei e cobrar com método — na política, no consumo, na escola, na rua e na sua cidade.
+            </div>
+            <details style="background:rgba(255,255,255,0.1); border-color:rgba(255,255,255,0.22); margin-bottom:0;">
+                <summary style="color:#fff;">Por que exercer a cidadania na prática?</summary>
+                <div class="body" style="color:rgba(255,255,255,0.92); border-top-color:rgba(255,255,255,0.2);">
+                    <strong>1. Dinheiro no bolso:</strong> operadoras, bancos, planos e órgãos contam que você não vai conferir a fatura nem abrir protocolo. Quem reclama no canal certo (Anatel, Procon, Consumidor.gov, LAI) resolve.<br><br>
+                    <strong>2. Protocolo muda o jogo:</strong> reclamação só no WhatsApp ou na rede social some. Protocolo gera prazo legal (20 dias na LAI, 30 na Ouvidoria) e vira prova para MP, Tribunal de Contas ou Justiça.<br><br>
+                    <strong>3. Convivência reduz caos:</strong> cidade, escola, prédio e bairro só funcionam quando existem regras claras e gente disposta a cobrar sem virar barraco.<br><br>
+                    <strong>4. Quem não fiscaliza, paga a conta:</strong> seu imposto financia saúde, educação, rua e universidade. Acompanhar não é favor — é cuidar do que já é seu.
+                </div>
+            </details>
+        </div>
+
+        <div class="card" style="padding:12px 14px;">
+            <input type="text" id="globalSearch" style="margin-bottom:0;" placeholder="🔎 Qual problema você quer resolver hoje? (ex: internet, barulho, escola, SUS, prefeito...)" oninput="renderGlobalSearch()">
+            <div id="globalSearchResults" style="margin-top:8px; display:none;"></div>
+        </div>
+
+        <div class="hub-grid">
+            <button class="hub-card" onclick="openModule('politica')">
+                <span class="hub-icon">🏛️</span>
+                <span class="hub-title">Política & Poder</span>
+                <span class="hub-desc">Representantes ao vivo, diagnóstico IBGE/BCB, e-mail em lote e LAI/MP.</span>
+                <span class="hub-tag">4 APIs ao vivo</span>
+            </button>
+            <button class="hub-card" onclick="openModule('direitos')">
+                <span class="hub-icon">⚖️</span>
+                <span class="hub-title">Direitos do Dia a Dia</span>
+                <span class="hub-desc">Consumidor (SVA/Internet), Trabalho (CLT), SUS, Moradia e modelos prontos.</span>
+                <span class="hub-tag">Gerador + Canais</span>
+            </button>
+            <button class="hub-card" onclick="openModule('convivencia')">
+                <span class="hub-icon">🤝</span>
+                <span class="hub-title">Convivência</span>
+                <span class="hub-desc">Barulho, vizinhança, trânsito, espaços públicos e escada de resolução.</span>
+                <span class="hub-tag">Avisos & Mediação</span>
+            </button>
+            <button class="hub-card" onclick="openModule('educacao')">
+                <span class="hub-icon">🎓</span>
+                <span class="hub-title">Educação & Universidades</span>
+                <span class="hub-desc">Fiscalizar escolas, IFs, faculdades, verbas (PDDE/PNAE) e direitos do aluno.</span>
+                <span class="hub-tag">MEC · Fala.BR</span>
+            </button>
+            <button class="hub-card" onclick="openModule('cuidados')">
+                <span class="hub-icon">🏥</span>
+                <span class="hub-title">Cuidados & Emergência</span>
+                <span class="hub-desc">Telefones de emergência em 1 toque, prevenção de golpes e checklists.</span>
+                <span class="hub-tag">Acesso rápido</span>
+            </button>
+            <button class="hub-card" onclick="openModule('mural')">
+                <span class="hub-icon">📢</span>
+                <span class="hub-title">Mural de Críticas</span>
+                <span class="hub-desc">Estruture críticas regionais e gere card PNG ou texto pronto para publicar.</span>
+                <span class="hub-tag" id="hubMuralTag">Público · Card PNG</span>
+            </button>
+        </div>
+
+        <div class="card" style="padding:12px 14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <div>
+                    <strong style="font-size:14px;">📋 Meus Protocolos e Prazos</strong>
+                    <div class="subtitle" style="margin:2px 0 0 0;" id="hubProtSummary">Acompanhe seus pedidos de LAI, Ouvidoria, Anatel, Procon e Educação.</div>
+                </div>
+                <button class="outline" style="width:auto; margin:0; padding:8px 12px; font-size:12px;" onclick="openProtocolos()">Abrir</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MÓDULO 1: POLÍTICA (ORIGINAL COMPLETO) ==================== -->
+    <div id="mod-politica" class="module-view">
 
     <!-- ABA 1: REPRESENTANTES -->
     <div id="tab-rep" class="tab-content active">
@@ -352,6 +467,265 @@ Nome, cidade e UF:</textarea>
             </details>
         </div>
     </div>
+    </div><!-- FIM MÓDULO POLÍTICA -->
+
+    <!-- ==================== MÓDULO 2: DIREITOS DO DIA A DIA ==================== -->
+    <div id="mod-direitos" class="module-view">
+        <div class="card">
+            <h2>⚖️ Direitos do Dia a Dia</h2>
+            <div class="subtitle">Escolha a situação para ver a lei exata, o canal que realmente funciona e gerar o texto pronto para protocolar.</div>
+            <div class="pill-row" id="dirPills">
+                <button class="pill-btn active" onclick="setDirCat('consumidor', this)">🛒 Consumidor & Internet</button>
+                <button class="pill-btn" onclick="setDirCat('trabalho', this)">💼 Trabalho (CLT)</button>
+                <button class="pill-btn" onclick="setDirCat('saude', this)">🏥 Saúde (SUS/Plano)</button>
+                <button class="pill-btn" onclick="setDirCat('moradia', this)">🏠 Moradia & Serviços</button>
+            </div>
+            <div id="dirGuidesBox"></div>
+        </div>
+
+        <div class="card">
+            <h2>📝 Gerador de Reclamação / Notificação</h2>
+            <div class="subtitle">Texto fundamentado em lei para enviar no Consumidor.gov, Anatel, Procon, ANS, Banco Central ou MPT.</div>
+            <select id="dirModel" onchange="montaDireito()" aria-label="Modelo de reclamação">
+                <option value="sva">Internet / Celular cobrando SVA (apps que não pedi)</option>
+                <option value="cancel">Cancelamento negado ou multa abusiva de fidelidade</option>
+                <option value="banco">Cobrança indevida / tarifa / erro bancário (Bacen)</option>
+                <option value="produto">Produto com defeito ou entrega atrasada (CDC)</option>
+                <option value="clt">Verbas rescisórias / salário atrasado / assédio (CLT)</option>
+                <option value="sus">Falta de remédio, exame ou demora grave no SUS</option>
+            </select>
+            <input type="text" id="dirAlvo" placeholder="Nome da empresa, operadora, banco ou órgão (ex: Vivo, Nio, UBS...)" oninput="montaDireito()">
+            <input type="text" id="dirProtAnt" placeholder="Protocolo anterior de atendimento (opcional, fortalece muito)" oninput="montaDireito()">
+            <div id="dirBaseBox"></div>
+            <textarea id="dirTxt" rows="9" aria-label="Texto da reclamação"></textarea>
+            <div class="btn-row">
+                <button id="btnDirSave" onclick="copiarESalvarDireito()">Copiar e salvar protocolo</button>
+                <button class="outline" onclick="enviarParaMural('Empresa / Serviço', $('dirAlvo').value, $('dirTxt').value)">Levar ao Mural</button>
+            </div>
+            <div class="btn-wrap" id="dirCanaisBox"></div>
+        </div>
+    </div>
+
+    <!-- ==================== MÓDULO 3: CONVIVÊNCIA & COMUNIDADE ==================== -->
+    <div id="mod-convivencia" class="module-view">
+        <div class="card">
+            <h2>🤝 Convivência & Comunidade</h2>
+            <div class="subtitle">A qualidade de vida numa cidade começa antes do prefeito: na rua, no bairro, no trânsito, no prédio e na forma como lidamos com conflitos.</div>
+
+            <div class="insight ok">
+                <strong>A Escada da Resolução (evita barraco e resolve de verdade):</strong><br>
+                <strong>1.</strong> Conversa direta, calma e objetiva (sem acusar o caráter da pessoa — foque no fato).<br>
+                <strong>2.</strong> Registro objetivo (datas, horários, fotos/vídeos sem expor rosto indevidamente).<br>
+                <strong>3.</strong> Canal intermediário (síndico, livro de ocorrências, associação de bairro, ouvidoria municipal).<br>
+                <strong>4.</strong> Poder público (Fiscalização de Posturas, 190 em flagrante de perturbação do sossego, Ministério Público).
+            </div>
+
+            <details open>
+                <summary>🔊 Barulho e perturbação do sossego (existe "lei das 22h"?)</summary>
+                <div class="body">
+                    <strong>Mito:</strong> não existe horário liberado para som abusivo. A <strong>Lei de Contravenções Penais (art. 42)</strong> proíbe perturbação do sossego em <strong>qualquer hora do dia ou da noite</strong>.<br><br>
+                    <strong>Na prática:</strong> primeiro tente diálogo educado ou síndico. Persistindo, registre horários e acione a <strong>Fiscalização de Posturas/Meio Ambiente</strong> da prefeitura (para bares, igrejas, obras e eventos) ou a <strong>PM (190)</strong> em caso de abuso contínuo.
+                </div>
+            </details>
+
+            <details>
+                <summary>🗑️ Lixo, calçadas, animais e espaços públicos</summary>
+                <div class="body">
+                    • <strong>Calçada e terreno baldio:</strong> manter a calçada transitável e o terreno limpo costuma ser dever do proprietário pelo Código de Posturas municipal; terrenos com mato alto/lixo podem ser denunciados à prefeitura (risco de dengue e segurança).<br><br>
+                    • <strong>Descarte irregular:</strong> jogar entulho em esquina ou córrego gera multa ambiental (Lei 9.605/98). Fotografe placa/local e protocole na Ouvidoria da Prefeitura.<br><br>
+                    • <strong>Animais:</strong> passeio exige recolhimento de dejetos e controle do cão (guia). Maus-tratos é crime (Lei 14.064/2020 — pena de reclusão): denuncie à Polícia Civil ou 190.
+                </div>
+            </details>
+
+            <details>
+                <summary>🚗 Trânsito, estacionamento e respeito ao pedestre</summary>
+                <div class="body">
+                    • <strong>Hierarquia do CTB (art. 29, §2º):</strong> os veículos maiores são responsáveis pela segurança dos menores, os motorizados pelos não motorizados e <strong>todos pela incolumidade dos pedestres</strong>.<br><br>
+                    • <strong>Garagem bloqueada ou vaga PCD/idoso:</strong> infração grave/gravíssima sujeita a remoção — acione o órgão de trânsito municipal ou a PM.<br><br>
+                    • <strong>Buraco, semáforo queimado ou falta de faixa:</strong> protocole na Secretaria de Trânsito/Obras da prefeitura com foto e localização exata.
+                </div>
+            </details>
+
+            <details>
+                <summary>🧠 Por que o "jeitinho" cobra caro de todo mundo?</summary>
+                <div class="body">
+                    Quando cada um ignora regras pequenas (furar fila, jogar lixo no chão, som no talo, estacionar em vaga proibida), o custo coletivo explode: mais brigas, menos confiança, mais gastos públicos com reparo e um ambiente hostil para todos. Cidadania de convivência é manter o padrão que você gostaria de exigir dos outros.
+                </div>
+            </details>
+        </div>
+
+        <div class="card">
+            <h2>💬 Gerador de Aviso / Mediação Educada</h2>
+            <div class="subtitle">Para mandar no WhatsApp, entregar ao síndico ou registrar na prefeitura sem perder a razão.</div>
+            <select id="convTipo" onchange="montaConvivencia()" aria-label="Situação de convivência">
+                <option value="barulho">Som alto / Barulho recorrente (vizinho ou comércio)</option>
+                <option value="lixo">Lixo / Entulho / Terreno baldio sujo</option>
+                <option value="vaga">Estacionamento irregular / Garagem bloqueada</option>
+                <option value="rua">Problema na rua (iluminação, buraco, sinalização)</option>
+                <option value="cond">Registro formal para Síndico / Condomínio</option>
+            </select>
+            <input type="text" id="convLocal" placeholder="Local, rua, bairro ou bloco/apto (opcional)" oninput="montaConvivencia()">
+            <textarea id="convTxt" rows="8" aria-label="Mensagem de convivência"></textarea>
+            <div class="btn-row">
+                <button id="btnConvCop" onclick="copiarConv()">Copiar mensagem</button>
+                <button class="wa" onclick="waTexto($('convTxt').value)">Enviar no WhatsApp</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MÓDULO 4: EDUCAÇÃO & UNIVERSIDADES ==================== -->
+    <div id="mod-educacao" class="module-view">
+        <div class="card">
+            <h2>🎓 Fiscalização de Escolas & Universidades</h2>
+            <div class="subtitle">Escolas municipais/estaduais, Institutos Federais (IFs), Universidades Públicas e Faculdades Privadas também devem transparência e qualidade.</div>
+
+            <div class="btn-wrap" id="eduLinksBox"></div>
+
+            <details open style="margin-top:10px;">
+                <summary>🏫 Como fiscalizar sua Escola Pública (Municipal/Estadual)</summary>
+                <div class="body">
+                    • <strong>Conselho Escolar e APM:</strong> toda escola pública deve ter conselho com pais, alunos e professores que acompanha verbas do <strong>PDDE</strong> (dinheiro direto na escola) e da merenda (<strong>PNAE</strong>).<br><br>
+                    • <strong>O que você pode cobrar:</strong> falta de professor, infraestrutura (ventilador/ar, banheiro, acessibilidade), merenda escolar, transporte escolar e entrega de livros.<br><br>
+                    • <strong>Escada de cobrança:</strong> 1) Direção / Conselho Escolar → 2) Secretaria de Educação (Municipal ou Estadual) → 3) Ouvidoria / LAI → 4) Ministério Público (Promotoria da Educação) e Conselho Tutelar (se houver evasão/falta de vaga).
+                </div>
+            </details>
+
+            <details>
+                <summary>🏛️ Como fiscalizar IFs e Universidades Públicas</summary>
+                <div class="body">
+                    • <strong>Ouvidoria via Fala.BR:</strong> todo Instituto Federal e Universidade Federal responde formalmente pelo <strong>Fala.BR (CGU)</strong> — tanto para reclamações quanto para pedidos de <strong>LAI</strong> (contratos, obras de campus, bolsas de assistência estudantil, laboratórios).<br><br>
+                    • <strong>Órgãos internos:</strong> Colegiado do Curso, Conselho Superior (CONSUP/CONSU), Diretório/Centro Acadêmico (CA/DCE) e Comissão Própria de Avaliação (CPA).<br><br>
+                    • <strong>Assistência Estudantil (PNAES):</strong> você tem direito a transparência nos editais de auxílios (transporte, alimentação, moradia) e nos critérios de seleção.
+                </div>
+            </details>
+
+            <details>
+                <summary>💼 Faculdades e Escolas Privadas (Seus Direitos)</summary>
+                <div class="body">
+                    • <strong>Retenção de documentos é ilegal (Lei 9.870/99, art. 6º):</strong> mesmo em caso de inadimplência, a instituição <strong>não pode</strong> reter histórico escolar, diploma, certificado ou impedir provas/transferência.<br><br>
+                    • <strong>Curso regular?</strong> Sempre consulte no <strong>e-MEC</strong> se a faculdade e o curso têm autorização e reconhecimento oficial.<br><br>
+                    • <strong>Cobrança abusiva ou propaganda enganosa:</strong> vale o Código de Defesa do Consumidor (Procon + Consumidor.gov.br + MEC).
+                </div>
+            </details>
+        </div>
+
+        <div class="card">
+            <h2>📝 Gerador de Cobrança Educacional</h2>
+            <div class="subtitle">Crie um pedido oficial para direção, Secretaria de Educação, Reitoria (Fala.BR), MEC ou Procon.</div>
+            <select id="eduTipo" onchange="montaEducacao()" aria-label="Problema educacional">
+                <option value="prof">Falta de professores / aulas vagas constantes</option>
+                <option value="infra">Infraestrutura precária (salas, banheiros, laboratório, internet)</option>
+                <option value="merenda">Merenda escolar ou transporte escolar irregular</option>
+                <option value="verba">Transparência de verbas / auxílios estudantis (LAI)</option>
+                <option value="priv">Faculdade/escola privada (retenção de documento ou abuso)</option>
+            </select>
+            <input type="text" id="eduInst" placeholder="Nome da escola, campus, IF ou universidade (ex: IFMT Campus Rondonópolis)" oninput="montaEducacao()">
+            <textarea id="eduTxt" rows="8" aria-label="Texto de cobrança educacional"></textarea>
+            <div class="btn-row">
+                <button id="btnEduSave" onclick="copiarESalvarEdu()">Copiar e salvar protocolo</button>
+                <button class="outline" onclick="enviarParaMural('Educação / Universidade', $('eduInst').value, $('eduTxt').value)">Levar ao Mural</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MÓDULO 5: CUIDADOS, SAÚDE & EMERGÊNCIA ==================== -->
+    <div id="mod-cuidados" class="module-view">
+        <div class="card">
+            <h2>🚨 Telefones Úteis e Emergência (1 toque)</h2>
+            <div class="subtitle">Toque no cartão para discar pelo celular. Salve este app na tela inicial para ter acesso offline.</div>
+            <div class="emg-grid">
+                <a class="emg-card" href="tel:190"><div><strong>Polícia Militar</strong><div class="metric-note">Emergência / crime</div></div><span class="emg-num">190</span></a>
+                <a class="emg-card" href="tel:192"><div><strong>SAMU</strong><div class="metric-note">Urgência médica</div></div><span class="emg-num">192</span></a>
+                <a class="emg-card" href="tel:193"><div><strong>Bombeiros</strong><div class="metric-note">Incêndio / resgate</div></div><span class="emg-num">193</span></a>
+                <a class="emg-card" href="tel:199"><div><strong>Defesa Civil</strong><div class="metric-note">Desastres / alagamento</div></div><span class="emg-num">199</span></a>
+                <a class="emg-card" href="tel:188"><div><strong>CVV (24h)</strong><div class="metric-note">Apoio emocional</div></div><span class="emg-num info">188</span></a>
+                <a class="emg-card" href="tel:180"><div><strong>Central da Mulher</strong><div class="metric-note">Violência doméstica</div></div><span class="emg-num info">180</span></a>
+                <a class="emg-card" href="tel:100"><div><strong>Disque 100</strong><div class="metric-note">Direitos Humanos</div></div><span class="emg-num info">100</span></a>
+                <a class="emg-card" href="tel:136"><div><strong>Disque Saúde</strong><div class="metric-note">Ouvidoria do SUS</div></div><span class="emg-num info">136</span></a>
+                <a class="emg-card" href="tel:1331"><div><strong>Anatel</strong><div class="metric-note">Internet / Celular</div></div><span class="emg-num info">1331</span></a>
+                <a class="emg-card" href="tel:151"><div><strong>Procon</strong><div class="metric-note">Defesa do Consumidor</div></div><span class="emg-num info">151</span></a>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🛡️ Checklist de Cuidados do Cidadão</h2>
+            <div class="subtitle">Pequenas ações preventivas que evitam prejuízo financeiro, golpe e dor de cabeça (salvo no seu aparelho).</div>
+            <div id="cuidadosChecklist"></div>
+        </div>
+
+        <div class="card">
+            <h2>🏥 Direitos básicos na Saúde e Segurança Digital</h2>
+            <details open>
+                <summary>Direitos garantidos no SUS (Carta dos Usuários)</summary>
+                <div class="body">
+                    • Atendimento universal e gratuito, mesmo sem cartão do SUS na hora da urgência.<br>
+                    • Direito a <strong>acompanhante</strong> em consultas, exames e internações (Lei 14.737/2023 para mulheres; Estatutos da Criança e do Idoso).<br>
+                    • Direito a informação clara sobre diagnóstico, fila de espera e medicamentos gratuitos (RENAME/Farmácia Popular).
+                </div>
+            </details>
+            <details>
+                <summary>Caiu em golpe do Pix ou vazamento? O que fazer na 1ª hora</summary>
+                <div class="body">
+                    <strong>1.</strong> Acione imediatamente o <strong>MED (Mecanismo Especial de Devolução)</strong> dentro do app do seu banco — quanto mais rápido, maior a chance de bloquear o saldo na conta do golpista.<br>
+                    <strong>2.</strong> Registre <strong>Boletim de Ocorrência (BO)</strong> na Delegacia Online do seu estado.<br>
+                    <strong>3.</strong> Se o banco não atender, abra reclamação no <strong>Banco Central (Meu BC)</strong> e no <strong>Consumidor.gov.br</strong>.<br>
+                    <strong>4.</strong> Confira no <strong>Registrato (Banco Central)</strong> se abriram contas ou chaves Pix no seu CPF.
+                </div>
+            </details>
+            <div class="btn-wrap">
+                <a class="btn-link" href="https://registrato.bcb.gov.br/" target="_blank" rel="noopener noreferrer">Registrato (BCB) ↗</a>
+                <a class="btn-link" href="https://meususdigital.saude.gov.br/" target="_blank" rel="noopener noreferrer">Meu SUS Digital ↗</a>
+                <a class="btn-link" href="https://www.gov.br/pt-br" target="_blank" rel="noopener noreferrer">Portal Gov.br ↗</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MÓDULO 6: MURAL DE CRÍTICAS PÚBLICAS ==================== -->
+    <div id="mod-mural" class="module-view">
+        <div class="card">
+            <h2>📢 Mural de Críticas & Cobranças Públicas</h2>
+            <div class="subtitle">
+                Transforme indignação solta em crítica estruturada, verificável e pronta para publicar (WhatsApp, Instagram, X, Reclame Aqui, Google Maps ou Ouvidoria) — inclusive gerando um <strong>Card PNG</strong> na hora.
+            </div>
+            <div class="insight">
+                <strong>Regra de ouro para crítica pública segura:</strong> foque em <strong>fatos verificáveis, serviço prestado, data e pedido de solução</strong> — evite xingamentos pessoais ou acusações criminais sem prova (protege você contra processo por calúnia/difamação e dá muito mais peso à cobrança).
+            </div>
+
+            <div class="btn-row">
+                <select id="mCat" aria-label="Categoria da crítica">
+                    <option value="Cidade / Infra">🏙️ Cidade / Infra</option>
+                    <option value="Educação / Universidade">🎓 Educação / Universidade</option>
+                    <option value="Saúde / SUS">🏥 Saúde / SUS</option>
+                    <option value="Transporte">🚌 Transporte</option>
+                    <option value="Empresa / Serviço">🛒 Empresa / Serviço</option>
+                    <option value="Política / Órgão">🏛️ Política / Órgão</option>
+                    <option value="Convivência">🤝 Convivência</option>
+                </select>
+                <input type="text" id="mAlvo" placeholder="Alvo (ex: Prefeitura, IFMT, Operadora...)">
+            </div>
+            <input type="text" id="mTitulo" placeholder="Título curto e direto (ex: Ponto de ônibus sem cobertura na Av. Brasil)">
+            <textarea id="mFato" rows="4" placeholder="Fato objetivo: o que está acontecendo, onde, desde quando e qual o impacto real..."></textarea>
+            <input type="text" id="mPedido" placeholder="O que precisa ser feito / solução esperada (opcional)">
+            <button onclick="publicarCritica()">Salvar crítica e gerar opções de publicação</button>
+        </div>
+
+        <div class="card">
+            <h2>🗂️ Minhas Críticas Registradas <span class="badge" id="muralCount">0</span></h2>
+            <div class="pill-row" id="muralFilterRow">
+                <button class="pill-btn active" onclick="setMuralFilter('todas', this)">Todas</button>
+                <button class="pill-btn" onclick="setMuralFilter('Cidade / Infra', this)">Cidade</button>
+                <button class="pill-btn" onclick="setMuralFilter('Educação / Universidade', this)">Educação</button>
+                <button class="pill-btn" onclick="setMuralFilter('Empresa / Serviço', this)">Empresas</button>
+                <button class="pill-btn" onclick="setMuralFilter('Política / Órgão', this)">Política</button>
+            </div>
+            <div id="muralListBox"></div>
+            <div class="btn-wrap" style="margin-top:8px;">
+                <button class="outline" onclick="exportarMural()">Exportar críticas (.json)</button>
+                <button class="outline" onclick="$('impMuralFile').click()">Importar críticas</button>
+                <input type="file" id="impMuralFile" accept="application/json,.json" style="display:none;" onchange="importarMural(this)">
+            </div>
+        </div>
+    </div>
 
 </div>
 
@@ -367,8 +741,16 @@ Nome, cidade e UF:</textarea>
     </div>
 </div>
 
-<!-- NAVEGAÇÃO INFERIOR -->
-<nav class="bottom-nav">
+<!-- NAVEGAÇÃO INFERIOR DO PORTAL -->
+<nav class="bottom-nav" id="nav-portal">
+    <button class="nav-btn active" id="pnav-home" onclick="openModule('home')"><span class="nav-icon">🏠</span>Início</button>
+    <button class="nav-btn" id="pnav-politica" onclick="openModule('politica')"><span class="nav-icon">🏛️</span>Política</button>
+    <button class="nav-btn" id="pnav-direitos" onclick="openModule('direitos')"><span class="nav-icon">⚖️</span>Direitos</button>
+    <button class="nav-btn" id="pnav-mural" onclick="openModule('mural')"><span class="nav-icon">📢</span>Mural<span class="nav-dot" id="muralDot">0</span></button>
+</nav>
+
+<!-- NAVEGAÇÃO INFERIOR DO MÓDULO POLÍTICA -->
+<nav class="bottom-nav" id="nav-politica" style="display:none;">
     <button class="nav-btn active" onclick="switchTab('rep', this)"><span class="nav-icon">👥</span>Representantes</button>
     <button class="nav-btn" onclick="switchTab('diag', this)"><span class="nav-icon">📊</span>Diagnóstico</button>
     <button class="nav-btn" onclick="switchTab('cobrar', this)"><span class="nav-icon">📣</span>Contato<span class="nav-dot" id="cobDot">0</span></button>
@@ -434,9 +816,51 @@ function toggleTheme() {
     lsSet('cid_theme', document.body.classList.contains('dark') ? 'dark' : 'light');
 }
 
+const MOD_TITLES = {
+    home: 'Cidadão BR',
+    politica: '🏛️ Política & Poder',
+    direitos: '⚖️ Direitos',
+    convivencia: '🤝 Convivência',
+    educacao: '🎓 Educação',
+    cuidados: '🏥 Cuidados',
+    mural: '📢 Mural Público'
+};
+let currentModule = 'home';
+
+function openModule(mod) {
+    currentModule = MOD_TITLES[mod] ? mod : 'home';
+    document.querySelectorAll('.module-view').forEach(el => el.classList.remove('active'));
+    const target = $('mod-' + currentModule);
+    if (target) target.classList.add('active');
+
+    $('headerTitle').textContent = MOD_TITLES[currentModule];
+    $('btnBackMenu').classList.toggle('visible', currentModule !== 'home');
+
+    const isPol = currentModule === 'politica';
+    $('nav-portal').style.display = isPol ? 'none' : 'flex';
+    $('nav-politica').style.display = isPol ? 'flex' : 'none';
+
+    if (!isPol) {
+        document.querySelectorAll('#nav-portal .nav-btn').forEach(b => b.classList.remove('active'));
+        const activeNav = $('pnav-' + currentModule) || $('pnav-home');
+        if (activeNav) activeNav.classList.add('active');
+    }
+    if (currentModule === 'direitos') montaDireito();
+    if (currentModule === 'convivencia') montaConvivencia();
+    if (currentModule === 'educacao') { renderEduLinks(); montaEducacao(); }
+    if (currentModule === 'mural') renderMural();
+    window.scrollTo(0, 0);
+}
+
+function openProtocolos() {
+    openModule('politica');
+    switchTab('cobrar', document.querySelectorAll('#nav-politica .nav-btn')[2]);
+    setTimeout(() => $('minhasCobBox')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+}
+
 function switchTab(name, btn) {
-    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-    document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('#mod-politica .tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('#nav-politica .nav-btn').forEach(el => el.classList.remove('active'));
     $('tab-' + name).classList.add('active');
     if (btn) btn.classList.add('active');
     window.scrollTo(0, 0);
@@ -651,6 +1075,10 @@ async function onMunChange() {
     renderLocalRepBox(uf, mun);
     await loadCityDiagnosis(uf, mun);
     montaCobranca();
+    montaDireito();
+    montaConvivencia();
+    renderEduLinks();
+    montaEducacao();
 }
 
 // ==================== 4. ABA REPRESENTANTES ====================
@@ -923,7 +1351,8 @@ function contatar(nome, email) {
     $('lEscopo').value = 'um';
     closeModal();
     montaLotes();
-    switchTab('cobrar', document.querySelectorAll('.nav-btn')[2]);
+    openModule('politica');
+    switchTab('cobrar', document.querySelectorAll('#nav-politica .nav-btn')[2]);
 }
 
 function emailsLote() {
@@ -1337,6 +1766,11 @@ function renderMinhasCob() {
     $('cobCount').textContent = cobrancas.length;
     $('cobDot').textContent = abertas;
     $('cobDot').style.display = abertas ? 'inline-block' : 'none';
+    if ($('hubProtSummary')) {
+        $('hubProtSummary').textContent = cobrancas.length
+            ? `${abertas} protocolo(s) aberto(s) de ${cobrancas.length} salvo(s) neste aparelho.`
+            : 'Acompanhe seus pedidos de LAI, Ouvidoria, Anatel, Procon e Educação.';
+    }
 
     const box = $('minhasCobBox');
     if (!cobrancas.length) { box.innerHTML = '<div class="subtitle">Nenhuma cobrança salva ainda.</div>'; return; }
@@ -1561,6 +1995,464 @@ function importarCobs(input) {
     };
     reader.readAsText(file);
 }
+
+// ==================== 8. PORTAL DE CIDADANIA (v7): BUSCA, DIREITOS, CONVIVÊNCIA, EDUCAÇÃO, CUIDADOS E MURAL ====================
+const SEARCH_INDEX = [
+    { k: 'internet celular vivo claro tim oi nio sva fatura cobranca anatel plano wi-fi wifi', t: 'Internet / Celular cobrando SVA ou plano caro', d: 'Modelo de contestação na Anatel (1331) e Consumidor.gov.br', go: () => { openModule('direitos'); $('dirModel').value = 'sva'; montaDireito(); } },
+    { k: 'cancelar cancelamento multa fidelidade contrato operadora academia', t: 'Cancelamento negado ou multa abusiva', d: 'Direito de cancelamento simples (CDC + Anatel)', go: () => { openModule('direitos'); $('dirModel').value = 'cancel'; montaDireito(); } },
+    { k: 'banco pix tarifa golpe cartao emprestimo bacen registrato negativacao serasa', t: 'Problema bancário, tarifa indevida ou golpe', d: 'Reclamação no Banco Central (Meu BC) e MED do Pix', go: () => { openModule('direitos'); $('dirModel').value = 'banco'; montaDireito(); } },
+    { k: 'produto defeito entrega atraso reembolso garantia loja online compra cdc procon', t: 'Produto com defeito ou atraso na entrega', d: 'CDC art. 18 e 49 (7 dias de arrependimento / 30 dias conserto)', go: () => { openModule('direitos'); $('dirModel').value = 'produto'; montaDireito(); } },
+    { k: 'trabalho clt salario atrasado demissao rescisao fgts ferias assedio mpt carteira', t: 'Direitos trabalhistas (CLT / MPT)', d: 'Verbas rescisórias, registro, FGTS e denúncia trabalhista', go: () => { openModule('direitos'); $('dirModel').value = 'clt'; montaDireito(); } },
+    { k: 'sus remedio exame fila hospital ubs medico plano de saude ans', t: 'Falta de remédio, exame ou fila no SUS', d: 'Ouvidoria do SUS (136), ANS e cobrança oficial', go: () => { openModule('direitos'); $('dirModel').value = 'sus'; montaDireito(); } },
+    { k: 'barulho som alto vizinho festa igreja bar perturbacao sossego 22h', t: 'Barulho e perturbação do sossego', d: 'Lei de Contravenções Penais (art. 42) + aviso educado', go: () => { openModule('convivencia'); $('convTipo').value = 'barulho'; montaConvivencia(); } },
+    { k: 'lixo entulho calcada terreno baldio mato dengue cachorro animal', t: 'Lixo, entulho, terreno baldio ou calçada', d: 'Código de Posturas, Ouvidoria Municipal e mensagem pronta', go: () => { openModule('convivencia'); $('convTipo').value = 'lixo'; montaConvivencia(); } },
+    { k: 'transito garagem vaga estacionamento buraco semaforo rua iluminacao', t: 'Trânsito, garagem bloqueada ou buraco na rua', d: 'CTB, fiscalização municipal e aviso pronto', go: () => { openModule('convivencia'); $('convTipo').value = 'rua'; montaConvivencia(); } },
+    { k: 'escola professor aula merenda transporte escolar universidade faculdade ifmt mec diploma', t: 'Fiscalizar Escola, IF ou Universidade', d: 'Canais MEC/Fala.BR, PDDE/PNAE e gerador de cobrança', go: () => openModule('educacao') },
+    { k: 'prefeito vereador deputado senador governador presidente eleicao lai camara orcamento', t: 'Política: Representantes, Diagnóstico e LAI', d: 'Consultar deputados/senadores ao vivo, IBGE e cobrar', go: () => openModule('politica') },
+    { k: 'emergencia 190 192 193 188 cvv policia samu bombeiro mulher disque 100', t: 'Telefones de Emergência e Cuidados', d: 'Discagem em 1 toque + checklist preventivo', go: () => openModule('cuidados') },
+    { k: 'critica denuncia publicar mural card imagem instagram whatsapp reclamar cidade', t: 'Publicar crítica regional (Mural + Card PNG)', d: 'Estruture fatos e gere imagem/texto para divulgar', go: () => openModule('mural') }
+];
+
+function renderGlobalSearch() {
+    const q = ($('globalSearch').value || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    const box = $('globalSearchResults');
+    if (!q) { box.style.display = 'none'; box.innerHTML = ''; return; }
+    const termos = q.split(/\s+/).filter(Boolean);
+    const matches = SEARCH_INDEX.filter(item => {
+        const hay = (item.k + ' ' + item.t + ' ' + item.d).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        return termos.every(t => hay.includes(t));
+    });
+    box.style.display = 'block';
+    if (!matches.length) {
+        box.innerHTML = `<div class="subtitle" style="margin:0;">Nenhum atalho exato. Tente abrir <strong>Direitos</strong>, <strong>Política</strong> ou registrar no <strong>Mural de Críticas</strong>.</div>`;
+        return;
+    }
+    box.innerHTML = matches.slice(0, 5).map((m, i) => `
+        <div class="search-result-item" onclick="execGlobalSearch(${SEARCH_INDEX.indexOf(m)})">
+            <strong style="font-size:13px; color:var(--accent);">${esc(m.t)} ›</strong>
+            <div class="metric-note" style="margin-top:2px;">${esc(m.d)}</div>
+        </div>
+    `).join('');
+}
+
+function execGlobalSearch(idx) {
+    const item = SEARCH_INDEX[idx];
+    if (!item) return;
+    $('globalSearch').value = '';
+    $('globalSearchResults').style.display = 'none';
+    item.go();
+}
+
+// --- MÓDULO DIREITOS ---
+const DIR_GUIDES = {
+    consumidor: [
+        ['Internet/Celular com SVA escondido na fatura', 'Operadoras embutem apps de leitura/jornal/streaming na fatura para pagar menos imposto ou inflar o preço. Se você não contratou, é venda casada/cobrança indevida (CDC art. 39, I e III). Peça adequação na retenção; se negarem, abra reclamação na <strong>Anatel (1331)</strong> e no <strong>Consumidor.gov.br</strong>.'],
+        ['Compra online: arrependimento em 7 dias', 'Pelo <strong>CDC art. 49</strong>, toda compra fora da loja física (internet, telefone, app) pode ser cancelada em até <strong>7 dias após o recebimento</strong> com reembolso total — incluindo o frete — sem precisar justificar.'],
+        ['Produto com defeito: prazo de 30 dias', 'A loja/fabricante tem até <strong>30 dias</strong> para consertar (CDC art. 18). Passou disso? Você escolhe: produto novo, dinheiro de volta corrigido ou abatimento no preço. Para item essencial (geladeira, celular de trabalho), a troca pode ser exigida de imediato.'],
+        ['Cobrança indevida paga: devolução em dobro', 'Pelo <strong>CDC art. 42, parágrafo único</strong>, se você pagou uma cobrança indevida, tem direito à devolução em <strong>dobro</strong> do valor pago a mais, salvo engano justificável.']
+    ],
+    trabalho: [
+        ['Demissão sem justa causa: prazo de pagamento', 'A empresa tem até <strong>10 dias corridos</strong> após o término do contrato para pagar todas as verbas rescisórias (CLT art. 477, §6º). Atrasou? Gera multa de 1 salário a seu favor.'],
+        ['Carteira assinada, FGTS e horas extras', 'Confira mensalmente seu FGTS no app oficial e seus depósitos no <strong>Meu INSS (CNIS)</strong>. Trabalho habitual com horário, subordinação e salário sem registro caracteriza vínculo empregatício.'],
+        ['Assédio moral ou desvio grave', 'Guarde provas (mensagens, e-mails, datas, testemunhas). Denúncias podem ser feitas de forma sigilosa no <strong>Ministério Público do Trabalho (MPT)</strong> ou na Superintendência do Trabalho.']
+    ],
+    saude: [
+        ['SUS: remédio em falta ou exame travado', 'Peça sempre a negativa ou o protocolo da fila por escrito/digital. Com o protocolo e a receita médica, acione a <strong>Ouvidoria do SUS (136)</strong>, a Secretaria Municipal/Estadual de Saúde ou a <strong>Defensoria Pública</strong> (para casos urgentes).'],
+        ['Plano de saúde: prazos máximos da ANS', 'A <strong>RN 566/2022 da ANS</strong> fixa prazos máximos obrigatórios: consultas básicas (7 dias úteis), especialidades (14 dias úteis), exames simples (3 dias úteis) e urgência/emergência (<strong>imediato</strong>). Negativa indevida? Reclame na <strong>ANS</strong>.']
+    ],
+    moradia: [
+        ['Aluguel (Lei do Inquilinato — Lei 8.245/91)', 'Despesas extraordinárias do condomínio (obras estruturais, pintura de fachada, fundo de reserva) são do <strong>proprietário</strong>. Despesas ordinárias (água, limpeza, portaria) são do inquilino. Sempre faça vistoria com fotos na entrada e na saída.'],
+        ['Energia elétrica e água: corte e ressarcimento', 'O corte por atraso exige <strong>aviso prévio de 15 dias</strong> e não pode ocorrer às sextas, sábados, domingos, feriados ou vésperas (Lei 14.015/2020). Queimou aparelho por queda/pico de energia? Você tem até <strong>5 anos</strong> para pedir ressarcimento à distribuidora (ANEEL).']
+    ]
+};
+
+const DIR_MODELS = {
+    sva: {
+        nome: 'Contestação SVA / Fatura Internet',
+        base: 'CDC (Lei 8.078/90, arts. 6º III e 39 I/III) + Regulamento Geral de Direitos do Consumidor de Telecom (Anatel).',
+        canais: [['Consumidor.gov.br', 'https://www.consumidor.gov.br/'], ['Anatel Consumidor', 'https://apps.anatel.gov.br/AnatelConsumidor/'], ['Procon (busca local)', 'https://www.google.com/search?q=procon+reclamacao+online']],
+        tpl: (alvo, prot, local) => `À ${alvo || '[Nome da Operadora]'} (via Anatel / Consumidor.gov.br) — ${local},\n\nAo analisar o detalhamento da minha fatura, identifiquei cobranças referentes a Serviços de Valor Adicionado (SVAs / aplicativos digitais) que não solicitei e não utilizo, elevando artificialmente o valor do plano.\n\nCom base no Código de Defesa do Consumidor (art. 6º, III e art. 39, I e III) e nas normas da Anatel, solicito:\n1. A remoção imediata de todos os SVAs não solicitados, com adequação da fatura apenas ao serviço de internet/telefonia contratado;\n2. O estorno dos valores cobrados indevidamente.\n${prot ? `\nProtocolo anterior: ${prot}\n` : ''}\nAguardo resposta conclusiva no prazo regulamentar.\n\nNome, CPF e contato:`
+    },
+    cancel: {
+        nome: 'Cancelamento / Multa Abusiva',
+        base: 'CDC art. 51 (cláusula abusiva) + Resolução Anatel 632/2014 (cancelamento facilitado e sem multa em caso de má prestação).',
+        canais: [['Consumidor.gov.br', 'https://www.consumidor.gov.br/'], ['Anatel Consumidor', 'https://apps.anatel.gov.br/AnatelConsumidor/']],
+        tpl: (alvo, prot, local) => `À ${alvo || '[Nome da Empresa]'} — ${local},\n\nSolicitei o cancelamento do serviço contratado e enfrentei recusa, dificuldade injustificada ou cobrança de multa de fidelidade abusiva.\n\nRequeiro o cancelamento imediato sem ônus indevido, com emissão de comprovante de cancelamento e encerramento de cobranças futuras, sob pena de reclamação formal no Procon, Consumidor.gov.br e órgão regulador.\n${prot ? `\nProtocolo anterior: ${prot}\n` : ''}\nNome, CPF e contato:`
+    },
+    banco: {
+        nome: 'Reclamação Bancária (Bacen)',
+        base: 'CDC + Resolução CMN/Banco Central (tarifas não autorizadas, fraude ou falha no MED/Pix).',
+        canais: [['Reclamar no Banco Central', 'https://www.bcb.gov.br/meubc/registrar_reclamacao'], ['Consumidor.gov.br', 'https://www.consumidor.gov.br/'], ['Registrato (BCB)', 'https://registrato.bcb.gov.br/']],
+        tpl: (alvo, prot, local) => `À Instituição Financeira ${alvo || '[Nome do Banco]'} (com cópia ao Banco Central) — ${local},\n\nRegistro contestação formal referente a cobrança/lançamento indevido ou falha na prestação de serviço bancário:\n\nFato observado: (descreva valor, data e ocorrência)\n\nCom base no CDC (art. 14 e art. 42) e nas normas do Banco Central, solicito o estorno imediato do valor e a regularização da conta.\n${prot ? `\nProtocolo anterior: ${prot}\n` : ''}\nNome, CPF e contato:`
+    },
+    produto: {
+        nome: 'Produto com Defeito / Atraso (CDC)',
+        base: 'CDC arts. 18 (30 dias para sanar vício), 35 (descumprimento de oferta) e 49 (7 dias de arrependimento).',
+        canais: [['Consumidor.gov.br', 'https://www.consumidor.gov.br/'], ['Reclame Aqui', 'https://www.reclameaqui.com.br/']],
+        tpl: (alvo, prot, local) => `À ${alvo || '[Nome da Loja / Fabricante]'} — ${local},\n\nAdquiri o produto/serviço em [data] (pedido/nota nº [número]), que apresentou defeito ou atraso injustificado na entrega.\n\nCom fundamento no Código de Defesa do Consumidor (arts. 18, 35 e 49), exijo a solução imediata por meio de [troca do produto / entrega imediata / reembolso integral].\n${prot ? `\nProtocolo anterior: ${prot}\n` : ''}\nNome, CPF e contato:`
+    },
+    clt: {
+        nome: 'Demanda Trabalhista (CLT / MPT)',
+        base: 'CLT (arts. 459, 477 §6º) e Constituição Federal (art. 7º).',
+        canais: [['Denúncia no MPT', 'https://peticionamento.prt.mpt.mp.br/denuncia'], ['Carteira de Trabalho Digital', 'https://www.gov.br/pt-br/servicos/obter-a-carteira-de-trabalho']],
+        tpl: (alvo, prot, local) => `Relato formal de irregularidade trabalhista — ${local}\n\nEmpregador/Empresa: ${alvo || '[Nome da Empresa]'}\nFato observado (salário/verbas rescisórias/FGTS/condições de trabalho): (descreva datas, valores e provas)\n${prot ? `Protocolo/registro anterior: ${prot}\n` : ''}\nSolicito providências de fiscalização e garantia dos direitos previstos na CLT.\n\nNome e contato (ou solicitação de sigilo no MPT):`
+    },
+    sus: {
+        nome: 'Cobrança Saúde (SUS / Plano)',
+        base: 'Constituição (art. 196), Lei 8.080/90 (SUS) e RN 566/2022 (ANS).',
+        canais: [['Ouvidoria SUS (136)', 'https://ouvprod01.saude.gov.br/ouvidor/CadastroDemandaPortal.do'], ['ANS (Planos de Saúde)', 'https://www.gov.br/ans/pt-br/canais_atendimento/canais-de-atendimento-ao-consumidor'], ['Fala.BR', 'https://falabr.cgu.gov.br/']],
+        tpl: (alvo, prot, local) => `À Ouvidoria de Saúde (${alvo || 'Secretaria de Saúde / SUS / Plano'}) — ${local},\n\nCom base no art. 196 da Constituição Federal e na Carta dos Direitos dos Usuários da Saúde, registro pedido urgente referente a [falta de medicamento / demora em exame ou consulta / negativa de cobertura]:\n\nPaciente / Situação: (descreva o pedido médico e a data)\n${prot ? `Protocolo anterior: ${prot}\n` : ''}\nSolicito previsão concreta de atendimento e resposta formal.\n\nNome e contato:`
+    }
+};
+
+function setDirCat(cat, btn) {
+    document.querySelectorAll('#dirPills .pill-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    const items = DIR_GUIDES[cat] || [];
+    $('dirGuidesBox').innerHTML = items.map(([t, b], i) =>
+        `<details ${i === 0 ? 'open' : ''}><summary>${esc(t)}</summary><div class="body">${b}</div></details>`
+    ).join('');
+}
+
+function montaDireito() {
+    const k = $('dirModel')?.value || 'sva';
+    const m = DIR_MODELS[k];
+    if (!m) return;
+    const uf = $('gUf').value, mun = $('gMun').value;
+    const local = mun && uf ? `${mun}/${uf}` : (uf || 'Brasil');
+    const alvo = ($('dirAlvo').value || '').trim();
+    const prot = ($('dirProtAnt').value || '').trim();
+    $('dirBaseBox').innerHTML = `<div class="insight"><strong>Base legal:</strong> ${esc(m.base)}</div>`;
+    $('dirTxt').value = m.tpl(alvo, prot, local);
+    $('dirCanaisBox').innerHTML = m.canais.map(([t, u]) => lk(t, u)).join('');
+}
+
+async function copiarESalvarDireito() {
+    const txt = $('dirTxt').value;
+    const m = DIR_MODELS[$('dirModel').value];
+    const alvo = ($('dirAlvo').value || '').trim() || m.nome;
+    const salvou = addCob(`Direitos • ${alvo}`, txt, 'ouv');
+    const ok = await copiar(txt);
+    $('btnDirSave').textContent = salvou ? (ok ? 'Copiado e salvo!' : 'Salvo nos protocolos!') : (ok ? 'Copiado!' : 'Já estava salvo');
+    setTimeout(() => $('btnDirSave').textContent = 'Copiar e salvar protocolo', 2200);
+}
+
+// --- MÓDULO CONVIVÊNCIA ---
+function montaConvivencia() {
+    const tipo = $('convTipo')?.value || 'barulho';
+    const local = ($('convLocal')?.value || '').trim() || ($('gMun').value ? `${$('gMun').value}/${$('gUf').value}` : '[Local/Endereço]');
+    const tpls = {
+        barulho: `Olá, tudo bem? Gostaria de pedir sua compreensão em relação ao volume do som/barulho vindo de ${local}. Está atrapalhando bastante o descanso/estudo aqui por perto. Se puder reduzir o volume, agradeço muito!`,
+        lixo: `À Ouvidoria / Fiscalização de Posturas (${local}),\n\nRegistro ocorrência de descarte irregular de lixo/entulho ou terreno baldio sem manutenção em ${local}, gerando risco sanitário (dengue/pragas) e prejuízo à passagem de pedestres.\n\nSolicito vistoria, notificação do responsável e limpeza conforme o Código de Posturas municipal.`,
+        vaga: `Olá! Só avisando de forma rápida: o veículo estacionado em ${local} está bloqueando a passagem/garagem. Se puder manobrar assim que possível, agradeço demais!`,
+        rua: `À Secretaria de Obras / Trânsito (${local}),\n\nSolicito providências para manutenção urgente em ${local} (iluminação pública / buraco na via / sinalização). O problema compromete a segurança de moradores, motoristas e pedestres.\n\nPeço número de protocolo e previsão de atendimento.`,
+        cond: `Ao Síndico / Administração do Condomínio (${local}),\n\nRegistro formalmente ocorrência para constar no livro de ocorrências:\n• Data e horário: [informe]\n• Fato objetivo: [descreva sem ataques pessoais]\n\nSolicito mediação e aplicação do regimento interno para restabelecer a boa convivência.`
+    };
+    $('convTxt').value = tpls[tipo] || '';
+}
+
+async function copiarConv() {
+    const ok = await copiar($('convTxt').value);
+    $('btnConvCop').textContent = ok ? 'Copiado!' : 'Copie manualmente';
+    setTimeout(() => $('btnConvCop').textContent = 'Copiar mensagem', 2000);
+}
+
+function waTexto(txt) {
+    window.open('https://wa.me/?text=' + encodeURIComponent(txt || ''), '_blank', 'noopener,noreferrer');
+}
+
+// --- MÓDULO EDUCAÇÃO & UNIVERSIDADES ---
+function renderEduLinks() {
+    const uf = $('gUf').value, mun = $('gMun').value;
+    const links = [
+        ['Fala.BR (MEC / IFs / Federais)', 'https://falabr.cgu.gov.br/'],
+        ['e-MEC (Consultar Faculdades)', 'https://emec.mec.gov.br/'],
+        ['QEdu (Notas e Escolas)', 'https://qedu.org.br/'],
+        ['SIOPE (Verba da Educação)', 'https://www.gov.br/fnde/pt-br/assuntos/sistemas/siope'],
+        ['PDDE Interativo / FNDE', 'https://www.gov.br/fnde/pt-br']
+    ];
+    if (mun && uf) {
+        links.push([`Secretaria Educação ${mun}`, `https://www.google.com/search?q=${encodeURIComponent(`secretaria educacao ouvidoria ${mun} ${uf}`)}`]);
+    }
+    $('eduLinksBox').innerHTML = links.map(([t, u]) => lk(t, u)).join('');
+}
+
+function montaEducacao() {
+    const tipo = $('eduTipo')?.value || 'prof';
+    const inst = ($('eduInst')?.value || '').trim() || '[Nome da Escola / IF / Universidade]';
+    const uf = $('gUf').value, mun = $('gMun').value;
+    const local = mun && uf ? `${mun}/${uf}` : (uf || '[Cidade/UF]');
+    const tpls = {
+        prof: `À Direção / Secretaria de Educação / Reitoria (${inst} — ${local}),\n\nRegistro solicitação formal referente à falta recorrente de professores/aulas na disciplina/turma [informe]. Com base no art. 205 e art. 206 da Constituição Federal (garantia de padrão de qualidade e carga horária mínima prevista na LDB — Lei 9.394/96), peço:\n1. Previsão oficial de reposição das aulas e contratação/alocação docente;\n2. Número de protocolo e prazo de resposta.`,
+        infra: `À Direção / Ouvidoria (${inst} — ${local}),\n\nSolicito providências sobre problemas de infraestrutura em ${inst} (salas, climatização, banheiros, laboratórios, acessibilidade ou internet): [descreva o problema específico].\n\nPeço informação sobre o cronograma de manutenção e os recursos destinados (PDDE / orçamento do campus) no prazo legal.`,
+        merenda: `À Secretaria de Educação / Conselho de Alimentação Escolar (CAE) — ${local},\n\nCom base na Lei 11.947/2009 (PNAE) e no direito ao transporte escolar regular, solicito fiscalização e providências em ${inst} devido a: [descreva falhas na merenda ou transporte].\n\nSolicito resposta conclusiva e protocolo.`,
+        verba: `À Ouvidoria / e-SIC (${inst} — ${local}),\n\nCom base na Lei de Acesso à Informação (Lei 12.527/2011), solicito no prazo legal de 20 dias:\n1. Detalhamento dos recursos recebidos e executados por ${inst} no último ano (manutenção, obras, laboratórios e assistência estudantil);\n2. Critérios e situação atual dos editais de auxílios estudantis (se aplicável).`,
+        priv: `À Instituição de Ensino ${inst} (${local}) — com cópia ao Procon / MEC,\n\nCom base no Código de Defesa do Consumidor e na Lei 9.870/1999 (art. 6º, que proíbe a retenção de documentos escolares/acadêmicos ou penalidades pedagógicas por inadimplência), solicito a regularização imediata da seguinte situação: [descreva].\n\nAguardo solução em até 5 dias úteis.`
+    };
+    $('eduTxt').value = tpls[tipo] || '';
+}
+
+async function copiarESalvarEdu() {
+    const txt = $('eduTxt').value;
+    const inst = ($('eduInst').value || '').trim() || 'Educação';
+    const isLai = $('eduTipo').value === 'verba';
+    const salvou = addCob(`Educação • ${inst}`, txt, isLai ? 'lai' : 'ouv');
+    const ok = await copiar(txt);
+    $('btnEduSave').textContent = salvou ? (ok ? 'Copiado e salvo!' : 'Salvo nos protocolos!') : (ok ? 'Copiado!' : 'Já estava salvo');
+    setTimeout(() => $('btnEduSave').textContent = 'Copiar e salvar protocolo', 2200);
+}
+
+// --- MÓDULO CUIDADOS (CHECKLIST) ---
+const CUIDADOS_LIST = [
+    ['c_reg', 'Consultei meu CPF no Registrato (Banco Central) para checar contas/chaves Pix desconhecidas'],
+    ['c_2fa', 'Ativei verificação em 2 etapas (2FA) no WhatsApp, Gov.br e e-mail principal'],
+    ['c_fatura', 'Revisei faturas de internet, celular e banco para cortar SVAs e tarifas escondidas'],
+    ['c_gov', 'Minha conta Gov.br está no nível Prata ou Ouro (libera Fala.BR, Meu SUS, Carteira Digital)'],
+    ['c_sus', 'Tenho meus exames/vacinas e cartão do SUS acessíveis no Meu SUS Digital'],
+    ['c_emerg', 'Salvei contatos de emergência e o Cidadão BR na tela inicial do celular']
+];
+let cuidadosState = lsGetJSON('cid_cuidados', {});
+
+function renderCuidadosChecklist() {
+    $('cuidadosChecklist').innerHTML = CUIDADOS_LIST.map(([id, label]) => `
+        <label class="check-item" style="cursor:pointer;">
+            <input type="checkbox" ${cuidadosState[id] ? 'checked' : ''} onchange="toggleCuidado('${id}', this.checked)">
+            <span style="${cuidadosState[id] ? 'text-decoration:line-through; color:var(--muted);' : ''}">${esc(label)}</span>
+        </label>
+    `).join('');
+}
+
+function toggleCuidado(id, val) {
+    cuidadosState[id] = val;
+    lsSetJSON('cid_cuidados', cuidadosState);
+    renderCuidadosChecklist();
+}
+
+// --- MÓDULO MURAL DE CRÍTICAS PÚBLICAS ---
+let muralCriticas = lsGetJSON('cid_mural', []);
+if (!Array.isArray(muralCriticas)) muralCriticas = [];
+let muralFilter = 'todas';
+
+function enviarParaMural(cat, alvo, fato) {
+    openModule('mural');
+    if (cat) $('mCat').value = cat;
+    if (alvo) $('mAlvo').value = alvo;
+    if (fato) $('mFato').value = fato.slice(0, 600);
+    $('mTitulo').focus();
+}
+
+function publicarCritica() {
+    const cat = $('mCat').value;
+    const alvo = ($('mAlvo').value || '').trim() || 'Serviço Público / Local';
+    const titulo = ($('mTitulo').value || '').trim();
+    const fato = ($('mFato').value || '').trim();
+    const pedido = ($('mPedido').value || '').trim();
+    if (!titulo || !fato) {
+        modalSeq++;
+        $('modalTitle').textContent = 'Preencha título e fato';
+        $('modalSub').textContent = '';
+        $('modalBody').innerHTML = '<div class="insight warn">Escreva pelo menos um <strong>título curto</strong> e o <strong>fato objetivo</strong> antes de salvar.</div>';
+        $('appModal').classList.add('open');
+        return;
+    }
+    const uf = $('gUf').value, mun = $('gMun').value;
+    const local = mun && uf ? `${mun}/${uf}` : (uf || 'Brasil');
+    muralCriticas.unshift({ id: Date.now(), cat, alvo, local, titulo, fato, pedido, data: Date.now() });
+    lsSetJSON('cid_mural', muralCriticas);
+    $('mTitulo').value = '';
+    $('mFato').value = '';
+    $('mPedido').value = '';
+    renderMural();
+}
+
+function setMuralFilter(f, btn) {
+    muralFilter = f;
+    document.querySelectorAll('#muralFilterRow .pill-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderMural();
+}
+
+function textoPublicoCritica(c) {
+    const dt = new Date(c.data).toLocaleDateString('pt-BR');
+    return `📢 COBRANÇA CIDADÃ — ${c.cat}\n📍 ${c.local} | Alvo: ${c.alvo} (${dt})\n\n${c.titulo.toUpperCase()}\n\nFato: ${c.fato}` +
+        (c.pedido ? `\n\nO que precisa ser feito: ${c.pedido}` : '') +
+        `\n\n#CidadaoBR #Fiscalizacao #${c.local.replace(/[^a-zA-Z0-9]/g, '')}`;
+}
+
+function renderMural() {
+    $('muralCount').textContent = muralCriticas.length;
+    $('muralDot').textContent = muralCriticas.length;
+    $('muralDot').style.display = muralCriticas.length ? 'inline-block' : 'none';
+    if ($('hubMuralTag')) $('hubMuralTag').textContent = muralCriticas.length ? `${muralCriticas.length} salva(s) · Card PNG` : 'Público · Card PNG';
+
+    const list = muralFilter === 'todas' ? muralCriticas : muralCriticas.filter(c => c.cat === muralFilter);
+    const box = $('muralListBox');
+    if (!list.length) {
+        box.innerHTML = '<div class="subtitle">Nenhuma crítica registrada nesta categoria ainda. Use o formulário acima para estruturar sua cobrança pública.</div>';
+        return;
+    }
+    box.innerHTML = list.map(c => {
+        const idx = muralCriticas.indexOf(c);
+        return `
+            <div class="crit-card">
+                <div class="crit-meta">
+                    <span><strong>${esc(c.cat)}</strong> • ${esc(c.alvo)}</span>
+                    <span>${esc(c.local)} • ${new Date(c.data).toLocaleDateString('pt-BR')}</span>
+                </div>
+                <div class="crit-title">${esc(c.titulo)}</div>
+                <div class="crit-body">${esc(c.fato)}${c.pedido ? `\n\nSolucao esperada: ${esc(c.pedido)}` : ''}</div>
+                <div class="btn-wrap">
+                    <button onclick="baixarCardCritica(${idx})">🖼️ Baixar Card PNG</button>
+                    <button class="wa" onclick="waTexto(textoPublicoCritica(muralCriticas[${idx}]))">WhatsApp</button>
+                    <button class="outline" onclick="copiarCritica(${idx}, this)">Copiar texto</button>
+                    <button class="danger" onclick="apagarCritica(${idx})">Apagar</button>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+async function copiarCritica(idx, btn) {
+    const c = muralCriticas[idx]; if (!c) return;
+    const ok = await copiar(textoPublicoCritica(c));
+    btn.textContent = ok ? 'Copiado!' : 'Erro ao copiar';
+    setTimeout(() => btn.textContent = 'Copiar texto', 1800);
+}
+
+function apagarCritica(idx) {
+    muralCriticas.splice(idx, 1);
+    lsSetJSON('cid_mural', muralCriticas);
+    renderMural();
+}
+
+function baixarCardCritica(idx) {
+    const c = muralCriticas[idx]; if (!c) return;
+    const cv = document.createElement('canvas');
+    cv.width = 1080; cv.height = 1080;
+    const ctx = cv.getContext('2d');
+
+    // Fundo escuro profissional
+    const grad = ctx.createLinearGradient(0, 0, 1080, 1080);
+    grad.addColorStop(0, '#0f172a');
+    grad.addColorStop(1, '#1e293b');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 1080, 1080);
+
+    // Faixa superior
+    ctx.fillStyle = '#0284c7';
+    ctx.fillRect(0, 0, 1080, 18);
+
+    // Cabeçalho
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = 'bold 30px sans-serif';
+    ctx.fillText(`📢 COBRANÇA CIDADÃ  •  ${c.cat.toUpperCase()}`, 70, 95);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '600 26px sans-serif';
+    ctx.fillText(`📍 ${c.local}   |   Alvo: ${c.alvo}   |   ${new Date(c.data).toLocaleDateString('pt-BR')}`, 70, 145);
+
+    // Função de quebra de linha
+    const drawWrap = (text, x, y, maxW, lineH, maxLines) => {
+        const words = String(text || '').split(/\s+/);
+        let line = '', count = 0;
+        for (let i = 0; i < words.length; i++) {
+            const test = line ? line + ' ' + words[i] : words[i];
+            if (ctx.measureText(test).width > maxW && line) {
+                count++;
+                if (count >= maxLines) { ctx.fillText(line + '...', x, y); return y + lineH; }
+                ctx.fillText(line, x, y);
+                line = words[i];
+                y += lineH;
+            } else {
+                line = test;
+            }
+        }
+        if (line) { ctx.fillText(line, x, y); y += lineH; }
+        return y;
+    };
+
+    // Título
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '800 50px sans-serif';
+    let y = drawWrap(c.titulo, 70, 240, 940, 62, 3);
+
+    // Divisor
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(70, y + 10, 940, 3);
+    y += 65;
+
+    // Fato
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '400 32px sans-serif';
+    y = drawWrap(c.fato, 70, y, 940, 46, 9);
+
+    // Pedido
+    if (c.pedido) {
+        y += 24;
+        ctx.fillStyle = '#0c4a6e';
+        ctx.fillRect(70, y - 34, 940, 120);
+        ctx.fillStyle = '#bae6fd';
+        ctx.font = 'bold 26px sans-serif';
+        ctx.fillText('SOLUÇÃO ESPERADA:', 94, y + 6);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '500 28px sans-serif';
+        drawWrap(c.pedido, 94, y + 48, 892, 36, 2);
+    }
+
+    // Rodapé
+    ctx.fillStyle = '#64748b';
+    ctx.font = '600 24px sans-serif';
+    ctx.fillText('Gerado no Cidadão BR — Portal de Cidadania Ativa', 70, 1020);
+
+    cv.toBlob(blob => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `cidadao-br-critica-${c.id}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }, 'image/png');
+}
+
+function exportarMural() {
+    baixarArquivo(`cidadao-br-mural-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ app: 'Cidadão BR Mural', criticas: muralCriticas }, null, 2), 'application/json');
+}
+
+function importarMural(input) {
+    const file = input.files?.[0];
+    if (!file) return;
+    const r = new FileReader();
+    r.onload = () => {
+        try {
+            const j = JSON.parse(String(r.result || '{}'));
+            const arr = Array.isArray(j) ? j : j.criticas;
+            if (!Array.isArray(arr)) throw new Error('inválido');
+            let n = 0;
+            arr.forEach(item => {
+                if (item && item.titulo && item.fato && !muralCriticas.some(x => x.id === item.id)) {
+                    muralCriticas.push(item); n++;
+                }
+            });
+            muralCriticas.sort((a, b) => (b.data || 0) - (a.data || 0));
+            lsSetJSON('cid_mural', muralCriticas);
+            renderMural();
+        } catch (_) {} finally { input.value = ''; }
+    };
+    r.readAsText(file);
+}
+
+// Inicialização dos novos módulos do Portal
+setDirCat('consumidor', document.querySelector('#dirPills .pill-btn'));
+montaDireito();
+montaConvivencia();
+renderEduLinks();
+montaEducacao();
+renderCuidadosChecklist();
+renderMural();
+openModule('home');
 
 init();
 </script>
