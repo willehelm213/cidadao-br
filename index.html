@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#0284c7">
+    <title>Cidadão BR — Fiscalização e Cobrança</title>
+    <style>
+        :root {
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --input-border: #cbd5e1;
+            --surface: #f8fafc;
+            --accent: #0284c7;
+            --accent-soft: #e0f2fe;
+            --accent-text: #0369a1;
+            --btn-bg: #0f172a;
+            --btn-text: #ffffff;
+            --yes: #16a34a;
+            --no: #dc2626;
+            --warn: #d97706;
+        }
+        body.dark {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --border: #334155;
+            --input-border: #475569;
+            --surface: #0f172a;
+            --accent: #38bdf8;
+            --accent-soft: #0c4a6e;
+            --accent-text: #bae6fd;
+            --btn-bg: #38bdf8;
+            --btn-text: #0f172a;
+        }
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background: var(--bg); color: var(--text); margin: 0; padding: 12px 12px 84px 12px; transition: background 0.2s, color 0.2s; }
+        .container { max-width: 580px; margin: 0 auto; }
+        .card { background: var(--card); padding: 15px; border-radius: 14px; border: 1px solid var(--border); margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
+        h1 { font-size: 18px; margin: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        h2 { font-size: 15px; margin: 0 0 8px 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        h3 { font-size: 13px; margin: 12px 0 6px 0; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+        .subtitle { font-size: 12px; color: var(--muted); margin: 4px 0 10px 0; line-height: 1.45; }
+        .badge { font-size: 11px; background: var(--accent-soft); color: var(--accent-text); padding: 3px 8px; border-radius: 20px; font-weight: 700; white-space: nowrap; }
+        .badge-btn { border: none; width: auto; margin: 0; cursor: pointer; font-size: 11px; padding: 4px 9px; border-radius: 20px; font-weight: 700; white-space: nowrap; }
+        .icon-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 5px 9px; font-size: 13px; cursor: pointer; width: auto; margin: 0; }
+
+        select, input, textarea, button { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--input-border); font-size: 14px; margin-bottom: 8px; background: var(--card); color: var(--text); }
+        textarea { font-family: inherit; line-height: 1.45; }
+        button { background: var(--btn-bg); color: var(--btn-text); border: none; font-weight: 700; cursor: pointer; }
+        button:active, .btn-link:active { opacity: 0.85; }
+        button:disabled { opacity: 0.6; cursor: not-allowed; }
+        button.outline, .btn-link { background: var(--surface); color: var(--text); border: 1px solid var(--border); font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; cursor: pointer; }
+        button.success { background: var(--yes); color: #fff; }
+        button.danger { background: #fee2e2; color: #991b1b; }
+        body.dark button.danger { background: #450a0a; color: #fecaca; }
+        button.warn { background: var(--warn); color: #fff; }
+        button.wa { background: #15803d; color: #fff; }
+        .btn-row { display: flex; gap: 8px; }
+        .btn-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+        .btn-wrap button, .btn-wrap .btn-link { width: auto; padding: 7px 10px; font-size: 12px; margin: 0; }
+
+        .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+        .metric-box { background: var(--surface); border: 1px solid var(--border); padding: 10px; border-radius: 10px; }
+        .metric-label { font-size: 10px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+        .metric-value { font-size: 16px; font-weight: 800; color: var(--accent); margin-top: 3px; }
+        .metric-note { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.3; }
+
+        .insight { font-size: 12px; padding: 10px 12px; border-radius: 10px; background: var(--surface); border-left: 4px solid var(--accent); margin-bottom: 8px; line-height: 1.45; }
+        .insight.alert { border-left-color: var(--no); }
+        .insight.ok { border-left-color: var(--yes); }
+        .insight.warn { border-left-color: var(--warn); }
+
+        .person-item { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+        .person-item:last-child { border-bottom: none; }
+        .avatar-wrap { position: relative; width: 40px; height: 40px; flex-shrink: 0; }
+        .avatar-wrap img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: var(--border); display: block; }
+        .avatar-fallback { width: 40px; height: 40px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-text); font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+        .person-info { flex: 1; min-width: 0; }
+        .person-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .person-meta { font-size: 12px; color: var(--muted); }
+
+        .list-item { padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; line-height: 1.45; }
+        .list-item:last-child { border-bottom: none; }
+        .expense-row { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+        .expense-row:last-child { border-bottom: none; }
+        .cat-bar-bg { height: 6px; border-radius: 99px; background: var(--border); overflow: hidden; margin-top: 4px; }
+        .cat-bar-fill { height: 100%; background: var(--accent); border-radius: 99px; }
+        .inline-link { color: var(--accent); font-weight: 700; text-decoration: none; font-size: 12px; }
+        .inline-link:hover { text-decoration: underline; }
+
+        .cmp-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+        .cmp-table th, .cmp-table td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--border); }
+        .cmp-table th { color: var(--muted); font-size: 11px; text-transform: uppercase; }
+
+        details { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+        summary { font-weight: 700; font-size: 13px; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+        summary::after { content: '›'; font-size: 16px; color: var(--muted); }
+        details[open] summary::after { content: '⌄'; }
+        details .body { font-size: 13px; color: var(--text); margin-top: 8px; line-height: 1.5; border-top: 1px solid var(--border); padding-top: 8px; }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 6px 2px 10px 2px; z-index: 100; }
+        .nav-btn { position: relative; background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 2px; flex: 1; margin: 0; padding: 4px; }
+        .nav-btn.active { color: var(--accent); }
+        .nav-icon { font-size: 18px; }
+        .nav-dot { position: absolute; top: 1px; right: 20%; background: var(--no); color: #fff; font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 10px; display: none; }
+
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.72); z-index: 200; align-items: flex-end; justify-content: center; }
+        .modal-overlay.open { display: flex; }
+        .modal-box { background: var(--card); color: var(--text); width: 100%; max-width: 580px; max-height: 86vh; border-radius: 18px 18px 0 0; padding: 18px; overflow-y: auto; }
+        .subtabs { display: flex; gap: 6px; margin-bottom: 10px; }
+        .subtab-btn { flex: 1; padding: 8px; font-size: 12px; margin: 0; background: var(--surface); color: var(--muted); border: 1px solid var(--border); }
+        .subtab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+        body.dark .subtab-btn.active { color: #0f172a; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- SELETOR GLOBAL DE LOCAL -->
+    <div class="card" style="padding:12px 14px;">
+        <h1 style="margin-bottom:8px;">
+            <span>Cidadão BR</span>
+            <div style="display:flex; gap:6px; align-items:center;">
+                <button class="badge-btn" id="apiStatus" onclick="openApiStatusModal()" title="Ver status das APIs">Carregando...</button>
+                <button class="icon-btn" onclick="toggleTheme()" title="Alternar tema" aria-label="Alternar tema claro e escuro">🌓</button>
+            </div>
+        </h1>
+        <div class="btn-row" style="margin-bottom:0;">
+            <select id="gUf" style="margin-bottom:0; flex:0.42;" aria-label="Seu Estado"><option value="">UF</option></select>
+            <select id="gMun" style="margin-bottom:0; flex:1;" aria-label="Seu Município"><option value="">Selecione sua cidade</option></select>
+        </div>
+    </div>
+
+    <!-- ABA 1: REPRESENTANTES -->
+    <div id="tab-rep" class="tab-content active">
+        <div class="card">
+            <h2>Quem te representa</h2>
+            <div class="subtitle" id="repSub">Escolha seu estado e cidade acima para ver seus representantes nos 3 níveis de poder.</div>
+
+            <h3>1. Município e Estado (Executivo e Legislativo local)</h3>
+            <div id="localRepBox" class="insight">Selecione sua cidade acima para abrir os canais oficiais de consulta de Prefeito, Vereadores, Governador e Deputados Estaduais.</div>
+
+            <h3>2. Seus 3 Senadores (Ao vivo — Senado Federal)</h3>
+            <div id="senListBox" class="subtitle">Selecione seu estado acima.</div>
+
+            <h3>3. Seus Deputados Federais (Ao vivo — Câmara)</h3>
+            <div id="camAviso" class="insight warn" style="display:none;">
+                <span id="camAvisoTxt"></span>
+                <div class="btn-wrap">
+                    <button onclick="tentarCamara(this)">Tentar de novo</button>
+                    <a class="btn-link" href="https://dadosabertos.camara.leg.br/api/v2/deputados" target="_blank" rel="noopener noreferrer">Testar a API no navegador ↗</a>
+                </div>
+            </div>
+            <input type="text" id="searchDep" placeholder="Filtrar deputado por nome ou partido..." oninput="depLimit=25; renderDeps()">
+            <div id="depListBox" class="subtitle">Selecione seu estado acima.</div>
+            <button class="outline" id="moreDepsBtn" style="display:none; margin-top:8px;" onclick="depLimit+=30; renderDeps()">Ver mais deputados</button>
+        </div>
+
+        <div class="card">
+            <h2>Presidência e Governo Federal</h2>
+            <div class="btn-wrap">
+                <a class="btn-link" href="https://www.gov.br/planalto/pt-br" target="_blank" rel="noopener noreferrer">Planalto ↗</a>
+                <a class="btn-link" href="https://www4.planalto.gov.br/legislacao" target="_blank" rel="noopener noreferrer">Leis e decretos ↗</a>
+                <a class="btn-link" href="https://www.in.gov.br" target="_blank" rel="noopener noreferrer">Diário Oficial ↗</a>
+                <a class="btn-link" href="https://portaldatransparencia.gov.br" target="_blank" rel="noopener noreferrer">Gastos federais ↗</a>
+                <a class="btn-link" href="https://portaldatransparencia.gov.br/emendas" target="_blank" rel="noopener noreferrer">Emendas ↗</a>
+                <a class="btn-link" href="https://portal.tcu.gov.br" target="_blank" rel="noopener noreferrer">Fiscalização (TCU) ↗</a>
+            </div>
+            <h3>Partidos (bancadas em exercício)</h3>
+            <div id="partBox" class="subtitle">Carregando...</div>
+            <div class="btn-wrap">
+                <a class="btn-link" href="https://www.tse.jus.br/partidos/partidos-registrados-no-tse" target="_blank" rel="noopener noreferrer">Partidos no TSE ↗</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ABA 2: DIAGNÓSTICO -->
+    <div id="tab-diag" class="tab-content">
+        <div class="card">
+            <h2>Metas de qualidade</h2>
+            <div class="subtitle">O que se deve atingir, com base em quê e por quê.</div>
+            <div id="metasBox"></div>
+            <div class="btn-wrap" id="diagLinks"></div>
+        </div>
+
+        <div class="card">
+            <h2>Diagnóstico da sua Cidade <span class="badge" id="diagCityBadge">--</span></h2>
+            <div class="subtitle">Cruzamento automático da API do IBGE e metas para comparar.</div>
+            <div id="cityDiagBox" class="insight">Selecione seu estado e cidade no topo para calcular orçamento per capita, pisos constitucionais e déficits.</div>
+
+            <details id="cmpDetails" style="margin-top:10px; display:none;">
+                <summary>Comparar com outra cidade</summary>
+                <div class="body">
+                    <div class="btn-row">
+                        <select id="cmpUf" style="flex:0.42;" aria-label="UF da cidade para comparar"><option value="">UF</option></select>
+                        <select id="cmpMun" style="flex:1;" aria-label="Cidade para comparar"><option value="">Escolha outra cidade</option></select>
+                    </div>
+                    <div id="cmpBox" class="subtitle">Escolha uma cidade vizinha ou capital para comparar indicadores lado a lado.</div>
+                </div>
+            </details>
+        </div>
+
+        <div class="card">
+            <h2>Termômetro Econômico Real (BCB)</h2>
+            <div class="subtitle">Indicadores oficiais do Banco Central traduzidos em impacto prático.</div>
+            <div class="metrics" id="econMetrics">
+                <div class="metric-box"><div class="metric-label">Meta Selic</div><div class="metric-value" id="vSelic">--%</div><div class="metric-note" id="dSelic"></div></div>
+                <div class="metric-box"><div class="metric-label">IPCA (12m)</div><div class="metric-value" id="vIpca">--%</div><div class="metric-note" id="dIpca"></div></div>
+                <div class="metric-box"><div class="metric-label">Juro Real (Fisher)</div><div class="metric-value" id="vJuroReal">--%</div><div class="metric-note">Descontada a inflação</div></div>
+                <div class="metric-box"><div class="metric-label">Dólar (PTAX)</div><div class="metric-value" id="vDolar">R$ --</div><div class="metric-note" id="dDolar"></div></div>
+                <div class="metric-box"><div class="metric-label">Desocupação</div><div class="metric-value" id="vDesemp">--%</div><div class="metric-note" id="dDesemp"></div></div>
+                <div class="metric-box"><div class="metric-label">Dívida Bruta (% PIB)</div><div class="metric-value" id="vDivida">--%</div><div class="metric-note" id="dDivida"></div></div>
+            </div>
+            <div id="econInsights"></div>
+        </div>
+    </div>
+
+    <!-- ABA 3: CONTATO / COBRAR -->
+    <div id="tab-cobrar" class="tab-content">
+        <div class="card">
+            <h2>E-mail a parlamentares</h2>
+            <div class="subtitle">Deputados Federais e Senadores, em cópia oculta (CCO), pelo seu próprio app de e-mail. Lotes ajustados para evitar corte de texto ou destinatários.</div>
+            <select id="lEscopo" onchange="onEscopoChange()" aria-label="Destinatários">
+                <option value="um" id="optUm" hidden>Uma pessoa</option>
+                <option value="uf">Só os do meu estado</option>
+                <option value="br">Brasil inteiro (todos)</option>
+            </select>
+            <input type="email" id="lMeuEmail" placeholder="Seu e-mail (opcional — preenche o campo 'Para' e reduz bloqueio de spam)" aria-label="Seu e-mail para o campo Para" oninput="salvarMeuEmail()">
+            <input type="text" id="lAssunto" value="Pedido de informações de um(a) eleitor(a)" aria-label="Assunto" oninput="montaLotes()">
+            <textarea id="lTxt" rows="9" aria-label="Mensagem" oninput="montaLotes()">Prezado(a) parlamentar,
+
+Peço que responda, com dados e fontes:
+1. Quais projetos e emendas o mandato priorizou neste ano?
+2. Quanto foi destinado em emendas, para quais municípios e com que resultado?
+3. Onde posso acompanhar a execução desses recursos?
+
+Nome, cidade e UF:</textarea>
+            <div id="lResumo" class="insight">Carregando lista...</div>
+            <div class="btn-wrap" id="lBotoes" style="margin-bottom:8px;"></div>
+            <div class="btn-row">
+                <button class="outline" onclick="copiarLote('emails', this)">Copiar e-mails</button>
+                <button class="outline" onclick="copiarLote('texto', this)">Copiar mensagem</button>
+            </div>
+            <div class="btn-wrap" id="lResetBox" style="display:none;">
+                <button class="outline" onclick="limparLotesAbertos()">Desmarcar lotes enviados</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Pedido oficial (LAI, Ouvidoria, MP)</h2>
+            <div class="subtitle">O texto já puxa sua cidade e os números do Diagnóstico para cobrar com base em lei.</div>
+            <div class="btn-row">
+                <select id="cEsf" onchange="montaCobranca()" aria-label="Esfera de governo">
+                    <option value="m">Município</option>
+                    <option value="e">Estado / DF</option>
+                    <option value="n">Brasil (União)</option>
+                </select>
+                <select id="cTipo" onchange="montaCobranca()" aria-label="Tipo de pedido">
+                    <option value="lai">LAI (20+10 dias)</option>
+                    <option value="ouv">Ouvidoria (30+30d)</option>
+                    <option value="mp">Denúncia MP / TC</option>
+                </select>
+            </div>
+            <select id="cTema" onchange="montaCobranca()" aria-label="Tema da cobrança">
+                <option value="s">Saúde (filas, remédios, piso 15%/12%)</option>
+                <option value="d">Educação (vagas, obras, piso 25%/18%)</option>
+                <option value="a">Saneamento, Água e Esgoto</option>
+                <option value="o">Orçamento, Obras Paradas e Licitações</option>
+                <option value="p">Segurança Pública</option>
+                <option value="t">Transporte e Mobilidade</option>
+            </select>
+            <div id="cQuemBox"></div>
+            <textarea id="cTxt" rows="9" aria-label="Texto da cobrança"></textarea>
+            <div class="btn-row">
+                <button id="btnCopiarCob" onclick="copiarESalvarCob()">Copiar e salvar prazo</button>
+                <button class="wa" onclick="mobilizarWa()">Mobilizar WhatsApp</button>
+            </div>
+            <div class="btn-wrap" id="cCanaisBox"></div>
+        </div>
+
+        <div class="card">
+            <h2>Meus contatos e prazos <span class="badge" id="cobCount">0</span></h2>
+            <div class="subtitle">Salvo apenas neste celular. Marque quando protocolar para contar o prazo legal e baixar o lembrete para sua agenda.</div>
+            <div id="minhasCobBox">Nenhuma cobrança salva ainda.</div>
+            <div class="btn-wrap" style="margin-top:10px;">
+                <button class="outline" onclick="exportarCobs()">Exportar backup (.json)</button>
+                <button class="outline" onclick="$('impFile').click()">Importar backup</button>
+                <input type="file" id="impFile" accept="application/json,.json" style="display:none;" onchange="importarCobs(this)">
+            </div>
+        </div>
+    </div>
+
+    <!-- ABA 4: TEMAS -->
+    <div id="tab-temas" class="tab-content">
+        <div class="card">
+            <h2>Guia Prático do Cidadão</h2>
+            <div class="subtitle">O essencial para saber exatamente quem cobrar e qual lei usar.</div>
+
+            <details open>
+                <summary>Quem faz o quê? (Prefeito, Governador e Presidente)</summary>
+                <div class="body">
+                    <strong>Prefeito e Vereadores (Município):</strong> Postos de saúde (UBS), creches e ensino fundamental, ruas, lixo, transporte urbano, iluminação pública e guarda municipal. Os vereadores fiscalizam o prefeito e aprovam o orçamento da cidade.<br><br>
+                    <strong>Governador e Dep. Estaduais (Estado):</strong> Polícia Militar e Civil, hospitais regionais, ensino médio, rodovias estaduais e saneamento (em muitos estados).<br><br>
+                    <strong>Presidente, Deputados Federais e Senadores (União):</strong> Leis nacionais, SUS (financiamento), universidades federais, Polícia Federal, rodovias federais, juros/economia e defesa.
+                </div>
+            </details>
+
+            <details>
+                <summary>Lei de Acesso à Informação (LAI — Lei 12.527/2011)</summary>
+                <div class="body">
+                    Qualquer cidadão pode pedir documentos, contratos, filas de saúde ou gastos a qualquer órgão público (municipal, estadual ou federal).<br><br>
+                    • <strong>Não precisa justificar</strong> o motivo do pedido (art. 10).<br>
+                    • <strong>Prazo legal:</strong> até 20 dias, prorrogáveis por mais 10 com justificativa (art. 11).<br>
+                    • <strong>Se negarem ou não responderem:</strong> você tem 10 dias para entrar com recurso à autoridade superior (art. 15) ou acionar o Ministério Público / Tribunal de Contas.
+                </div>
+            </details>
+
+            <details>
+                <summary>Pisos Obrigatórios: Saúde e Educação</summary>
+                <div class="body">
+                    A Constituição obriga prefeituras e estados a investirem percentuais mínimos da arrecadação de impostos:<br><br>
+                    • <strong>Saúde (LC 141/2012):</strong> Municípios no mínimo <strong>15%</strong>; Estados no mínimo <strong>12%</strong>.<br>
+                    • <strong>Educação (Art. 212 CF):</strong> Municípios e Estados no mínimo <strong>25%</strong>; União no mínimo <strong>18%</strong>.<br><br>
+                    Na aba <strong>Diagnóstico</strong>, o app usa a receita real da sua cidade (IBGE) para te mostrar uma referência de ordem de grandeza.
+                </div>
+            </details>
+
+            <details>
+                <summary>Como funciona o Orçamento e Obras Paradas?</summary>
+                <div class="body">
+                    Todo gasto público precisa estar previsto na <strong>LOA</strong> (Lei Orçamentária Anual), votada pelos vereadores/deputados.<br><br>
+                    Se uma obra está parada na sua cidade, você pode pedir via LAI: 1) o número do contrato e empresa vencedora; 2) o valor total e quanto já foi pago; 3) o motivo oficial da paralisação e o novo cronograma. Com a resposta (ou falta dela), você pode representar ao Tribunal de Contas do Estado (TCE).
+                </div>
+            </details>
+
+            <details>
+                <summary>Por que Prefeitos e Vereadores não carregam automático aqui?</summary>
+                <div class="body">
+                    Este aplicativo roda 100% no seu navegador sem servidor pago. Câmara Federal, Senado, Banco Central e IBGE oferecem APIs públicas abertas que funcionam direto no celular.<br><br>
+                    Já os 5.570 prefeitos e mais de 58 mil vereadores não possuem uma API aberta unificada liberada para navegadores. Por isso, na aba <strong>Representantes</strong>, o app te dá o atalho direto para a página oficial do TSE (DivulgaCand) e do Portal da Transparência da sua cidade.
+                </div>
+            </details>
+        </div>
+    </div>
+
+</div>
+
+<!-- MODAL UNIVERSAL -->
+<div class="modal-overlay" id="appModal" onclick="closeModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+            <h2 id="modalTitle" style="margin:0; font-size:16px;">Detalhes</h2>
+            <button class="outline" style="width:auto; padding:6px 12px; margin:0;" onclick="closeModal()">Fechar</button>
+        </div>
+        <div id="modalSub" class="subtitle"></div>
+        <div id="modalBody">Carregando...</div>
+    </div>
+</div>
+
+<!-- NAVEGAÇÃO INFERIOR -->
+<nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('rep', this)"><span class="nav-icon">👥</span>Representantes</button>
+    <button class="nav-btn" onclick="switchTab('diag', this)"><span class="nav-icon">📊</span>Diagnóstico</button>
+    <button class="nav-btn" onclick="switchTab('cobrar', this)"><span class="nav-icon">📣</span>Contato<span class="nav-dot" id="cobDot">0</span></button>
+    <button class="nav-btn" onclick="switchTab('temas', this)"><span class="nav-icon">📘</span>Temas</button>
+</nav>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const safeUrl = u => {
+    const s = String(u || '').trim();
+    return /^https?:\/\//i.test(s) ? s : '';
+};
+const toHttps = u => safeUrl(u).replace(/^http:\/\//i, 'https://');
+const lk = (t, u) => {
+    const url = safeUrl(u);
+    return url ? `<a class="btn-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(t)} ↗</a>` : '';
+};
+const fmtBRL = n => Number(n || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const fmtCompact = n => {
+    n = Number(n || 0);
+    if (n >= 1e9) return 'R$ ' + (n / 1e9).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + ' bi';
+    if (n >= 1e6) return 'R$ ' + (n / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mi';
+    return fmtBRL(n);
+};
+const initials = name => String(name || '?').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join('') || '?';
+
+// localStorage seguro
+function lsGet(key, fallback = '') {
+    try { const v = localStorage.getItem(key); return v === null ? fallback : v; } catch (e) { return fallback; }
+}
+function lsSet(key, val) {
+    try { localStorage.setItem(key, val); return true; } catch (e) { return false; }
+}
+function lsGetJSON(key, fallback) {
+    try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; }
+}
+function lsSetJSON(key, val) {
+    return lsSet(key, JSON.stringify(val));
+}
+
+// Estado global
+let allDeps = [], allSens = [], munMap = {}, cmpMunMap = {};
+let depLimit = 25, modalSeq = 0;
+let cityDiag = {};
+let cobrancas = lsGetJSON('cid_cob', []);
+if (!Array.isArray(cobrancas)) cobrancas = [];
+let ufSeq = 0, diagSeq = 0, cmpUfSeq = 0, cmpSeq = 0;
+let camStatus = 'carregando', camErro = '', camData = null;
+const rascunhos = {};
+const UFS = 'AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO'.split(' ');
+const apiHealth = {
+    camara: { nome: 'Câmara dos Deputados', status: 'carregando', detalhe: 'Consultando...' },
+    senado: { nome: 'Senado Federal', status: 'carregando', detalhe: 'Consultando...' },
+    ibge:   { nome: 'IBGE (Localidades/Dados)', status: 'carregando', detalhe: 'Consultando...' },
+    bcb:    { nome: 'Banco Central (SGS)', status: 'carregando', detalhe: 'Consultando...' }
+};
+
+// Tema
+if (lsGet('cid_theme') === 'dark') document.body.classList.add('dark');
+function toggleTheme() {
+    document.body.classList.toggle('dark');
+    lsSet('cid_theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+}
+
+function switchTab(name, btn) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+    $('tab-' + name).classList.add('active');
+    if (btn) btn.classList.add('active');
+    window.scrollTo(0, 0);
+}
+
+function closeModal() { modalSeq++; $('appModal').classList.remove('open'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+// Avatar com fallback automático para iniciais
+function avatarHtml(url, nome) {
+    const src = toHttps(url);
+    const ini = esc(initials(nome));
+    if (!src) return `<div class="avatar-wrap"><div class="avatar-fallback">${ini}</div></div>`;
+    return `<div class="avatar-wrap"><img src="${esc(src)}" loading="lazy" alt="" data-ini="${ini}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'avatar-fallback',textContent:this.dataset.ini}))"></div>`;
+}
+
+// ==================== 1. STATUS GLOBAL DE APIS ====================
+function setApiHealth(chave, status, detalhe) {
+    apiHealth[chave].status = status;
+    apiHealth[chave].detalhe = detalhe;
+    atualizarBadgeApis();
+}
+
+function atualizarBadgeApis() {
+    const st = $('apiStatus');
+    const items = Object.values(apiHealth);
+    const carregando = items.some(x => x.status === 'carregando');
+    const oks = items.filter(x => x.status === 'ok').length;
+    const caches = items.filter(x => x.status === 'cache').length;
+    const erros = items.filter(x => x.status === 'erro').length;
+
+    if (carregando && oks === 0 && erros === 0) {
+        st.textContent = 'Carregando...';
+        st.style.background = 'var(--accent-soft)';
+        st.style.color = 'var(--accent-text)';
+    } else if (erros === 0 && caches === 0 && !carregando) {
+        st.textContent = 'APIs Online (4/4)';
+        st.style.background = '#dcfce7';
+        st.style.color = '#166534';
+    } else if (erros === items.length) {
+        st.textContent = 'APIs Indisp.';
+        st.style.background = '#fee2e2';
+        st.style.color = '#991b1b';
+    } else {
+        st.textContent = erros ? `APIs: ${oks + caches}/4` : `APIs: ${oks}/4 + cache`;
+        st.style.background = '#fef3c7';
+        st.style.color = '#92400e';
+    }
+
+    const camRuim = camStatus !== 'ok';
+    $('camAviso').style.display = camRuim || camData ? 'block' : 'none';
+    $('camAvisoTxt').textContent = camRuim
+        ? `A Câmara não respondeu (${camErro}).`
+        : camData ? `Mostrando a lista salva em ${new Date(camData).toLocaleDateString('pt-BR')} (${camErro}).` : '';
+}
+
+function openApiStatusModal() {
+    modalSeq++;
+    $('modalTitle').textContent = 'Status das APIs públicas';
+    $('modalSub').textContent = 'Todas as consultas ocorrem direto do seu navegador, sem servidor intermediário.';
+    const icon = s => s === 'ok' ? '🟢' : s === 'cache' ? '🟡' : s === 'carregando' ? '⏳' : '🔴';
+    $('modalBody').innerHTML = Object.values(apiHealth).map(a =>
+        `<div class="expense-row"><div><strong>${icon(a.status)} ${esc(a.nome)}</strong><br><span style="color:var(--muted)">${esc(a.detalhe)}</span></div></div>`
+    ).join('') + `<button style="margin-top:10px;" onclick="recarregarApis(this)">Recarregar APIs com falha</button>`;
+    $('appModal').classList.add('open');
+}
+
+async function recarregarApis(btn) {
+    if (btn) { btn.disabled = true; btn.textContent = 'Recarregando...'; }
+    const tarefas = [];
+    if (apiHealth.camara.status !== 'ok') tarefas.push(carregarCamara());
+    if (apiHealth.senado.status !== 'ok') tarefas.push(carregarSenado());
+    if (apiHealth.bcb.status !== 'ok') tarefas.push(loadEcon());
+    if (apiHealth.ibge.status !== 'ok' && $('gUf').value) tarefas.push(onUfChange(true));
+    await Promise.allSettled(tarefas);
+    renderReps();
+    openApiStatusModal();
+}
+
+// ==================== 2. INICIALIZAÇÃO ====================
+async function init() {
+    $('lMeuEmail').value = lsGet('cid_meu_email', '');
+    renderMinhasCob();
+    montaCobranca();
+
+    let siglas = UFS;
+    try {
+        const res = await fetch('https://servicodados.ibge.gov.br/api/v1/localidades/estados');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const ufs = await res.json();
+        siglas = ufs.map(u => u.sigla).sort();
+        setApiHealth('ibge', 'ok', 'Conectado');
+    } catch (e) {
+        setApiHealth('ibge', 'cache', 'Usando lista reserva de UFs');
+    }
+    siglas.forEach(x => {
+        $('gUf').add(new Option(x, x));
+        $('cmpUf').add(new Option(x, x));
+    });
+
+    const savedUf = lsGet('cid_uf', '');
+    if (savedUf) {
+        $('gUf').value = savedUf;
+        await onUfChange(true);
+    }
+
+    await Promise.allSettled([carregarCamara(), carregarSenado(), loadEcon()]);
+    renderReps();
+}
+
+const CAM_URL = 'https://dadosabertos.camara.leg.br/api/v2/deputados';
+async function carregarCamara() {
+    const urls = [CAM_URL, CAM_URL + '?ordem=ASC&ordenarPor=nome', CAM_URL];
+    camStatus = 'carregando';
+    setApiHealth('camara', 'carregando', 'Consultando deputados...');
+    for (let i = 0; i < urls.length; i++) {
+        const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 15000);
+        try {
+            const res = await fetch(urls[i], { headers: { Accept: 'application/json' }, signal: ctl.signal });
+            if (!res.ok) throw new Error('erro ' + res.status);
+            const dados = (await res.json()).dados || [];
+            if (!dados.length) throw new Error('lista vazia');
+            allDeps = dados.sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
+            camStatus = 'ok'; camData = null; camErro = '';
+            lsSetJSON('cid_deps', { t: Date.now(), d: allDeps });
+            setApiHealth('camara', 'ok', `${allDeps.length} deputados carregados`);
+            return;
+        } catch (e) {
+            camErro = e.name === 'AbortError' ? 'demorou demais' : e.name === 'TypeError' ? 'conexão bloqueada ou sem internet' : e.message;
+        } finally { clearTimeout(t); }
+        if (i < urls.length - 1) await new Promise(ok => setTimeout(ok, 1200 * (i + 1)));
+    }
+    const salvo = lsGetJSON('cid_deps', null);
+    if (salvo?.d?.length) {
+        allDeps = salvo.d; camData = salvo.t; camStatus = 'ok';
+        setApiHealth('camara', 'cache', `Cópia salva de ${new Date(camData).toLocaleDateString('pt-BR')} (${camErro})`);
+        return;
+    }
+    camStatus = 'erro';
+    setApiHealth('camara', 'erro', `Indisponível (${camErro})`);
+}
+
+async function carregarSenado() {
+    setApiHealth('senado', 'carregando', 'Consultando senadores...');
+    try {
+        const res = await fetch('https://legis.senado.leg.br/dadosabertos/senador/lista/atual.json');
+        if (!res.ok) throw new Error('erro ' + res.status);
+        const j = await res.json();
+        allSens = (j?.ListaParlamentarEmExercicio?.Parlamentares?.Parlamentar || []).map(x => x.IdentificacaoParlamentar || {});
+        if (!allSens.length) throw new Error('lista vazia');
+        lsSetJSON('cid_sens', { t: Date.now(), d: allSens });
+        setApiHealth('senado', 'ok', `${allSens.length} senadores carregados`);
+    } catch (e) {
+        const salvo = lsGetJSON('cid_sens', null);
+        if (salvo?.d?.length) {
+            allSens = salvo.d;
+            setApiHealth('senado', 'cache', `Cópia salva de ${new Date(salvo.t).toLocaleDateString('pt-BR')}`);
+        } else {
+            setApiHealth('senado', 'erro', 'Indisponível no momento');
+        }
+    }
+}
+
+async function tentarCamara(btn) {
+    btn.disabled = true; btn.textContent = 'Tentando...';
+    await carregarCamara();
+    btn.disabled = false; btn.textContent = 'Tentar de novo';
+    renderReps();
+}
+
+// ==================== 3. LOCALIDADE (UF + MUNICÍPIO) ====================
+$('gUf').onchange = () => {
+    lsSet('cid_uf', $('gUf').value);
+    lsSet('cid_mun', '');
+    depLimit = 25;
+    if ($('lEscopo').value === 'um') {
+        $('lEscopo').value = 'uf';
+        $('optUm').hidden = true;
+        alvo = null;
+    }
+    onUfChange(false);
+};
+$('gMun').onchange = () => { lsSet('cid_mun', $('gMun').value); onMunChange(); };
+
+async function onUfChange(restoring) {
+    const uf = $('gUf').value, seq = ++ufSeq;
+    $('gMun').length = 1;
+    munMap = {};
+    if (uf) {
+        try {
+            const res = await fetch(`https://servicodados.ibge.gov.br/api/v1/localidades/estados/${uf}/municipios`);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const list = await res.json();
+            if (seq !== ufSeq) return;
+            list.forEach(m => { munMap[m.nome] = m.id; $('gMun').add(new Option(m.nome, m.nome)); });
+            setApiHealth('ibge', 'ok', `${list.length} municípios de ${uf}`);
+            if (restoring) {
+                const savedMun = lsGet('cid_mun', '');
+                if (savedMun && munMap[savedMun]) $('gMun').value = savedMun;
+            }
+        } catch (e) {
+            if (seq !== ufSeq) return;
+            setApiHealth('ibge', 'erro', 'Falha ao buscar municípios');
+        }
+    }
+    renderReps();
+    onMunChange();
+}
+
+async function onMunChange() {
+    const uf = $('gUf').value, mun = $('gMun').value;
+    renderLocalRepBox(uf, mun);
+    await loadCityDiagnosis(uf, mun);
+    montaCobranca();
+}
+
+// ==================== 4. ABA REPRESENTANTES ====================
+function renderLocalRepBox(uf, mun) {
+    const box = $('localRepBox');
+    if (!uf) { box.innerHTML = 'Selecione seu estado e cidade no topo.'; return; }
+    const munId = munMap[mun] || '';
+    const qBusca = encodeURIComponent(mun ? `prefeito vereadores ${mun} ${uf}` : `governador deputados estaduais ${uf}`);
+    box.innerHTML = `
+        <strong>Executivo Nacional:</strong> Presidência da República (<a class="inline-link" href="https://falabr.cgu.gov.br/" target="_blank" rel="noopener noreferrer">Fala.BR</a>)<br>
+        <strong>${mun ? `${esc(mun)}/${esc(uf)}` : esc(uf)}:</strong> Prefeito, Vereadores, Governador e Dep. Estaduais não possuem API pública aberta unificada para navegador. Consulte os eleitos oficiais no TSE:
+        <div class="btn-wrap">
+            ${lk('Eleitos no TSE', 'https://divulgacandcontas.tse.jus.br/divulga/#/')}
+            ${munId ? lk('Verbas Federais (CGU)', `https://portaldatransparencia.gov.br/localidades/${munId}`) : ''}
+            ${lk('Buscar contatos locais', `https://www.google.com/search?q=${qBusca}`)}
+        </div>
+    `;
+}
+
+function renderPartidos() {
+    const n = {};
+    allDeps.forEach(d => { const p = d.siglaPartido || 'S/P'; (n[p] ??= [0, 0])[0]++; });
+    allSens.forEach(x => { const p = x.SiglaPartidoParlamentar || 'S/P'; (n[p] ??= [0, 0])[1]++; });
+    const L = Object.entries(n).sort((a, b) => (b[1][0] + b[1][1]) - (a[1][0] + a[1][1]));
+    $('partBox').innerHTML = L.length
+        ? L.map(([p, [d, s]]) => `<div class="expense-row"><strong>${esc(p)}</strong><span>${d} dep. • ${s} sen.</span></div>`).join('')
+        : 'Listas indisponíveis.';
+}
+
+function ibgeSlug(mun) {
+    return String(mun || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/['’]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+}
+
+function renderMetas() {
+    const uf = $('gUf').value, mun = $('gMun').value, v = cityDiag;
+    const M = [
+        ['Água tratada', '99% até 2033', 'Lei 14.026/2020', 'Previne doenças de veiculação hídrica.', ''],
+        ['Esgoto coletado e tratado', '90% até 2033', 'Lei 14.026/2020', 'Protege saúde e rios. A lei não exige 100%.', v.esg != null ? `${v.esg}% de esgotamento “adequado” (IBGE ${v.esgAno}). Critério diferente do da lei: só referência.` : ''],
+        ['Escola, 6 a 14 anos', '100%', 'Constituição, art. 208', 'O ensino é obrigatório.', v.esc != null ? `${v.esc}% (IBGE ${v.escAno})` : ''],
+        ['Saúde (gasto mínimo)', 'Município 15%, Estado 12%', 'LC 141/2012', 'Garante financiamento mínimo do SUS. Base: impostos e transferências.', ''],
+        ['Educação (gasto mínimo)', '25% (União 18%)', 'Constituição, art. 212', 'Garante financiamento do ensino.', ''],
+        ['Contas públicas', 'Equilíbrio entre receita e despesa', 'LC 101/2000 (LRF)', 'Déficit repetido gera dívida e corta serviços.', v.saldo != null ? `${v.saldo >= 0 ? 'Superávit' : 'Déficit'} de ${fmtCompact(Math.abs(v.saldo))} (${v.saldoAno})` : ''],
+        ['Inflação (IPCA 12 meses)', '3% (de 1,5% a 4,5%)', 'Meta do Conselho Monetário Nacional', 'Preserva o poder de compra.', $('vIpca').textContent.includes('--') ? '' : $('vIpca').textContent]
+    ];
+    $('metasBox').innerHTML = M.map(([t, m, b, pq, hoje]) =>
+        `<div class="list-item"><strong>${esc(t)}: ${esc(m)}</strong><br>Base: ${esc(b)}. ${esc(pq)}<br><span style="color:var(--accent)">Hoje: ${esc(hoje || 'sem dado no app, consulte os links abaixo')}</span></div>`
+    ).join('');
+    const slug = ibgeSlug(mun);
+    const L = [
+        ['IBGE Cidades', mun && uf ? `https://cidades.ibge.gov.br/brasil/${uf.toLowerCase()}/${slug}/panorama` : 'https://cidades.ibge.gov.br'],
+        ['Saneamento (SINISA)', 'https://www.gov.br/cidades/pt-br/acesso-a-informacao/acoes-e-programas/saneamento/sinisa'],
+        ['Gasto em saúde (SIOPS)', 'https://www.gov.br/saude/pt-br/acesso-a-informacao/siops'],
+        ['Gasto em educação (SIOPE)', 'https://www.gov.br/fnde/pt-br/assuntos/sistemas/siope'],
+        ['Contas (SICONFI)', 'https://siconfi.tesouro.gov.br']
+    ];
+    $('diagLinks').innerHTML = L.map(([t, u]) => lk(t, u)).join('');
+}
+
+function renderReps() {
+    renderPartidos();
+    renderMetas();
+    const uf = $('gUf').value;
+    $('repSub').textContent = uf ? `Mostrando representantes federais em exercício por ${uf} e canais locais.` : 'Escolha seu estado e cidade acima para filtrar.';
+
+    const sBox = $('senListBox');
+    if (!uf) { sBox.innerHTML = 'Selecione seu estado acima.'; }
+    else {
+        const sens = allSens.filter(s => s.UfParlamentar === uf);
+        sBox.innerHTML = sens.length ? sens.map(s => `
+            <div class="person-item" onclick="openSenador(${allSens.indexOf(s)})">
+                ${avatarHtml(s.UrlFotoParlamentar, s.NomeParlamentar)}
+                <div class="person-info">
+                    <div class="person-name">${esc(s.NomeParlamentar)}</div>
+                    <div class="person-meta">Senador(a) • ${esc(s.SiglaPartidoParlamentar || 'S/P')} - ${esc(uf)}</div>
+                </div>
+                <span style="color:var(--accent); font-size:12px; font-weight:700;">Raio-X ›</span>
+            </div>
+        `).join('') : '<div class="subtitle">Lista do Senado indisponível no momento.</div>';
+    }
+
+    renderDeps();
+    montaLotes();
+}
+
+function renderDeps() {
+    const uf = $('gUf').value;
+    const q = ($('searchDep').value || '').toLowerCase().trim();
+    const dBox = $('depListBox');
+    const more = $('moreDepsBtn');
+
+    if (!uf) { dBox.innerHTML = 'Selecione seu estado acima.'; more.style.display = 'none'; return; }
+    if (camStatus !== 'ok') {
+        dBox.innerHTML = camStatus === 'erro' ? 'Lista da Câmara indisponível no momento. Tente recarregar o app.' : 'Carregando deputados...';
+        more.style.display = 'none'; return;
+    }
+    const list = allDeps.filter(d =>
+        d.siglaUf === uf &&
+        (!q || (d.nome || '').toLowerCase().includes(q) || (d.siglaPartido || '').toLowerCase().includes(q))
+    );
+    more.style.display = list.length > depLimit ? 'block' : 'none';
+
+    dBox.innerHTML = list.length ? list.slice(0, depLimit).map(d => `
+        <div class="person-item" onclick="openDeputado(${Number(d.id)})">
+            ${avatarHtml(d.urlFoto, d.nome)}
+            <div class="person-info">
+                <div class="person-name">${esc(d.nome)}</div>
+                <div class="person-meta">Dep. Federal • ${esc(d.siglaPartido || 'S/P')} - ${esc(d.siglaUf)}</div>
+            </div>
+            <span style="color:var(--accent); font-size:12px; font-weight:700;">Raio-X ›</span>
+        </div>
+    `).join('') : '<div class="subtitle">Nenhum deputado encontrado com esse filtro.</div>';
+}
+
+function btnContato(nome, email) {
+    if (!email) return;
+    const b = document.createElement('button');
+    b.textContent = 'Contato por e-mail';
+    b.onclick = () => contatar(nome, email);
+    $('modalBody').prepend(b);
+}
+
+function openSenador(i) {
+    const x = allSens[i]; if (!x) return;
+    modalSeq++;
+    const c = x.CodigoParlamentar;
+    $('modalTitle').textContent = x.NomeParlamentar || 'Senador(a)';
+    $('modalSub').textContent = `Senador(a) • ${x.SiglaPartidoParlamentar || 'S/P'}-${x.UfParlamentar || ''}` + (x.EmailParlamentar ? ` • ${x.EmailParlamentar}` : '');
+    $('modalBody').innerHTML = `<div class="btn-wrap">${lk('Perfil, projetos e votações', x.UrlPaginaParlamentar || 'https://www25.senado.leg.br/web/senadores')}${c ? lk('Gastos e gabinete', `https://www6g.senado.leg.br/transparencia/sen/${encodeURIComponent(c)}/`) : ''}</div>`;
+    btnContato(x.NomeParlamentar, x.EmailParlamentar);
+    $('appModal').classList.add('open');
+}
+
+function openDeputado(id) {
+    const d = allDeps.find(x => x.id === id);
+    if (!d) return;
+    $('modalTitle').textContent = d.nome;
+    $('modalSub').textContent = `Deputado(a) Federal • ${d.siglaPartido || 'S/P'}-${d.siglaUf}` + (d.email ? ` • ${d.email}` : '');
+    $('modalBody').innerHTML = `
+        <div class="subtabs">
+            <button class="subtab-btn active" id="stG" onclick="loadDepGastos(${id})">Gastos (CEAP)</button>
+            <button class="subtab-btn" id="stP" onclick="loadDepProps(${id})">Projetos</button>
+        </div>
+        <div id="depMBody">Carregando...</div>
+        <div class="btn-wrap" style="margin-top:8px;">${lk('Página oficial na Câmara', `https://www.camara.leg.br/deputados/${id}`)}</div>
+    `;
+    btnContato(d.nome, d.email);
+    $('appModal').classList.add('open');
+    loadDepGastos(id);
+}
+
+async function loadDepGastos(id) {
+    const seq = ++modalSeq;
+    ['stG', 'stP'].forEach(x => $(x)?.classList.toggle('active', x === 'stG'));
+    $('depMBody').innerHTML = 'Consultando cota parlamentar na Câmara...';
+    try {
+        const res = await fetch(`https://dadosabertos.camara.leg.br/api/v2/deputados/${id}/despesas?itens=60&ordem=DESC&ordenarPor=dataDocumento`);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const j = await res.json();
+        if (seq !== modalSeq) return;
+        const list = j.dados || [];
+        if (!list.length) { $('depMBody').innerHTML = '<div class="subtitle">Nenhuma despesa recente encontrada.</div>'; return; }
+
+        const total = list.reduce((a, x) => a + (Number(x.valorLiquido) || 0), 0);
+        const porCat = {};
+        list.forEach(e => {
+            const k = e.tipoDespesa || 'Outros';
+            porCat[k] = (porCat[k] || 0) + (Number(e.valorLiquido) || 0);
+        });
+        const topCats = Object.entries(porCat).sort((a, b) => b[1] - a[1]);
+
+        const resumoHtml = `
+            <div class="insight">
+                <strong>Resumo dos últimos ${list.length} lançamentos:</strong> ${fmtBRL(total)}
+                ${topCats.slice(0, 5).map(([cat, val]) => {
+                    const pct = total > 0 ? Math.max(2, Math.round((val / total) * 100)) : 0;
+                    return `<div style="margin-top:6px;">
+                        <div style="display:flex; justify-content:space-between; gap:8px; font-size:11px;">
+                            <span>${esc(cat)}</span><strong>${fmtBRL(val)} (${pct}%)</strong>
+                        </div>
+                        <div class="cat-bar-bg"><div class="cat-bar-fill" style="width:${pct}%"></div></div>
+                    </div>`;
+                }).join('')}
+            </div>
+        `;
+
+        const itensHtml = list.slice(0, 20).map(e => {
+            const docUrl = safeUrl(e.urlDocumento);
+            return `<div class="expense-row">
+                <div>
+                    <strong>${esc(e.tipoDespesa)}</strong><br>
+                    <span style="color:var(--muted)">${esc(e.nomeFornecedor || 'N/I')} • ${esc(e.dataDocumento || '')}</span>
+                    ${docUrl ? `<br><a class="inline-link" href="${esc(docUrl)}" target="_blank" rel="noopener noreferrer">Ver nota fiscal ↗</a>` : ''}
+                </div>
+                <div style="font-weight:700; white-space:nowrap">${fmtBRL(e.valorLiquido)}</div>
+            </div>`;
+        }).join('');
+
+        $('depMBody').innerHTML = resumoHtml + '<h3>Últimos 20 lançamentos</h3>' + itensHtml;
+    } catch (e) {
+        if (seq !== modalSeq) return;
+        $('depMBody').innerHTML = '<div class="subtitle">Erro ao consultar a Câmara.</div>';
+    }
+}
+
+async function loadDepProps(id) {
+    const seq = ++modalSeq;
+    ['stG', 'stP'].forEach(x => $(x)?.classList.toggle('active', x === 'stP'));
+    $('depMBody').innerHTML = 'Consultando projetos de lei...';
+    try {
+        const res = await fetch(`https://dadosabertos.camara.leg.br/api/v2/proposicoes?idDeputadoAutor=${id}&siglaTipo=PL,PEC,PLP&ordem=DESC&ordenarPor=id&itens=10`);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const j = await res.json();
+        if (seq !== modalSeq) return;
+        const list = j.dados || [];
+        $('depMBody').innerHTML = list.length ? list.map(p => {
+            const ficha = p.id ? `https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=${encodeURIComponent(p.id)}` : '';
+            return `<div class="list-item">
+                <strong>${esc(p.siglaTipo)} ${esc(p.numero)}/${esc(p.ano)}</strong>
+                ${ficha ? ` • <a class="inline-link" href="${esc(ficha)}" target="_blank" rel="noopener noreferrer">Tramitação ↗</a>` : ''}
+                <br>${esc(p.ementa || '')}
+            </div>`;
+        }).join('') : '<div class="subtitle">Nenhum PL/PEC/PLP encontrado.</div>';
+    } catch (e) {
+        if (seq !== modalSeq) return;
+        $('depMBody').innerHTML = '<div class="subtitle">Erro ao consultar projetos.</div>';
+    }
+}
+
+async function copiar(txt) {
+    try { await navigator.clipboard.writeText(txt); return true; }
+    catch (e) {
+        const t = document.createElement('textarea');
+        t.value = txt; document.body.appendChild(t); t.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (_) {}
+        t.remove();
+        return ok;
+    }
+}
+
+// ==================== 5. E-MAIL EM LOTE ====================
+const MAX_POR_LOTE = 20;
+const MAX_MAILTO_LEN = 1850;
+let abertos = new Set(lsGetJSON('cid_lotes_abertos', []));
+let alvo = null;
+
+function salvarMeuEmail() {
+    lsSet('cid_meu_email', $('lMeuEmail').value.trim());
+    montaLotes();
+}
+
+function onEscopoChange() {
+    if ($('lEscopo').value !== 'um') {
+        $('optUm').hidden = true;
+        alvo = null;
+    }
+    montaLotes();
+}
+
+function contatar(nome, email) {
+    alvo = { nome, email };
+    $('optUm').hidden = false;
+    $('optUm').textContent = 'Só ' + nome;
+    $('lEscopo').value = 'um';
+    closeModal();
+    montaLotes();
+    switchTab('cobrar', document.querySelectorAll('.nav-btn')[2]);
+}
+
+function emailsLote() {
+    if ($('lEscopo').value === 'um') return alvo?.email ? [alvo.email.trim().toLowerCase()] : [];
+    const br = $('lEscopo').value === 'br', uf = $('gUf').value;
+    if (!br && !uf) return [];
+    const lista = [
+        ...allSens.filter(x => br || x.UfParlamentar === uf).map(x => x.EmailParlamentar),
+        ...allDeps.filter(x => br || x.siglaUf === uf).map(x => x.email)
+    ];
+    return [...new Set(lista.filter(e => e && e.includes('@')).map(e => e.trim().toLowerCase()))];
+}
+
+function linkLote(grupo) {
+    const to = encodeURIComponent(($('lMeuEmail').value || '').trim());
+    const subj = encodeURIComponent($('lAssunto').value);
+    const body = encodeURIComponent($('lTxt').value.replace(/\r?\n/g, '\r\n'));
+    return `mailto:${to}?bcc=${encodeURIComponent(grupo.join(','))}&subject=${subj}&body=${body}`;
+}
+
+function particionarLotes(emails) {
+    if (!emails.length) return [];
+    const baseLen = linkLote([]).length;
+    const lotes = [];
+    let atual = [];
+    let atualLen = baseLen;
+
+    for (const em of emails) {
+        const addLen = encodeURIComponent(em).length + 3; // vírgula codificada
+        if (atual.length > 0 && (atual.length >= MAX_POR_LOTE || atualLen + addLen > MAX_MAILTO_LEN)) {
+            lotes.push(atual);
+            atual = [em];
+            atualLen = baseLen + addLen;
+        } else {
+            atual.push(em);
+            atualLen += addLen;
+        }
+    }
+    if (atual.length) lotes.push(atual);
+    return lotes;
+}
+
+function montaLotes() {
+    const em = emailsLote(), box = $('lBotoes');
+    box.innerHTML = '';
+    const semUf = $('lEscopo').value === 'uf' && !$('gUf').value;
+    const falta = [camStatus === 'erro' ? 'deputados (Câmara fora do ar)' : '', !allSens.length ? 'senadores (Senado não carregou)' : ''].filter(Boolean);
+    const lotes = particionarLotes(em);
+    const bodyMuitoLongo = linkLote([]).length > 1500;
+
+    $('lResumo').textContent = semUf
+        ? 'Escolha seu estado no topo, ou selecione "Brasil inteiro".'
+        : `${em.length} e-mail(s) em ${lotes.length} lote(s).` +
+          (falta.length ? ` Faltam: ${falta.join(' e ')}.` : '') +
+          (bodyMuitoLongo ? ' Aviso: sua mensagem está muito longa; se o app de e-mail cortar o texto, use "Copiar mensagem".' : '') +
+          (em.length > 400 ? ' Provedores limitam envios por dia: se bloquear, continue amanhã.' : '');
+
+    let temMarcado = false;
+    lotes.forEach((grupo, i) => {
+        const chave = grupo.join(',');
+        if (abertos.has(chave)) temMarcado = true;
+        const b = document.createElement('button');
+        const rotulo = () => { b.textContent = `${abertos.has(chave) ? '✓ ' : ''}Lote ${i + 1} (${grupo.length})`; };
+        rotulo();
+        b.onclick = () => {
+            abertos.add(chave);
+            lsSetJSON('cid_lotes_abertos', [...abertos]);
+            $('lResetBox').style.display = 'flex';
+            rotulo();
+            location.href = linkLote(grupo);
+        };
+        box.appendChild(b);
+    });
+    $('lResetBox').style.display = temMarcado ? 'flex' : 'none';
+}
+
+function limparLotesAbertos() {
+    abertos = new Set();
+    lsSetJSON('cid_lotes_abertos', []);
+    montaLotes();
+}
+
+async function copiarLote(oque, btn) {
+    const txt = oque === 'emails' ? emailsLote().join(', ') : $('lTxt').value;
+    const antes = btn.textContent;
+    btn.textContent = !txt ? 'Nada para copiar' : (await copiar(txt)) ? 'Copiado!' : 'Não foi possível copiar';
+    setTimeout(() => btn.textContent = antes, 2000);
+}
+
+// ==================== 6. ABA DIAGNÓSTICO (CIDADE + COMPARADOR + BCB) ====================
+function ultimoIBGE(obj) {
+    if (!obj || typeof obj !== 'object') return null;
+    const invalidos = new Set(['-', '...', '..', 'X', 'x', '']);
+    const anos = Object.keys(obj).filter(k => {
+        const raw = obj[k];
+        if (raw === null || raw === undefined) return false;
+        const s = String(raw).trim();
+        return !invalidos.has(s) && Number.isFinite(Number(s));
+    }).sort();
+    if (!anos.length) return null;
+    const ano = anos[anos.length - 1];
+    return { ano, val: Number(obj[ano]) };
+}
+
+async function fetchCityData(munId) {
+    const [popRes, indRes] = await Promise.allSettled([
+        fetch(`https://servicodados.ibge.gov.br/api/v3/agregados/4714/periodos/2022/variaveis/93?localidades=N6[${munId}]`),
+        fetch(`https://servicodados.ibge.gov.br/api/v1/pesquisas/indicadores/47001|60045|29749|29751|60030/resultados/${munId}`)
+    ]);
+
+    let pop = 0, rec = null, desp = null, pib = null, escPct = null, esgPct = null;
+    if (popRes.status === 'fulfilled' && popRes.value.ok) {
+        const j = await popRes.value.json();
+        const rawPop = j?.[0]?.resultados?.[0]?.series?.[0]?.serie?.['2022'];
+        pop = Number.isFinite(Number(rawPop)) ? parseInt(rawPop, 10) : 0;
+    }
+    if (indRes.status === 'fulfilled' && indRes.value.ok) {
+        const arr = await indRes.value.json();
+        (arr || []).forEach(it => {
+            const u = ultimoIBGE(it.res?.[0]?.res);
+            if (!u) return;
+            if (it.id === 29749) rec = u;
+            if (it.id === 29751) desp = u;
+            if (it.id === 47001) pib = u;
+            if (it.id === 60045) escPct = u;
+            if (it.id === 60030) esgPct = u;
+        });
+    }
+    return { pop, rec, desp, pib, escPct, esgPct };
+}
+
+async function loadCityDiagnosis(uf, mun) {
+    const box = $('cityDiagBox');
+    const seq = ++diagSeq;
+    cityDiag = {};
+    montaCobranca();
+    renderMetas();
+
+    if (!uf || !mun) {
+        $('diagCityBadge').textContent = '--';
+        $('cmpDetails').style.display = 'none';
+        box.innerHTML = 'Selecione seu estado e cidade no topo para calcular orçamento per capita, pisos constitucionais e déficits.';
+        return;
+    }
+    const munId = munMap[mun];
+    $('diagCityBadge').textContent = `${mun}/${uf}`;
+    $('cmpDetails').style.display = 'block';
+    box.innerHTML = 'Calculando diagnóstico oficial a partir da API do IBGE...';
+
+    try {
+        const d = await fetchCityData(munId);
+        if (seq !== diagSeq) return;
+
+        const { pop, rec, desp, pib, escPct, esgPct } = d;
+        const insights = [];
+        const resumoCob = [];
+        if (pop) resumoCob.push(`População: ${pop.toLocaleString('pt-BR')} hab. (IBGE 2022)`);
+
+        let orcPerCapita = '--', pcVal = null;
+        if (rec && pop) {
+            pcVal = rec.val / pop;
+            orcPerCapita = fmtBRL(pcVal) + '/hab';
+            resumoCob.push(`Receita Bruta (${rec.ano}): ${fmtCompact(rec.val)} (${orcPerCapita})`);
+            const pisoSaude = rec.val * 0.15;
+            const pisoEduc = rec.val * 0.25;
+            insights.push(`<div class="insight"><strong>Referência de Pisos (${esc(rec.ano)}):</strong> Sobre a receita bruta de ${fmtCompact(rec.val)}, 15% (referência Saúde) equivale a ~<strong>${fmtCompact(pisoSaude)}</strong> e 25% (Educação) a ~<strong>${fmtCompact(pisoEduc)}</strong>. <em>(Obs.: o piso legal incide sobre receitas de impostos e transferências; peça o demonstrativo oficial via LAI).</em></div>`);
+        }
+
+        let saldo = null, saldoAno = '';
+        if (rec && desp) {
+            if (rec.ano === desp.ano) {
+                saldo = rec.val - desp.val;
+                saldoAno = rec.ano;
+                const cls = saldo >= 0 ? 'ok' : 'alert';
+                insights.push(`<div class="insight ${cls}"><strong>Saldo Orçamentário (${esc(rec.ano)}):</strong> ${saldo >= 0 ? 'Superávit' : 'Déficit'} de <strong>${fmtCompact(Math.abs(saldo))}</strong> (Receitas: ${fmtCompact(rec.val)} vs. Despesas: ${fmtCompact(desp.val)}).</div>`);
+            } else {
+                insights.push(`<div class="insight"><strong>Orçamento (anos diferentes no IBGE):</strong> Receita (${esc(rec.ano)}): <strong>${fmtCompact(rec.val)}</strong> • Despesa (${esc(desp.ano)}): <strong>${fmtCompact(desp.val)}</strong>. Como os anos não coincidem, o saldo não foi subtraído.</div>`);
+            }
+        }
+
+        if (esgPct && pop) {
+            const faltaPct = Math.max(0, 100 - esgPct.val);
+            const semEsgoto = Math.round(pop * (faltaPct / 100));
+            resumoCob.push(`Esgoto adequado: ${esgPct.val}% (${esgPct.ano})`);
+            if (faltaPct > 5) {
+                insights.push(`<div class="insight warn"><strong>Alerta de Saneamento:</strong> ${faltaPct.toFixed(1)}% da cidade (~<strong>${semEsgoto.toLocaleString('pt-BR')} moradores</strong>) ainda sem esgotamento sanitário adequado (IBGE ${esc(esgPct.ano)}).</div>`);
+            } else {
+                insights.push(`<div class="insight ok"><strong>Saneamento:</strong> ${esgPct.val}% de cobertura adequada de esgoto (IBGE ${esc(esgPct.ano)}).</div>`);
+            }
+        }
+        if (escPct) {
+            resumoCob.push(`Escolarização 6-14a: ${escPct.val}% (${escPct.ano})`);
+        }
+
+        cityDiag = {
+            nome: `${mun}/${uf}`, pop, pcVal, rec, desp, pib,
+            esg: esgPct?.val, esgAno: esgPct?.ano,
+            esc: escPct?.val, escAno: escPct?.ano,
+            saldo, saldoAno,
+            resumo: resumoCob.join('; ')
+        };
+        renderMetas();
+
+        box.innerHTML = `
+            <div class="metrics">
+                <div class="metric-box"><div class="metric-label">População (2022)</div><div class="metric-value">${pop ? pop.toLocaleString('pt-BR') : '--'}</div></div>
+                <div class="metric-box"><div class="metric-label">Receita / Habitante</div><div class="metric-value">${orcPerCapita}</div><div class="metric-note">${rec ? 'Base ' + esc(rec.ano) : ''}</div></div>
+                <div class="metric-box"><div class="metric-label">PIB per capita</div><div class="metric-value">${pib ? fmtBRL(pib.val) : '--'}</div><div class="metric-note">${pib ? esc(pib.ano) : ''}</div></div>
+                <div class="metric-box"><div class="metric-label">Esgoto Adequado</div><div class="metric-value">${esgPct ? esgPct.val + '%' : '--'}</div><div class="metric-note">${esgPct ? esc(esgPct.ano) : ''}</div></div>
+            </div>
+            ${insights.join('')}
+        `;
+
+        if ($('cmpMun').value) runCityCompare();
+    } catch (e) {
+        if (seq !== diagSeq) return;
+        box.innerHTML = '<div class="subtitle">Não foi possível carregar os dados do IBGE para esta cidade.</div>';
+    }
+}
+
+$('cmpUf').onchange = async () => {
+    const uf = $('cmpUf').value, seq = ++cmpUfSeq;
+    $('cmpMun').length = 1;
+    cmpMunMap = {};
+    $('cmpBox').innerHTML = 'Escolha a cidade para comparar.';
+    if (!uf) return;
+    try {
+        const list = await (await fetch(`https://servicodados.ibge.gov.br/api/v1/localidades/estados/${uf}/municipios`)).json();
+        if (seq !== cmpUfSeq) return;
+        list.forEach(m => { cmpMunMap[m.nome] = m.id; $('cmpMun').add(new Option(m.nome, m.nome)); });
+    } catch (e) {
+        if (seq !== cmpUfSeq) return;
+        $('cmpBox').innerHTML = 'Erro ao carregar municípios para comparação.';
+    }
+};
+
+$('cmpMun').onchange = () => runCityCompare();
+
+async function runCityCompare() {
+    const uf2 = $('cmpUf').value, mun2 = $('cmpMun').value;
+    if (!uf2 || !mun2 || !cityDiag.nome) return;
+    const seq = ++cmpSeq;
+    $('cmpBox').innerHTML = 'Carregando dados para comparação...';
+    try {
+        const d2 = await fetchCityData(cmpMunMap[mun2]);
+        if (seq !== cmpSeq) return;
+        const pc2 = (d2.rec && d2.pop) ? fmtBRL(d2.rec.val / d2.pop) : '--';
+        const pc1 = cityDiag.pcVal ? fmtBRL(cityDiag.pcVal) : '--';
+        $('cmpBox').innerHTML = `
+            <table class="cmp-table">
+                <thead>
+                    <tr><th>Indicador</th><th>${esc(cityDiag.nome)}</th><th>${esc(mun2)}/${esc(uf2)}</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>População</td><td>${cityDiag.pop ? cityDiag.pop.toLocaleString('pt-BR') : '--'}</td><td>${d2.pop ? d2.pop.toLocaleString('pt-BR') : '--'}</td></tr>
+                    <tr><td>Receita/hab</td><td>${pc1}</td><td>${pc2}</td></tr>
+                    <tr><td>PIB per capita</td><td>${cityDiag.pib ? fmtBRL(cityDiag.pib.val) : '--'}</td><td>${d2.pib ? fmtBRL(d2.pib.val) : '--'}</td></tr>
+                    <tr><td>Esgoto adequado</td><td>${cityDiag.esg != null ? cityDiag.esg + '%' : '--'}</td><td>${d2.esgPct ? d2.esgPct.val + '%' : '--'}</td></tr>
+                    <tr><td>Escola (6-14a)</td><td>${cityDiag.esc != null ? cityDiag.esc + '%' : '--'}</td><td>${d2.escPct ? d2.escPct.val + '%' : '--'}</td></tr>
+                </tbody>
+            </table>
+        `;
+    } catch (e) {
+        if (seq !== cmpSeq) return;
+        $('cmpBox').innerHTML = 'Não foi possível carregar os dados dessa cidade.';
+    }
+}
+
+function fmtDataBR(d) {
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    return `${dd}/${mm}/${d.getFullYear()}`;
+}
+
+async function fetchBCB(serie) {
+    let url;
+    if (serie === 432) {
+        const hoje = new Date();
+        const inicio = new Date(Date.now() - 45 * 864e5);
+        url = `https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados?formato=json&dataInicial=${fmtDataBR(inicio)}&dataFinal=${fmtDataBR(hoje)}`;
+    } else {
+        url = `https://api.bcb.gov.br/dados/serie/bcdata.sgs.${serie}/dados/ultimos/1?formato=json`;
+    }
+    const r = await fetch(url);
+    if (!r.ok) return null;
+    const j = await r.json();
+    return Array.isArray(j) && j.length ? j[j.length - 1] : null;
+}
+
+async function loadEcon() {
+    setApiHealth('bcb', 'carregando', 'Consultando indicadores...');
+    const [selic, ipca, dolar, desemp, divida] = await Promise.allSettled([
+        fetchBCB(432), fetchBCB(13522), fetchBCB(1), fetchBCB(24369), fetchBCB(13762)
+    ]);
+    const getV = r => (r.status === 'fulfilled' && r.value) ? r.value : null;
+    const s = getV(selic), i = getV(ipca), d = getV(dolar), u = getV(desemp), dv = getV(divida);
+    const loadedCount = [s, i, d, u, dv].filter(Boolean).length;
+
+    if (loadedCount === 5) setApiHealth('bcb', 'ok', 'Todos os 5 indicadores atualizados');
+    else if (loadedCount > 0) setApiHealth('bcb', 'cache', `${loadedCount}/5 indicadores disponíveis`);
+    else setApiHealth('bcb', 'erro', 'Banco Central indisponível');
+
+    if (s) { $('vSelic').textContent = Number(s.valor).toLocaleString('pt-BR') + '%'; $('dSelic').textContent = s.data; }
+    if (i) { $('vIpca').textContent = Number(i.valor).toLocaleString('pt-BR') + '%'; $('dIpca').textContent = i.data; }
+    if (d) { $('vDolar').textContent = 'R$ ' + Number(d.valor).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); $('dDolar').textContent = d.data; }
+    if (u) { $('vDesemp').textContent = Number(u.valor).toLocaleString('pt-BR') + '%'; $('dDesemp').textContent = u.data; }
+    if (dv) { $('vDivida').textContent = Number(dv.valor).toLocaleString('pt-BR') + '%'; $('dDivida').textContent = dv.data; }
+
+    const notes = [];
+    if (s && i) {
+        const jrNum = (((1 + Number(s.valor) / 100) / (1 + Number(i.valor) / 100)) - 1) * 100;
+        const jrStr = jrNum.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        $('vJuroReal').textContent = jrStr + '%';
+        notes.push(`<div class="insight ${jrNum > 6 ? 'warn' : ''}"><strong>O que isso significa:</strong> Com a Selic em ${Number(s.valor).toLocaleString('pt-BR')}% e o IPCA em ${Number(i.valor).toLocaleString('pt-BR')}%, o juro real exato (equação de Fisher) está em <strong>${jrStr}% ao ano</strong>. Juros reais altos encarecem o crédito e aumentam o custo da dívida pública federal.</div>`);
+    }
+    if (dv) {
+        notes.push(`<div class="insight"><strong>Dívida Pública:</strong> A Dívida Bruta está em <strong>${Number(dv.valor).toLocaleString('pt-BR')}% do PIB</strong> (${esc(dv.data)}). Quanto maior a dívida somada à Selic, menor o espaço no orçamento federal para investimentos.</div>`);
+    }
+    $('econInsights').innerHTML = notes.join('');
+    renderMetas();
+}
+
+// ==================== 7. ABA COBRAR + PRAZOS + .ICS + BACKUP ====================
+const Q_ESF = {
+    m: { quem: 'Prefeito(a) e Secretaria Municipal', fisc: 'Câmara de Vereadores, TCE e MP Estadual' },
+    e: { quem: 'Governador(a) e Secretaria Estadual', fisc: 'Assembleia Legislativa, TCE e MP Estadual' },
+    n: { quem: 'Presidência e Ministério responsável', fisc: 'Congresso Nacional, TCU e MP Federal' }
+};
+const P_TEMAS = {
+    s: { nome: 'Saúde', base: 'Piso mínimo: 15% municípios e 12% estados (LC 141/2012).', q: 'Qual percentual foi aplicado em saúde no último exercício? Quais são as filas atuais para consultas, exames e cirurgias e o estoque de medicamentos básicos?' },
+    d: { nome: 'Educação', base: 'Piso mínimo: 25% municípios/estados e 18% União (Art. 212 CF).', q: 'Qual percentual foi aplicado em manutenção do ensino? Quantos alunos aguardam vaga e quais escolas precisam de reforma?' },
+    a: { nome: 'Saneamento e Esgoto', base: 'Marco Legal do Saneamento (Lei 14.026/2020) e Art. 225 CF.', q: 'Qual o plano e cronograma oficial para universalizar água tratada e coleta/tratamento de esgoto, e quais obras estão contratadas?' },
+    o: { nome: 'Orçamento e Obras', base: 'Transparência obrigatória (LC 101/2000, art. 48) e Lei 14.133/2021.', q: 'Quais obras públicas estão paralisadas ou atrasadas, quanto já foi pago em cada contrato e qual o novo prazo de entrega?' },
+    p: { nome: 'Segurança Pública', base: 'Polícias Civil/Militar (Estado), PF/PRF (União), Guarda (Município) — Art. 144 CF.', q: 'Qual o efetivo atual em atividade, o orçamento executado no último ano e o plano de ação para a região?' },
+    t: { nome: 'Transporte e Mobilidade', base: 'Política Nacional de Mobilidade Urbana (Lei 12.587/2012).', q: 'Qual a planilha de custos da tarifa, os subsídios pagos às operadoras e os índices de cumprimento de horários?' }
+};
+
+function chaveCob() {
+    return [$('cEsf').value, $('cTipo').value, $('cTema').value, $('gUf').value, $('gMun').value].join('|');
+}
+$('cTxt').oninput = () => { rascunhos[chaveCob()] = $('cTxt').value; };
+
+function montaCobranca() {
+    const esf = $('cEsf').value, tipo = $('cTipo').value, p = P_TEMAS[$('cTema').value];
+    const uf = $('gUf').value, mun = $('gMun').value;
+    const local = esf === 'n' ? 'Brasil' : esf === 'e' ? (uf || '[Seu Estado]') : (mun && uf ? `${mun}/${uf}` : '[Sua Cidade/UF]');
+    const dadosExtra = (esf === 'm' && cityDiag.resumo) ? `\n\nDados oficiais de referência (IBGE): ${cityDiag.resumo}.` : '';
+
+    $('cQuemBox').innerHTML = `<div class="insight"><strong>Quem executa:</strong> ${Q_ESF[esf].quem}<br><strong>Quem fiscaliza:</strong> ${Q_ESF[esf].fisc}<br>${p.base}</div>`;
+
+    let txt = '';
+    if (tipo === 'lai') {
+        txt = `À autoridade responsável (${Q_ESF[esf].quem}) - ${local},\n\nCom base na Lei de Acesso à Informação (Lei 12.527/2011), solicito os seguintes dados sobre ${p.nome}:\n\n${p.q}${dadosExtra}\n\nPeço resposta em formato digital no prazo legal de até 20 dias (prorrogáveis por mais 10, art. 11).\n\nNome e documento:`;
+    } else if (tipo === 'ouv') {
+        txt = `À Ouvidoria (${Q_ESF[esf].quem}) - ${local},\n\nCom base na Lei 13.460/2017, registro reclamação/pedido de providências sobre ${p.nome}:\n\n${p.q}${dadosExtra}\n\nSituação observada: (descreva aqui)\n\nSolicito resposta conclusiva no prazo legal de 30 dias.\n\nNome e contato:`;
+    } else {
+        txt = `Ao Ministério Público / Tribunal de Contas (${Q_ESF[esf].fisc}) - ${local},\n\nApresento notícia de fato sobre ${p.nome} (responsabilidade: ${Q_ESF[esf].quem}), pedindo fiscalização quanto a:\n\n${p.q}${dadosExtra}\n\nFatos/protocolo anterior: (descreva aqui)\n\nNome e contato:`;
+    }
+    $('cTxt').value = rascunhos[chaveCob()] ?? txt;
+
+    const munId = munMap[mun] || '';
+    const canais = [];
+    canais.push(lk('Fala.BR (CGU)', 'https://falabr.cgu.gov.br/'));
+    if (esf === 'm' && mun && uf) {
+        canais.push(lk(`e-SIC / Ouvidoria ${mun}`, `https://www.google.com/search?q=${encodeURIComponent(`e-SIC ouvidoria prefeitura ${mun} ${uf}`)}`));
+    }
+    if ((esf === 'm' || esf === 'e') && uf) {
+        if (esf === 'e') canais.push(lk(`e-SIC / Ouvidoria ${uf}`, `https://www.google.com/search?q=${encodeURIComponent(`e-SIC ouvidoria governo estado ${uf}`)}`));
+        canais.push(lk(`TCE-${uf}`, `https://www.google.com/search?q=${encodeURIComponent(`Tribunal de Contas Estado ${uf} ouvidoria denuncia`)}`));
+        canais.push(lk(`MP-${uf}`, `https://www.google.com/search?q=${encodeURIComponent(`Ministério Público ${uf} ouvidoria denuncia`)}`));
+    }
+    if (esf === 'n') {
+        canais.push(lk('MPF (Sala de Atendimento)', 'https://www.mpf.mp.br/mpfservicos'));
+        canais.push(lk('Ouvidoria TCU', 'https://portal.tcu.gov.br/ouvidoria/'));
+    }
+    if (munId) canais.push(lk('Verbas CGU', `https://portaldatransparencia.gov.br/localidades/${munId}`));
+    $('cCanaisBox').innerHTML = canais.join('');
+}
+
+function addCob(nome, txt, tipo = '') {
+    if (cobrancas.some(c => c.txt === txt)) return false;
+    cobrancas.unshift({ nome, txt, tipo, data: Date.now(), envio: null, prot: '', ok: false });
+    lsSetJSON('cid_cob', cobrancas);
+    renderMinhasCob();
+    return true;
+}
+
+async function copiarESalvarCob() {
+    const txt = $('cTxt').value;
+    const esf = $('cEsf').value, tipo = $('cTipo').value.toUpperCase(), p = P_TEMAS[$('cTema').value].nome;
+    const local = esf === 'n' ? 'Brasil' : ($('gMun').value || $('gUf').value || 'Local');
+    const salvouNovo = addCob(`${p} • ${local} (${tipo})`, txt, tipo.toLowerCase());
+    const copiou = await copiar(txt);
+    $('btnCopiarCob').textContent = salvouNovo
+        ? (copiou ? 'Copiado e salvo!' : 'Salvo (copie manualmente)')
+        : (copiou ? 'Copiado! (já estava salvo)' : 'Já estava salvo');
+    setTimeout(() => $('btnCopiarCob').textContent = 'Copiar e salvar prazo', 2200);
+}
+
+function mobilizarWa() {
+    const t = 'Vamos cobrar transparência juntos! Envie este pedido em seu nome:\n\n' + $('cTxt').value;
+    window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank', 'noopener,noreferrer');
+}
+
+function tipoCob(c) {
+    return c.tipo || (c.txt.includes('12.527') ? 'lai' : c.txt.includes('13.460') ? 'ouv' : '');
+}
+
+function renderMinhasCob() {
+    const abertas = cobrancas.filter(c => !c.ok).length;
+    $('cobCount').textContent = cobrancas.length;
+    $('cobDot').textContent = abertas;
+    $('cobDot').style.display = abertas ? 'inline-block' : 'none';
+
+    const box = $('minhasCobBox');
+    if (!cobrancas.length) { box.innerHTML = '<div class="subtitle">Nenhuma cobrança salva ainda.</div>'; return; }
+
+    const fmtD = t => new Date(t).toLocaleDateString('pt-BR');
+    const addD = (t, d) => t + d * 864e5;
+
+    box.innerHTML = cobrancas.map((c, i) => {
+        const tipo = tipoCob(c);
+        const isLai = tipo === 'lai';
+        const prazo = isLai ? [20, 30] : tipo === 'ouv' ? [30, 60] : null;
+        let st = 'Sem prazo fixo.', cls = '';
+        if (prazo) {
+            if (!c.envio) st = 'Toque em "Enviei hoje" ao protocolar para contar o prazo.';
+            else {
+                st = `Enviado em ${fmtD(c.envio)} • Prazo: ${fmtD(addD(c.envio, prazo[0]))} (ou ${fmtD(addD(c.envio, prazo[1]))}, se prorrogado).`;
+                if (Date.now() > addD(c.envio, prazo[1])) { st += ' <strong>Prazo vencido!</strong>'; cls = 'alert'; }
+                else if (Date.now() > addD(c.envio, prazo[0])) { st += ' <strong>Prazo inicial vencido!</strong>'; cls = 'warn'; }
+            }
+        }
+        if (c.ok) { st = '✓ Respondida'; cls = 'ok'; }
+        return `
+            <div class="insight ${cls}">
+                <strong>${esc(c.nome)}</strong><br>${st}${c.prot ? `<br><strong>Protocolo:</strong> ${esc(c.prot)}` : ''}
+                <div class="btn-wrap">
+                    ${!c.envio ? `<button onclick="cobAcao(${i},'envio')">Enviei hoje</button>` : ''}
+                    ${c.envio && prazo && !c.ok ? `<button class="outline" onclick="baixarIcs(${i})">📅 Lembrete (.ics)</button>` : ''}
+                    <button class="outline" onclick="cobAcao(${i},'ver')">Ver / Copiar</button>
+                    <button class="outline" onclick="cobAcao(${i},'prot')">Protocolo</button>
+                    ${isLai && !c.ok ? `<button class="warn" onclick="cobAcao(${i},'rec')">Gerar Recurso</button>` : ''}
+                    <button class="outline" onclick="cobAcao(${i},'ok')">${c.ok ? 'Reabrir' : 'Respondida'}</button>
+                    <button class="danger" onclick="cobAcao(${i},'del')">Apagar</button>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function cobAcao(i, acao) {
+    const c = cobrancas[i];
+    if (!c) return;
+    if (acao === 'envio') {
+        c.envio = Date.now();
+    } else if (acao === 'ver') {
+        modalSeq++;
+        $('modalTitle').textContent = c.nome;
+        $('modalSub').textContent = c.prot ? `Protocolo: ${c.prot}` : 'Texto salvo da cobrança';
+        $('modalBody').innerHTML = `
+            <textarea id="verT" rows="10">${esc(c.txt)}</textarea>
+            <div class="btn-row">
+                <button id="btnVerCop">Copiar texto</button>
+                <button class="outline" id="btnVerSave">Salvar edição</button>
+            </div>
+        `;
+        $('btnVerCop').onclick = async () => {
+            $('btnVerCop').textContent = (await copiar($('verT').value)) ? 'Copiado!' : 'Copie manualmente';
+            setTimeout(() => { if ($('btnVerCop')) $('btnVerCop').textContent = 'Copiar texto'; }, 1800);
+        };
+        $('btnVerSave').onclick = () => {
+            c.txt = $('verT').value;
+            lsSetJSON('cid_cob', cobrancas);
+            renderMinhasCob();
+            closeModal();
+        };
+        $('appModal').classList.add('open');
+        return;
+    } else if (acao === 'prot') {
+        modalSeq++;
+        $('modalTitle').textContent = 'Número do protocolo';
+        $('modalSub').textContent = c.nome;
+        $('modalBody').innerHTML = `
+            <input type="text" id="protIn" value="${esc(c.prot || '')}" placeholder="Ex.: 23546.001234/2026-11">
+            <button id="btnSaveProt">Salvar protocolo</button>
+        `;
+        $('btnSaveProt').onclick = () => {
+            c.prot = $('protIn').value.trim();
+            lsSetJSON('cid_cob', cobrancas);
+            renderMinhasCob();
+            closeModal();
+        };
+        $('appModal').classList.add('open');
+        setTimeout(() => $('protIn')?.focus(), 50);
+        return;
+    } else if (acao === 'ok') {
+        c.ok = !c.ok;
+    } else if (acao === 'del') {
+        modalSeq++;
+        $('modalTitle').textContent = 'Apagar cobrança?';
+        $('modalSub').textContent = c.nome;
+        $('modalBody').innerHTML = `<button class="danger" id="btnApagar">Sim, apagar</button>`;
+        $('btnApagar').onclick = () => {
+            const idx = cobrancas.indexOf(c);
+            if (idx > -1) cobrancas.splice(idx, 1);
+            lsSetJSON('cid_cob', cobrancas);
+            renderMinhasCob();
+            closeModal();
+        };
+        $('appModal').classList.add('open');
+        return;
+    } else if (acao === 'rec') {
+        modalSeq++;
+        const txt = `Apresento RECURSO / RECLAMAÇÃO (Lei 12.527/2011, art. 15) por ausência de resposta ou negativa ao pedido abaixo.\n\nProtocolo: ${c.prot || '(informe)'}\n\nPedido original:\n${c.txt}\n\nRequeiro a entrega imediata da informação.`;
+        $('modalTitle').textContent = 'Recurso (Art. 15 LAI)';
+        $('modalSub').textContent = 'Copie e protocole na autoridade superior ou no MP/TC.';
+        $('modalBody').innerHTML = `<textarea id="recT" rows="9">${esc(txt)}</textarea><button id="btnCopRec">Copiar recurso</button>`;
+        $('btnCopRec').onclick = async () => {
+            $('btnCopRec').textContent = (await copiar($('recT').value)) ? 'Copiado!' : 'Copie manualmente';
+        };
+        $('appModal').classList.add('open');
+        return;
+    }
+    lsSetJSON('cid_cob', cobrancas);
+    renderMinhasCob();
+}
+
+function baixarArquivo(nome, conteudo, mime) {
+    const blob = new Blob([conteudo], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = nome;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function baixarIcs(i) {
+    const c = cobrancas[i];
+    if (!c || !c.envio) return;
+    const tipo = tipoCob(c);
+    const prazo = tipo === 'lai' ? [20, 30] : tipo === 'ouv' ? [30, 60] : null;
+    if (!prazo) return;
+
+    const fmtIcsDate = ms => {
+        const d = new Date(ms);
+        return d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+    };
+    const escIcs = s => String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+    const desc = escIcs(`Protocolo: ${c.prot || 'não informado'}\n\n${c.txt.slice(0, 500)}`);
+
+    const mkEvt = (dias, rotulo) => {
+        const dtStart = fmtIcsDate(c.envio + dias * 864e5);
+        const dtEnd = fmtIcsDate(c.envio + (dias + 1) * 864e5);
+        return [
+            'BEGIN:VEVENT',
+            `UID:cidadaobr-${c.data}-${dias}@local`,
+            `DTSTAMP:${stamp}`,
+            `DTSTART;VALUE=DATE:${dtStart}`,
+            `DTEND;VALUE=DATE:${dtEnd}`,
+            `SUMMARY:${escIcs(`[Cidadão BR] ${rotulo}: ${c.nome}`)}`,
+            `DESCRIPTION:${desc}`,
+            'END:VEVENT'
+        ].join('\r\n');
+    };
+
+    const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Cidadao BR//Fiscalizacao//PT',
+        mkEvt(prazo[0], `Prazo inicial (${prazo[0]}d)`),
+        mkEvt(prazo[1], `Prazo final prorrogado (${prazo[1]}d)`),
+        'END:VCALENDAR'
+    ].join('\r\n');
+
+    baixarArquivo(`prazo-${tipo}-${c.data}.ics`, ics, 'text/calendar;charset=utf-8');
+}
+
+function exportarCobs() {
+    const payload = {
+        app: 'Cidadão BR',
+        exportadoEm: new Date().toISOString(),
+        uf: lsGet('cid_uf', ''),
+        mun: lsGet('cid_mun', ''),
+        cobrancas
+    };
+    baixarArquivo(`cidadao-br-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(payload, null, 2), 'application/json');
+}
+
+function importarCobs(input) {
+    const file = input.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+        try {
+            const parsed = JSON.parse(String(reader.result || '{}'));
+            const lista = Array.isArray(parsed) ? parsed : parsed.cobrancas;
+            if (!Array.isArray(lista)) throw new Error('Formato inválido');
+            let novos = 0;
+            lista.forEach(item => {
+                if (item && typeof item.txt === 'string' && !cobrancas.some(c => c.txt === item.txt && c.data === item.data)) {
+                    cobrancas.push({
+                        nome: String(item.nome || 'Cobrança importada'),
+                        txt: item.txt,
+                        tipo: String(item.tipo || ''),
+                        data: Number(item.data) || Date.now(),
+                        envio: item.envio ? Number(item.envio) : null,
+                        prot: String(item.prot || ''),
+                        ok: Boolean(item.ok)
+                    });
+                    novos++;
+                }
+            });
+            cobrancas.sort((a, b) => (b.data || 0) - (a.data || 0));
+            lsSetJSON('cid_cob', cobrancas);
+            renderMinhasCob();
+            modalSeq++;
+            $('modalTitle').textContent = 'Backup importado';
+            $('modalSub').textContent = '';
+            $('modalBody').innerHTML = `<div class="insight ok">${novos} cobrança(s) importada(s) com sucesso.</div>`;
+            $('appModal').classList.add('open');
+        } catch (e) {
+            modalSeq++;
+            $('modalTitle').textContent = 'Erro ao importar';
+            $('modalSub').textContent = '';
+            $('modalBody').innerHTML = `<div class="insight alert">O arquivo selecionado não é um backup válido do Cidadão BR.</div>`;
+            $('appModal').classList.add('open');
+        } finally {
+            input.value = '';
+        }
+    };
+    reader.readAsText(file);
+}
+
+init();
+</script>
+</body>
+</html>
