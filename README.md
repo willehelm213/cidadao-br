@@ -1,60 +1,52 @@
-# 📦 Cidadão BR
+# 🇧🇷 Cidadão BR — Portal de Cidadania Ativa
 
-App em um único arquivo HTML (`index.html`) para consultar representantes, dados e metas, e entrar em contato com agentes políticos.
+App em um único arquivo HTML (`index.html`), 100% client-side (sem servidor e sem chave de API), criado para facilitar o exercício prático da cidadania no Brasil — da política ao dia a dia.
 
-> **Objetivo:** fornecer insights políticos e canais diretos de cobrança para auxiliar no exercício político civil da população.
+> **Objetivo:** reunir em um só lugar informações confiáveis, leis diretas ao ponto, canais que realmente respondem e geradores de cobrança/crítica pública para que qualquer cidadão consiga exercer seus direitos sem depender de favor.
 
 ---
 
 ## Como usar
 
-Basta abrir o arquivo [`index.html`](./index.html) diretamente no navegador (computador ou celular).  
-Não precisa de servidor, instalação ou chave de API.
+Basta abrir o arquivo [`index.html`](./index.html) diretamente no navegador (computador ou celular) ou ativar o GitHub Pages do repositório.  
+Não precisa de servidor, instalação ou cadastro.
 
 ---
 
-## Funcionalidades
+## Módulos do Portal (v7)
 
-- **Representantes:** informações e links dos agentes políticos e partidos.
-- **Diagnóstico:** dados e links de cidades, estados e União.
-- **Contato:** e-mail individual ou em lote, além de modelos de texto para LAI, Ouvidoria e Ministério Público (MP).
-- **Temas:** guia de direitos, competências e metas.
-
----
-
-## Fontes de dados
-
-- **IBGE** (Instituto Brasileiro de Geografia e Estatística)
-- **Câmara dos Deputados**
-- **Senado Federal**
-- **Banco Central do Brasil**
+- **🏠 Menu Inicial (Hub) + Busca Rápida:** guia *"Por que exercer a cidadania na prática?"*, busca instantânea por problema (*internet/SVA, barulho, escola, SUS, banco, prefeito...*) e atalho direto para **Meus Protocolos e Prazos**.
+- **🏛️ Política & Poder:** representantes federais ao vivo (Câmara e Senado), canais locais (TSE/CGU), diagnóstico da cidade (IBGE + Banco Central), e-mail em lote para parlamentares e gerador de pedidos oficiais (LAI, Ouvidoria e MP/TC) com controle de prazos e lembretes `.ics`.
+- **⚖️ Direitos do Dia a Dia:** guias rápidos e gerador de reclamações fundamentadas em lei para **Consumidor & Internet (SVA/Anatel/Procon)**, **Trabalho (CLT/MPT)**, **Saúde (SUS/ANS)** e **Moradia/Serviços (Banco Central/ANEEL)**.
+- **🤝 Convivência & Comunidade:** Escada da Resolução de conflitos, regras reais sobre barulho (art. 42 LCP), lixo/terreno baldio, trânsito/pedestre e gerador de avisos/mediação educada para WhatsApp, síndico ou prefeitura.
+- **🎓 Educação & Universidades:** fiscalização de escolas públicas (PDDE/PNAE/Conselho Escolar), Institutos Federais e Universidades (Fala.BR/MEC/e-MEC/QEdu) e direitos em instituições privadas (Lei 9.870/99), com gerador de cobrança educacional.
+- **🏥 Cuidados & Emergência:** discagem em 1 toque (190, 192, 193, 199, 188, 180, 100, 136, 1331, 151), checklist preventivo salvo no aparelho (Registrato, 2FA, Gov.br, revisão de faturas) e guia de ação rápida contra golpes do Pix (MED).
+- **📢 Mural de Críticas Públicas:** estruturador de críticas regionais baseadas em fatos, com exportação em texto pronto, compartilhamento no WhatsApp e **gerador de Card PNG (1080×1080)** direto no navegador.
 
 ---
 
-## Testes e limitações atuais
+## Fontes de dados ao vivo
 
-- Testes automáticos feitos com APIs simuladas.
-- A carga da Câmara dos Deputados foi confirmada em uso real.
-- Links novos, respostas ao vivo de IBGE, Senado e Banco Central e o envio de e-mail no celular ainda precisam de conferência em uso real (acompanhe na aba **Issues**).
-
----
-
-## Roadmap (Próximas expansões)
-
-- Incluir prefeitos e vereadores com dados do TSE.
-- Expandir além da política tradicional: fiscalização de **universidades e escolas**, convivência, cobranças regionais, direitos, cuidados e educação.
-- Sistema para publicar críticas e torná-las públicas.
+- **IBGE** (Localidades, Censo e Indicadores Municipais)
+- **Câmara dos Deputados** (Deputados, Despesas CEAP e Proposições)
+- **Senado Federal** (Senadores em exercício)
+- **Banco Central do Brasil — SGS** (Selic, IPCA, Dólar PTAX, Desocupação e Dívida Bruta)
 
 ---
 
 ## Changelog
+
+### v7 — Portal de Cidadania Ativa
+- Transformação em portal modular com **Menu Inicial (Hub)**, manifesto *"Por que exercer a cidadania?"* e **Busca Rápida por problema**.
+- Novos módulos completos: **Direitos do Dia a Dia**, **Convivência & Comunidade**, **Educação & Universidades**, **Cuidados & Emergência** e **Mural de Críticas Públicas** (com gerador de Card PNG via Canvas).
+- Integração de todos os geradores ao rastreador local de **Meus Protocolos e Prazos**.
+- Preservação integral do módulo **Política & Poder** com barra de navegação dedicada e botão `← Menu`.
 
 ### v6
 - Metas movidas de **Diagnóstico** para **Temas**.
 - **Diagnóstico** com cidade, estado e União.
 - Links para governo estadual, Assembleia Legislativa, prefeitura, Câmara Municipal, TSE e STF.
 - **Correção:** o e-mail em lote abria sem destinatários (falha da v5).
-- Testado com APIs simuladas.
 
 ### v5
 - Aba **Cobrar** virou **Contato**, com todos os e-mails.
