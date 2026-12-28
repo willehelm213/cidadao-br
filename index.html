@@ -521,20 +521,35 @@ Nome, cidade e UF:</textarea>
                 <button class="pill-btn" onclick="setDirCat('trabalho', this)">💼 Trabalho (CLT)</button>
                 <button class="pill-btn" onclick="setDirCat('saude', this)">🏥 Saúde (SUS/Plano)</button>
                 <button class="pill-btn" onclick="setDirCat('moradia', this)">🏠 Moradia & Serviços</button>
+                <button class="pill-btn" onclick="setDirCat('justica', this)">🚔 Polícia & Justiça</button>
+                <button class="pill-btn" onclick="setDirCat('lgpd', this)">📱 LGPD & Golpes</button>
             </div>
             <div id="dirGuidesBox"></div>
+            <details style="margin-top:8px;">
+                <summary>🪜 Qual canal realmente resolve? (Escada de efetividade)</summary>
+                <div class="body">
+                    <strong>1. SAC / Retenção:</strong> só serve para gerar o <strong>número de protocolo</strong> (anote data e hora).<br><br>
+                    <strong>2. Órgão Regulador + Consumidor.gov.br:</strong> Anatel (telecom), Banco Central (bancos), ANS (planos), ANEEL (luz), ANAC (voos). Empresas têm prazo curto e levam multa se ignorarem — resolve ~80% dos casos.<br><br>
+                    <strong>3. Procon / Reclame Aqui:</strong> pressão administrativa e reputacional.<br><br>
+                    <strong>4. Juizado Especial Cível (Pequenas Causas):</strong> causas de até <strong>20 salários mínimos</strong> são <strong>gratuitas e não exigem advogado</strong> (Lei 9.099/95). Acima disso ou sem renda, acione a <strong>Defensoria Pública</strong>.
+                </div>
+            </details>
         </div>
 
         <div class="card">
             <h2>📝 Gerador de Reclamação / Notificação</h2>
-            <div class="subtitle">Texto fundamentado em lei para enviar no Consumidor.gov, Anatel, Procon, ANS, Banco Central ou MPT.</div>
+            <div class="subtitle">Texto fundamentado em lei para enviar no Consumidor.gov, Anatel, Procon, ANS, Banco Central, ANEEL, ANAC ou MPT.</div>
             <select id="dirModel" onchange="montaDireito()" aria-label="Modelo de reclamação">
                 <option value="sva">Internet / Celular cobrando SVA (apps que não pedi)</option>
                 <option value="cancel">Cancelamento negado ou multa abusiva de fidelidade</option>
                 <option value="banco">Cobrança indevida / tarifa / erro bancário (Bacen)</option>
+                <option value="negativacao">Nome sujo indevido / dívida paga ou +5 anos (CDC)</option>
                 <option value="produto">Produto com defeito ou entrega atrasada (CDC)</option>
+                <option value="energia">Aparelho queimado por queda de energia (ANEEL)</option>
+                <option value="voo">Voo ou ônibus atrasado/cancelado (ANAC / ANTT)</option>
                 <option value="clt">Verbas rescisórias / salário atrasado / assédio (CLT)</option>
                 <option value="sus">Falta de remédio, exame ou demora grave no SUS</option>
+                <option value="lgpd">Exclusão de dados / parar spam e ligações (LGPD)</option>
             </select>
             <input type="text" id="dirAlvo" placeholder="Nome da empresa, operadora, banco ou órgão (ex: Vivo, Nio, UBS...)" oninput="montaDireito()">
             <input type="text" id="dirProtAnt" placeholder="Protocolo anterior de atendimento (opcional, fortalece muito)" oninput="montaDireito()">
@@ -589,6 +604,24 @@ Nome, cidade e UF:</textarea>
             </details>
 
             <details>
+                <summary>🏢 Condomínio, obras e o que o síndico pode ou não fazer</summary>
+                <div class="body">
+                    • <strong>Prestação de contas:</strong> todo condômino tem direito de ver balancetes, contratos e extrato do fundo de reserva (Código Civil, art. 1.348, VIII).<br><br>
+                    • <strong>Obras e vazamentos:</strong> vazamento originado no encanamento exclusivo do vizinho de cima é responsabilidade dele; na coluna geral do prédio, é do condomínio.<br><br>
+                    • <strong>Multas:</strong> o síndico não pode aplicar multa sem previsão na convenção/regimento e sem direito de defesa — nem expor nome de inadimplente no elevador ou grupo de WhatsApp (gera dano moral).
+                </div>
+            </details>
+
+            <details>
+                <summary>🏛️ Participação Comunitária: Audiência Pública e Abaixo-Assinado</summary>
+                <div class="body">
+                    • <strong>Conselhos Municipais:</strong> toda cidade tem Conselhos de Saúde, Educação, Transporte e Assistência Social com vagas abertas para cidadãos acompanharem verbas de perto.<br><br>
+                    • <strong>Audiências Públicas:</strong> antes de aprovar o orçamento (LOA/LDO) ou obras grandes, a Câmara e a Prefeitura são obrigadas por lei (LRF art. 48) a fazer audiência pública — qualquer morador pode se inscrever para falar e registrar em ata.<br><br>
+                    • <strong>Abaixo-assinado que funciona:</strong> precisa ter <strong>pedido objetivo, endereço do problema, nome completo e assinatura/documento</strong>, e ser protocolado na Prefeitura ou Câmara com cópia para o Ministério Público.
+                </div>
+            </details>
+
+            <details>
                 <summary>🧠 Por que o "jeitinho" cobra caro de todo mundo?</summary>
                 <div class="body">
                     Quando cada um ignora regras pequenas (furar fila, jogar lixo no chão, som no talo, estacionar em vaga proibida), o custo coletivo explode: mais brigas, menos confiança, mais gastos públicos com reparo e um ambiente hostil para todos. Cidadania de convivência é manter o padrão que você gostaria de exigir dos outros.
@@ -597,14 +630,17 @@ Nome, cidade e UF:</textarea>
         </div>
 
         <div class="card">
-            <h2>💬 Gerador de Aviso / Mediação Educada</h2>
-            <div class="subtitle">Para mandar no WhatsApp, entregar ao síndico ou registrar na prefeitura sem perder a razão.</div>
+            <h2>💬 Gerador de Aviso / Mediação / Abaixo-Assinado</h2>
+            <div class="subtitle">Para mandar no WhatsApp, entregar ao síndico, coletar assinaturas no bairro ou registrar na prefeitura sem perder a razão.</div>
             <select id="convTipo" onchange="montaConvivencia()" aria-label="Situação de convivência">
                 <option value="barulho">Som alto / Barulho recorrente (vizinho ou comércio)</option>
                 <option value="lixo">Lixo / Entulho / Terreno baldio sujo</option>
                 <option value="vaga">Estacionamento irregular / Garagem bloqueada</option>
                 <option value="rua">Problema na rua (iluminação, buraco, sinalização)</option>
+                <option value="obra">Vazamento / Obra afetando imóvel vizinho</option>
+                <option value="pet">Animal solto / dejetos em calçada ou área comum</option>
                 <option value="cond">Registro formal para Síndico / Condomínio</option>
+                <option value="abaixo">Modelo de Abaixo-Assinado de Bairro / Rua</option>
             </select>
             <input type="text" id="convLocal" placeholder="Local, rua, bairro ou bloco/apto (opcional)" oninput="montaConvivencia()">
             <textarea id="convTxt" rows="8" aria-label="Mensagem de convivência"></textarea>
@@ -647,10 +683,25 @@ Nome, cidade e UF:</textarea>
                 <summary>💼 Faculdades e Escolas Privadas (Seus Direitos)</summary>
                 <div class="body">
                     • <strong>Retenção de documentos é ilegal (Lei 9.870/99, art. 6º):</strong> mesmo em caso de inadimplência, a instituição <strong>não pode</strong> reter histórico escolar, diploma, certificado ou impedir provas/transferência.<br><br>
-                    • <strong>Curso regular?</strong> Sempre consulte no <strong>e-MEC</strong> se a faculdade e o curso têm autorização e reconhecimento oficial.<br><br>
-                    • <strong>Cobrança abusiva ou propaganda enganosa:</strong> vale o Código de Defesa do Consumidor (Procon + Consumidor.gov.br + MEC).
+                    • <strong>Diploma gratuito (Portaria MEC 1.095/2018):</strong> a 1ª via do diploma em papel padrão não pode ter taxa extra cobrada à parte.<br><br>
+                    • <strong>Curso regular?</strong> Sempre consulte no <strong>e-MEC</strong> se a faculdade e o curso têm autorização e reconhecimento oficial.
                 </div>
             </details>
+
+            <details>
+                <summary>🎒 Direitos do Estudante: Estágio (Lei 11.788), Auxílios e Meia-Entrada</summary>
+                <div class="body">
+                    • <strong>Estágio (Lei 11.788/2008):</strong> máximo de <strong>6h/dia e 30h/semana</strong>; obrigatório ter seguro contra acidentes pessoais, recesso remunerado de <strong>30 dias</strong> após 1 ano e redução de jornada à metade em dias de prova (se previsto no termo).<br><br>
+                    • <strong>Auxílios em IFs e Universidades (PNAES):</strong> alimentação (RU), transporte, moradia, creche e inclusão digital para estudantes de baixa renda — acompanhe os editais de assistência estudantil.<br><br>
+                    • <strong>Meia-entrada (Lei 12.933/2013):</strong> válida com CIE (Carteira de Identificação Estudantil) ou ID Jovem (15 a 29 anos inscritos no CadÚnico — também dá direito a viagens interestaduais gratuitas ou com 50% de desconto!).
+                </div>
+            </details>
+        </div>
+
+        <div class="card">
+            <h2>✅ Checklist de Fiscalização da sua Escola / Campus</h2>
+            <div class="subtitle">Marque o que está OK na sua escola/universidade; o que ficar desmarcado já vira pauta de cobrança abaixo.</div>
+            <div id="eduChecklist"></div>
         </div>
 
         <div class="card">
@@ -661,6 +712,8 @@ Nome, cidade e UF:</textarea>
                 <option value="infra">Infraestrutura precária (salas, banheiros, laboratório, internet)</option>
                 <option value="merenda">Merenda escolar ou transporte escolar irregular</option>
                 <option value="verba">Transparência de verbas / auxílios estudantis (LAI)</option>
+                <option value="auxilio">Transparência / atraso em Edital de Auxílio Estudantil ou Bolsa</option>
+                <option value="estagio">Irregularidade em Estágio (carga horária / recesso — Lei 11.788)</option>
                 <option value="priv">Faculdade/escola privada (retenção de documento ou abuso)</option>
             </select>
             <input type="text" id="eduInst" placeholder="Nome da escola, campus, IF ou universidade (ex: IFMT Campus Rondonópolis)" oninput="montaEducacao()">
@@ -698,8 +751,42 @@ Nome, cidade e UF:</textarea>
         </div>
 
         <div class="card">
-            <h2>🏥 Direitos básicos na Saúde e Segurança Digital</h2>
+            <h2>🩹 Primeiros Socorros Rápidos (até o 192 / 193 chegar)</h2>
+            <div class="subtitle">O essencial que salva vidas — e os erros mais comuns que pioram a situação.</div>
+            <details>
+                <summary>😮 Engasgo (Adulto/Criança consciente)</summary>
+                <div class="body">
+                    Se a pessoa <strong>não consegue tossir nem falar</strong>: posicione-se atrás dela, feche uma mão em punho acima do umbigo, segure com a outra e faça compressões firmes <strong>para dentro e para cima</strong> (Manobra de Heimlich) até desengasgar. Se desmaiar, deite e ligue 192.
+                </div>
+            </details>
+            <details>
+                <summary>🧠 Suspeita de AVC — Regra S.A.M.U.</summary>
+                <div class="body">
+                    • <strong>S</strong>orriso: a boca entortou de um lado?<br>
+                    • <strong>A</strong>braço: um dos braços caiu ou perdeu força?<br>
+                    • <strong>M</strong>úsica/Mensagem: fala enrolada ou confusa?<br>
+                    • <strong>U</strong>rgente: ligue <strong>192 imediatamente</strong>! Cada minuto conta — não dê remédio nem água.
+                </div>
+            </details>
+            <details>
+                <summary>🔥 Queimadura, Convulsão e Sangramento</summary>
+                <div class="body">
+                    • <strong>Queimadura:</strong> lave apenas com <strong>água corrente fria</strong> por 10–15 min. <strong>NUNCA</strong> passe pasta de dente, manteiga, pó de café ou estoure bolhas.<br><br>
+                    • <strong>Convulsão:</strong> proteja a cabeça da pessoa, afaste objetos e vire-a de lado após parar. <strong>NUNCA</strong> tente segurar a língua ou colocar objetos na boca.<br><br>
+                    • <strong>Sangramento intenso:</strong> faça <strong>pressão direta e firme</strong> sobre o ferimento com pano limpo até chegar socorro.
+                </div>
+            </details>
+        </div>
+
+        <div class="card">
+            <h2>🏥 Saúde Gratuita (SUS / Farmácia Popular) & Anti-Golpes</h2>
             <details open>
+                <summary>💊 Farmácia Popular: remédios 100% gratuitos</summary>
+                <div class="body">
+                    Em qualquer farmácia credenciada (selo "Aqui tem Farmácia Popular"), com <strong>CPF + documento com foto + receita médica</strong> (do SUS ou particular), você retira <strong>de graça</strong> medicamentos para: <strong>hipertensão, diabetes, asma, osteoporose, anticoncepcionais, colesterol alto, Parkinson, glaucoma, rinite</strong> e <strong>absorventes (Dignidade Menstrual)</strong>.
+                </div>
+            </details>
+            <details>
                 <summary>Direitos garantidos no SUS (Carta dos Usuários)</summary>
                 <div class="body">
                     • Atendimento universal e gratuito, mesmo sem cartão do SUS na hora da urgência.<br>
@@ -708,16 +795,16 @@ Nome, cidade e UF:</textarea>
                 </div>
             </details>
             <details>
-                <summary>Caiu em golpe do Pix ou vazamento? O que fazer na 1ª hora</summary>
+                <summary>🔐 Guia Anti-Golpes 2026 (Pix, WhatsApp, Falsa Central e Vaga Falsa)</summary>
                 <div class="body">
-                    <strong>1.</strong> Acione imediatamente o <strong>MED (Mecanismo Especial de Devolução)</strong> dentro do app do seu banco — quanto mais rápido, maior a chance de bloquear o saldo na conta do golpista.<br>
-                    <strong>2.</strong> Registre <strong>Boletim de Ocorrência (BO)</strong> na Delegacia Online do seu estado.<br>
-                    <strong>3.</strong> Se o banco não atender, abra reclamação no <strong>Banco Central (Meu BC)</strong> e no <strong>Consumidor.gov.br</strong>.<br>
-                    <strong>4.</strong> Confira no <strong>Registrato (Banco Central)</strong> se abriram contas ou chaves Pix no seu CPF.
+                    • <strong>Falsa central do banco:</strong> banco NUNCA pede para você fazer Pix de "teste", instalar app de acesso remoto ou entregar cartão a motoboy. Desligue e ligue você mesmo no número atrás do cartão.<br><br>
+                    • <strong>Vaga de emprego cobrando taxa/curso:</strong> empresa séria <strong>NUNCA</strong> cobra por exame admissional, uniforme ou curso obrigatório antes da contratação — é golpe.<br><br>
+                    • <strong>Caiu em golpe do Pix?</strong> Na 1ª hora: 1) acione o <strong>MED</strong> dentro do app do banco; 2) faça <strong>BO Online</strong>; 3) cheque seu CPF no <strong>Registrato (BCB)</strong>.
                 </div>
             </details>
             <div class="btn-wrap">
                 <a class="btn-link" href="https://registrato.bcb.gov.br/" target="_blank" rel="noopener noreferrer">Registrato (BCB) ↗</a>
+                <a class="btn-link" href="https://www.naomeperturbe.com.br/" target="_blank" rel="noopener noreferrer">Não Me Perturbe ↗</a>
                 <a class="btn-link" href="https://meususdigital.saude.gov.br/" target="_blank" rel="noopener noreferrer">Meu SUS Digital ↗</a>
                 <a class="btn-link" href="https://www.gov.br/pt-br" target="_blank" rel="noopener noreferrer">Portal Gov.br ↗</a>
             </div>
@@ -755,6 +842,17 @@ Nome, cidade e UF:</textarea>
 
         <div class="card">
             <h2>🗂️ Minhas Críticas Registradas <span class="badge" id="muralCount">0</span></h2>
+            <div class="btn-row">
+                <select id="mCardFmt" aria-label="Formato do Card PNG">
+                    <option value="sq">🖼️ Card Quadrado (1080×1080 — Feed/WhatsApp)</option>
+                    <option value="st">📱 Card Vertical (1080×1920 — Stories/Status)</option>
+                </select>
+                <select id="mCardTheme" aria-label="Tema do Card PNG">
+                    <option value="dark">🌑 Tema Escuro</option>
+                    <option value="alert">🚨 Alerta Vermelho</option>
+                    <option value="light">☀️ Tema Claro</option>
+                </select>
+            </div>
             <div class="pill-row" id="muralFilterRow">
                 <button class="pill-btn active" onclick="setMuralFilter('todas', this)">Todas</button>
                 <button class="pill-btn" onclick="setMuralFilter('Cidade / Infra', this)">Cidade</button>
@@ -778,8 +876,10 @@ Nome, cidade e UF:</textarea>
             <div class="subtitle">Números práticos para você não ser enganado no trabalho, nas contas ou nos impostos.</div>
             <div class="pill-row" id="calcPills">
                 <button class="pill-btn active" onclick="setCalcTab('clt', this)">💼 Rescisão CLT</button>
-                <button class="pill-btn" onclick="setCalcTab('imp', this)">💸 Imposto & Salário</button>
-                <button class="pill-btn" onclick="setCalcTab('sva', this)">📶 Prejuízo SVA</button>
+                <button class="pill-btn" onclick="setCalcTab('imp', this)">💸 Imposto</button>
+                <button class="pill-btn" onclick="setCalcTab('sva', this)">📶 SVA</button>
+                <button class="pill-btn" onclick="setCalcTab('luz', this)">⚡ Luz (kWh)</button>
+                <button class="pill-btn" onclick="setCalcTab('parc', this)">💳 Parcelado</button>
             </div>
 
             <div id="calc-clt">
@@ -804,6 +904,24 @@ Nome, cidade e UF:</textarea>
                 <input type="number" id="svaTotal" placeholder="Valor total da fatura (R$) — ex: 144.81" value="144.81" oninput="calcSva()">
                 <input type="number" id="svaValor" placeholder="Valor cobrado em SVAs / apps (R$) — ex: 75" value="75" oninput="calcSva()">
                 <div id="svaRes"></div>
+            </div>
+
+            <div id="calc-luz" style="display:none;">
+                <input type="number" id="luzWatts" placeholder="Potência do aparelho em Watts (ex: ar-condicionado 1200, chuveiro 5500, PC 300)" value="1200" oninput="calcLuz()">
+                <div class="btn-row">
+                    <input type="number" id="luzHoras" placeholder="Horas por dia" value="6" oninput="calcLuz()">
+                    <input type="number" step="0.01" id="luzTarifa" placeholder="Tarifa R$/kWh (ex: 0.95)" value="0.95" oninput="calcLuz()">
+                </div>
+                <div id="luzRes"></div>
+            </div>
+
+            <div id="calc-parc" style="display:none;">
+                <input type="number" id="parcVista" placeholder="Preço à vista (R$) — ex: 1500" value="1500" oninput="calcParc()">
+                <div class="btn-row">
+                    <input type="number" id="parcQtd" placeholder="Nº de parcelas" value="12" oninput="calcParc()">
+                    <input type="number" id="parcVal" placeholder="Valor de cada parcela (R$)" value="155" oninput="calcParc()">
+                </div>
+                <div id="parcRes"></div>
             </div>
         </div>
     </div>
@@ -2625,7 +2743,11 @@ const SEARCH_INDEX = [
     { k: 'prefeito vereador deputado senador governador presidente eleicao lai camara orcamento', t: 'Política: Representantes, Diagnóstico e LAI', d: 'Consultar deputados/senadores ao vivo, IBGE e cobrar', go: () => openModule('politica') },
     { k: 'emergencia 190 192 193 188 cvv policia samu bombeiro mulher disque 100', t: 'Telefones de Emergência e Cuidados', d: 'Discagem em 1 toque + checklist preventivo', go: () => openModule('cuidados') },
     { k: 'critica denuncia publicar mural card imagem instagram whatsapp reclamar cidade', t: 'Publicar crítica regional (Mural + Card PNG)', d: 'Estruture fatos e gere imagem/texto para divulgar', go: () => openModule('mural') },
-    { k: 'calculadora rescisao clt fgts demissao imposto salario sva prejuizo', t: 'Calculadoras Cidadãs (Rescisão CLT, Imposto e SVA)', d: 'Calcule rescisão CLT, imposto pago por ano e prejuízo com SVA', go: () => openModule('calc') },
+    { k: 'calculadora rescisao clt fgts demissao imposto salario sva prejuizo luz energia kwh parcelado juros', t: 'Calculadoras Cidadãs (CLT, Imposto, SVA, Luz e Parcelado)', d: '5 calculadoras 100% offline para o seu bolso', go: () => openModule('calc') },
+    { k: 'policia abordagem revista juizado pequenas causas advogado defensoria lgpd nome sujo serasa spc', t: 'Polícia, Juizado sem Advogado, Nome Sujo e LGPD', d: 'Direitos em abordagem, Pequenas Causas (até 20 SM) e modelos prontos', go: () => { openModule('direitos'); setDirCat('justica', document.querySelectorAll('#dirPills .pill-btn')[4]); } },
+    { k: 'primeiros socorros engasgo avc queimadura farmacia popular remedio gratis golpe pix', t: 'Primeiros Socorros, Farmácia Popular e Anti-Golpes', d: 'Manobra de Heimlich, regra SAMU, remédios gratuitos e proteção', go: () => openModule('cuidados') },
+    { k: 'abaixo assinado condominio sindico vazamento obra audiencia publica', t: 'Condomínio, Audiência Pública e Abaixo-Assinado', d: 'Regras de convivência + gerador de abaixo-assinado pronto', go: () => { openModule('convivencia'); $('convTipo').value = 'abaixo'; montaConvivencia(); } },
+    { k: 'estagio bolsa auxilio pnaes meia entrada id jovem diploma', t: 'Estágio (Lei 11.788), Auxílios PNAES, Meia-Entrada e IES', d: 'Direitos do estudante + Universidades Públicas e IFs do seu estado', go: () => openModule('educacao') },
     { k: 'votacao votacoes plenario camara como votou deputado', t: 'Últimas Votações do Plenário da Câmara', d: 'Veja como os deputados do seu estado votaram (Sim/Não)', go: () => { openModule('politica'); switchTab('rep', document.querySelectorAll('#nav-politica .nav-btn')[0]); loadVotacoesCamara($('btnLoadVot')); setTimeout(() => $('votacoesBox')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100); } }
 ];
 
@@ -2737,6 +2859,15 @@ const DIR_GUIDES = {
     moradia: [
         ['Aluguel (Lei do Inquilinato — Lei 8.245/91)', 'Despesas extraordinárias do condomínio (obras estruturais, pintura de fachada, fundo de reserva) são do <strong>proprietário</strong>. Despesas ordinárias (água, limpeza, portaria) são do inquilino. Sempre faça vistoria com fotos na entrada e na saída.'],
         ['Energia elétrica e água: corte e ressarcimento', 'O corte por atraso exige <strong>aviso prévio de 15 dias</strong> e não pode ocorrer às sextas, sábados, domingos, feriados ou vésperas (Lei 14.015/2020). Queimou aparelho por queda/pico de energia? Você tem até <strong>5 anos</strong> para pedir ressarcimento à distribuidora (ANEEL).']
+    ],
+    justica: [
+        ['Juizado Especial Cível (Pequenas Causas — SEM advogado)', 'Para causas de até <strong>20 salários mínimos</strong> (cobrança indevida, produto não entregue, nome sujo indevido, voo cancelado), você pode abrir processo <strong>gratuitamente e sem advogado</strong> no Juizado Especial do seu estado (Lei 9.099/95).'],
+        ['Abordagem policial: seus direitos básicos', 'Mantenha calma e mãos visíveis. A busca pessoal exige <strong>fundada suspeita</strong> objetiva (CPP art. 244). Você tem direito a permanecer em silêncio, saber o motivo da abordagem e <strong>filmar agentes públicos</strong> em serviço em local público (desde que sem atrapalhar a ocorrência).'],
+        ['Defensoria Pública gratuita', 'Quem não tem condições de pagar advogado tem direito a atendimento jurídico 100% gratuito na <strong>Defensoria Pública</strong> (saúde urgente, família, consumidor, moradia, defesa criminal).']
+    ],
+    lgpd: [
+        ['Nome sujo indevido ou dívida com mais de 5 anos', 'Pelo <strong>CDC art. 43</strong>, nenhuma dívida pode permanecer no SPC/Serasa após <strong>5 anos</strong> do vencimento. Se pagou a dívida, a empresa tem até <strong>5 dias úteis</strong> para limpar seu nome — negativação indevida gera direito a indenização.'],
+        ['LGPD (Lei 13.709/2018): pare spam e vazamentos', 'Você tem direito de exigir a <strong>confirmação, correção ou exclusão</strong> dos seus dados pessoais de qualquer empresa (art. 18 LGPD) e bloquear ligações de telemarketing e bancos no portal oficial <strong>Não Me Perturbe</strong>.']
     ]
 };
 
@@ -2776,6 +2907,30 @@ const DIR_MODELS = {
         base: 'Constituição (art. 196), Lei 8.080/90 (SUS) e RN 566/2022 (ANS).',
         canais: [['Ouvidoria SUS (136)', 'https://ouvprod01.saude.gov.br/ouvidor/CadastroDemandaPortal.do'], ['ANS (Planos de Saúde)', 'https://www.gov.br/ans/pt-br/canais_atendimento/canais-de-atendimento-ao-consumidor'], ['Fala.BR', 'https://falabr.cgu.gov.br/']],
         tpl: (alvo, prot, local) => `À Ouvidoria de Saúde (${alvo || 'Secretaria de Saúde / SUS / Plano'}) — ${local},\n\nCom base no art. 196 da Constituição Federal e na Carta dos Direitos dos Usuários da Saúde, registro pedido urgente referente a [falta de medicamento / demora em exame ou consulta / negativa de cobertura]:\n\nPaciente / Situação: (descreva o pedido médico e a data)\n${prot ? `Protocolo anterior: ${prot}\n` : ''}\nSolicito previsão concreta de atendimento e resposta formal.\n\nNome e contato:`
+    },
+    negativacao: {
+        nome: 'Negativação Indevida / Nome Sujo',
+        base: 'CDC art. 43 (prazo máximo de 5 anos e exclusão em até 5 dias úteis após pagamento) + Súmula 548 STJ.',
+        canais: [['Consumidor.gov.br', 'https://www.consumidor.gov.br/'], ['Serasa Limpa Nome', 'https://www.serasa.com.br/'], ['Reclame Aqui', 'https://www.reclameaqui.com.br/']],
+        tpl: (alvo, prot, local) => `À ${alvo || '[Nome da Empresa / Credor]'} — ${local},\n\nConstatei restrição/negativação em meu CPF nos cadastros de proteção ao crédito (SPC/Serasa) referente a [dívida inexistente / já quitada em __/__/____ / prescrita há mais de 5 anos].\n\nCom base no art. 43 do CDC e na Súmula 548 do STJ, exijo a baixa imediata do apontamento em até 48 horas e declaração de inexistência de débito, sob pena de ação no Juizado Especial Cível.\n${prot ? `\nProtocolo anterior: ${prot}\n` : ''}\nNome, CPF e contato:`
+    },
+    energia: {
+        nome: 'Ressarcimento Energia (ANEEL)',
+        base: 'Resolução Normativa ANEEL 1.000/2021 (PID — Ressarcimento de Danos Elétricos, prazo de até 5 anos).',
+        canais: [['Consumidor.gov.br', 'https://www.consumidor.gov.br/'], ['ANEEL (Reclamação)', 'https://www.gov.br/aneel/pt-br/canais_atendimento/reclame-da-distribuidora']],
+        tpl: (alvo, prot, local) => `À Distribuidora de Energia ${alvo || '[Nome da Distribuidora]'} — ${local},\n\nCom base na Resolução Normativa ANEEL nº 1.000/2021, solicito ressarcimento de danos elétricos ocorridos na Unidade Consumidora nº [informe] em [data e horário aproximado] após oscilação/queda de energia.\n\nEquipamento(s) danificado(s): [descreva marca, modelo e defeito]\n${prot ? `\nProtocolo anterior: ${prot}\n` : ''}\nAguardo vistoria/análise e resposta nos prazos regulamentares da ANEEL.\n\nNome, CPF e contato:`
+    },
+    voo: {
+        nome: 'Atraso / Cancelamento Voo ou Ônibus',
+        base: 'Resolução ANAC nº 400/2016 (assistência gratuita: 1h comunicação, 2h alimentação, 4h hospedagem + reacomodação ou reembolso integral).',
+        canais: [['Consumidor.gov.br', 'https://www.consumidor.gov.br/'], ['ANAC', 'https://www.gov.br/anac/pt-br'], ['ANTT (Ônibus)', 'https://www.gov.br/antt/pt-br']],
+        tpl: (alvo, prot, local) => `À ${alvo || '[Companhia Aérea / Viação]'} — ${local},\n\nMeu voo/viagem nº [número] previsto para [data/hora] sofreu [atraso superior a 4h / cancelamento / preterição de embarque], sem a devida assistência material prevista na Resolução ANAC nº 400/2016 e no CDC.\n\nRequeiro [reembolso integral / ressarcimento das despesas comprovadas com alimentação/hospedagem/transporte no valor de R$ ___].\n${prot ? `\nProtocolo anterior: ${prot}\n` : ''}\nNome, CPF e contato:`
+    },
+    lgpd: {
+        nome: 'Exclusão de Dados / Parar Spam (LGPD)',
+        base: 'Lei Geral de Proteção de Dados — Lei 13.709/2018, art. 18 (direito de revogação do consentimento e eliminação de dados).',
+        canais: [['Não Me Perturbe', 'https://www.naomeperturbe.com.br/'], ['ANPD (Denúncia LGPD)', 'https://www.gov.br/anpd/pt-br/canais_atendimento'], ['Consumidor.gov.br', 'https://www.consumidor.gov.br/']],
+        tpl: (alvo, prot, local) => `Ao Encarregado de Dados (DPO) da ${alvo || '[Nome da Empresa]'} — ${local},\n\nCom fundamento no art. 18 da Lei Geral de Proteção de Dados (Lei nº 13.709/2018), requeiro:\n1. A imediata cessação de ligações, SMS, WhatsApp e e-mails promocionais para meus contatos;\n2. A revogação de qualquer consentimento e a eliminação dos meus dados pessoais de suas bases de marketing, com confirmação por escrito em até 15 dias.\n${prot ? `\nProtocolo anterior: ${prot}\n` : ''}\nNome, CPF e contato:`
     }
 };
 
@@ -2820,7 +2975,10 @@ function montaConvivencia() {
         lixo: `À Ouvidoria / Fiscalização de Posturas (${local}),\n\nRegistro ocorrência de descarte irregular de lixo/entulho ou terreno baldio sem manutenção em ${local}, gerando risco sanitário (dengue/pragas) e prejuízo à passagem de pedestres.\n\nSolicito vistoria, notificação do responsável e limpeza conforme o Código de Posturas municipal.`,
         vaga: `Olá! Só avisando de forma rápida: o veículo estacionado em ${local} está bloqueando a passagem/garagem. Se puder manobrar assim que possível, agradeço demais!`,
         rua: `À Secretaria de Obras / Trânsito (${local}),\n\nSolicito providências para manutenção urgente em ${local} (iluminação pública / buraco na via / sinalização). O problema compromete a segurança de moradores, motoristas e pedestres.\n\nPeço número de protocolo e previsão de atendimento.`,
-        cond: `Ao Síndico / Administração do Condomínio (${local}),\n\nRegistro formalmente ocorrência para constar no livro de ocorrências:\n• Data e horário: [informe]\n• Fato objetivo: [descreva sem ataques pessoais]\n\nSolicito mediação e aplicação do regimento interno para restabelecer a boa convivência.`
+        obra: `Olá, tudo bem? Notei uma infiltração/vazamento (ou resíduo de obra) vindo de ${local} que está afetando aqui. Podemos combinar um horário para verificar juntos e resolver da melhor forma antes que aumente o prejuízo? Obrigado!`,
+        pet: `Olá! Tudo bem? Gostaria de pedir uma força sobre o cuidado com os animais em ${local} (recolhimento de dejetos / uso de guia / latidos contínuos). Assim mantemos o espaço limpo e tranquilo para todos os moradores. Valeu pela compreensão!`,
+        cond: `Ao Síndico / Administração do Condomínio (${local}),\n\nRegistro formalmente ocorrência para constar no livro de ocorrências:\n• Data e horário: [informe]\n• Fato objetivo: [descreva sem ataques pessoais]\n\nSolicito mediação e aplicação do regimento interno para restabelecer a boa convivência.`,
+        abaixo: `ABAIXO-ASSINADO DOS MORADORES DE ${local.toUpperCase()}\n\nÀ Prefeitura Municipal / Câmara de Vereadores (com cópia ao Ministério Público),\n\nNós, moradores e cidadãos abaixo assinados, vimos requerer providências urgentes quanto a: [DESCREVA O PROBLEMA OBJETIVO EM ${local} — ex.: pavimentação, iluminação, transporte, segurança ou saneamento].\n\nDiante do impacto direto à saúde e segurança da comunidade, solicitamos resposta formal com prazo e cronograma de execução.\n\nData: ${new Date().toLocaleDateString('pt-BR')}\n\nNome completo | Documento (RG/CPF) | Endereço | Assinatura:\n1. _____________________________________________\n2. _____________________________________________\n3. _____________________________________________`
     };
     $('convTxt').value = tpls[tipo] || '';
 }
@@ -2883,10 +3041,12 @@ async function renderEduLinks() {
 function setCalcTab(tab, btn) {
     document.querySelectorAll('#calcPills .pill-btn').forEach(b => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
-    ['clt', 'imp', 'sva'].forEach(k => { $('calc-' + k).style.display = k === tab ? 'block' : 'none'; });
+    ['clt', 'imp', 'sva', 'luz', 'parc'].forEach(k => { $('calc-' + k).style.display = k === tab ? 'block' : 'none'; });
     if (tab === 'clt') calcClt();
     if (tab === 'imp') calcImp();
     if (tab === 'sva') calcSva();
+    if (tab === 'luz') calcLuz();
+    if (tab === 'parc') calcParc();
 }
 
 function calcClt() {
@@ -2943,6 +3103,49 @@ function calcSva() {
     `;
 }
 
+function calcLuz() {
+    const w = Math.max(0, Number($('luzWatts')?.value) || 0);
+    const h = Math.max(0, Number($('luzHoras')?.value) || 0);
+    const tar = Math.max(0, Number($('luzTarifa')?.value) || 0);
+    const kwhDia = (w * h) / 1000;
+    const kwhMes = kwhDia * 30;
+    const rsMes = kwhMes * tar;
+    $('luzRes').innerHTML = `
+        <div class="metrics">
+            <div class="metric-box"><div class="metric-label">Custo por mês</div><div class="metric-value">${fmtBRL(rsMes)}</div><div class="metric-note">${kwhMes.toFixed(1)} kWh/mês</div></div>
+            <div class="metric-box"><div class="metric-label">Custo por ano</div><div class="metric-value">${fmtBRL(rsMes * 12)}</div><div class="metric-note">${fmtBRL(kwhDia * tar)}/dia</div></div>
+        </div>
+        <div class="insight">Referência rápida: chuveiro elétrico (~5500W), ar-condicionado (~1000–1400W), PC gamer (~350W), geladeira (~150W média).</div>
+    `;
+}
+
+function calcParc() {
+    const vista = Math.max(0, Number($('parcVista')?.value) || 0);
+    const n = Math.max(1, Math.round(Number($('parcQtd')?.value) || 1));
+    const p = Math.max(0, Number($('parcVal')?.value) || 0);
+    const total = n * p;
+    const diff = total - vista;
+    const pct = vista > 0 ? (diff / vista) * 100 : 0;
+    // Estima taxa mensal aproximada por busca binária (Price)
+    let lo = 0, hi = 0.5;
+    if (diff > 0.01 && vista > 0) {
+        for (let it = 0; it < 35; it++) {
+            const mid = (lo + hi) / 2;
+            const pv = p * (1 - Math.pow(1 + mid, -n)) / mid;
+            if (pv > vista) lo = mid; else hi = mid;
+        }
+    }
+    const taxaMes = diff > 0.01 && vista > 0 ? ((lo + hi) / 2) * 100 : 0;
+    const cls = diff > 0 ? (pct > 15 ? 'alert' : 'warn') : 'ok';
+    $('parcRes').innerHTML = `
+        <div class="metrics">
+            <div class="metric-box"><div class="metric-label">Total parcelado</div><div class="metric-value">${fmtBRL(total)}</div><div class="metric-note">${n}x de ${fmtBRL(p)}</div></div>
+            <div class="metric-box"><div class="metric-label">Juros embutidos</div><div class="metric-value" style="color:${diff > 0 ? 'var(--no)' : 'var(--yes)'}">${diff > 0 ? '+' + fmtBRL(diff) : 'Sem juros'}</div><div class="metric-note">${diff > 0 ? `${pct.toFixed(1)}% a mais (~${taxaMes.toFixed(2)}% a.m.)` : 'Mesmo preço à vista'}</div></div>
+        </div>
+        <div class="insight ${cls}">${diff > 0 ? `Você paga <strong>${fmtBRL(diff)}</strong> só de juros (equivalente a ~<strong>${taxaMes.toFixed(2)}% ao mês</strong>). Se puder negociar desconto à vista, geralmente vale muito mais.` : 'Parcelamento sem juros reais em relação ao preço à vista.'}</div>
+    `;
+}
+
 function montaEducacao() {
     const tipo = $('eduTipo')?.value || 'prof';
     const inst = ($('eduInst')?.value || '').trim() || '[Nome da Escola / IF / Universidade]';
@@ -2953,9 +3156,37 @@ function montaEducacao() {
         infra: `À Direção / Ouvidoria (${inst} — ${local}),\n\nSolicito providências sobre problemas de infraestrutura em ${inst} (salas, climatização, banheiros, laboratórios, acessibilidade ou internet): [descreva o problema específico].\n\nPeço informação sobre o cronograma de manutenção e os recursos destinados (PDDE / orçamento do campus) no prazo legal.`,
         merenda: `À Secretaria de Educação / Conselho de Alimentação Escolar (CAE) — ${local},\n\nCom base na Lei 11.947/2009 (PNAE) e no direito ao transporte escolar regular, solicito fiscalização e providências em ${inst} devido a: [descreva falhas na merenda ou transporte].\n\nSolicito resposta conclusiva e protocolo.`,
         verba: `À Ouvidoria / e-SIC (${inst} — ${local}),\n\nCom base na Lei de Acesso à Informação (Lei 12.527/2011), solicito no prazo legal de 20 dias:\n1. Detalhamento dos recursos recebidos e executados por ${inst} no último ano (manutenção, obras, laboratórios e assistência estudantil);\n2. Critérios e situação atual dos editais de auxílios estudantis (se aplicável).`,
+        auxilio: `À Pró-Reitoria de Assistência Estudantil / Direção (${inst} — ${local}),\n\nCom base na Lei 12.527/2011 (LAI) e na Política Nacional de Assistência Estudantil (PNAES), solicito informações claras sobre o edital/pagamento de auxílio estudantil ou bolsa:\n1. Cronograma oficial de pagamento e motivo de eventuais atrasos;\n2. Critérios de seleção e lista de recursos disponíveis para o semestre atual.`,
+        estagio: `À Coordenação de Estágios / Empresa Concedente (${inst} — ${local}),\n\nCom base na Lei do Estágio (Lei nº 11.788/2008), registro solicitação de adequação quanto a [carga horária acima de 6h/dia ou 30h/semana / ausência de recesso remunerado de 30 dias / desvio de função sem supervisão].\n\nSolicito regularização formal conforme o Termo de Compromisso de Estágio.`,
         priv: `À Instituição de Ensino ${inst} (${local}) — com cópia ao Procon / MEC,\n\nCom base no Código de Defesa do Consumidor e na Lei 9.870/1999 (art. 6º, que proíbe a retenção de documentos escolares/acadêmicos ou penalidades pedagógicas por inadimplência), solicito a regularização imediata da seguinte situação: [descreva].\n\nAguardo solução em até 5 dias úteis.`
     };
     $('eduTxt').value = tpls[tipo] || '';
+}
+
+const EDU_CHECK_LIST = [
+    ['e_prof', 'Todas as disciplinas estão com professor regular (sem aulas vagas recorrentes)'],
+    ['e_agua', 'Bebedouros com água potável/filtrada e banheiros limpos e funcionando'],
+    ['e_lab', 'Laboratórios, biblioteca e internet funcionam para os alunos'],
+    ['e_acess', 'Prédio tem acessibilidade (rampas, banheiros adaptados) e climatização adequada'],
+    ['e_merenda', 'Merenda / Restaurante Universitário e transporte escolar operam regularmente'],
+    ['e_transp', 'Conselho Escolar / Grêmio / CA-DCE e prestação de contas do PDDE/auxílios são acessíveis']
+];
+let eduCheckState = lsGetJSON('cid_edu_check', {});
+
+function renderEduChecklist() {
+    if (!$('eduChecklist')) return;
+    $('eduChecklist').innerHTML = EDU_CHECK_LIST.map(([id, label]) => `
+        <label class="check-item" style="cursor:pointer;">
+            <input type="checkbox" ${eduCheckState[id] ? 'checked' : ''} onchange="toggleEduCheck('${id}', this.checked)">
+            <span style="${eduCheckState[id] ? 'text-decoration:line-through; color:var(--muted);' : ''}">${esc(label)}</span>
+        </label>
+    `).join('');
+}
+
+function toggleEduCheck(id, val) {
+    eduCheckState[id] = val;
+    lsSetJSON('cid_edu_check', eduCheckState);
+    renderEduChecklist();
 }
 
 async function copiarESalvarEdu() {
@@ -2975,6 +3206,10 @@ const CUIDADOS_LIST = [
     ['c_fatura', 'Revisei faturas de internet, celular e banco para cortar SVAs e tarifas escondidas'],
     ['c_gov', 'Minha conta Gov.br está no nível Prata ou Ouro (libera Fala.BR, Meu SUS, Carteira Digital)'],
     ['c_sus', 'Tenho meus exames/vacinas e cartão do SUS acessíveis no Meu SUS Digital'],
+    ['c_nmp', 'Cadastrei meu número no Não Me Perturbe para bloquear telemarketing e bancos'],
+    ['c_pix', 'Ajustei limites de Pix noturno no app do banco para reduzir risco em roubo/golpe'],
+    ['c_inss', 'Conferi meu extrato CNIS no Meu INSS e depósitos de FGTS no app oficial'],
+    ['c_serasa', 'Verifiquei meu CPF no Serasa/SPC para checar se há cobrança indevida'],
     ['c_emerg', 'Salvei contatos de emergência e o Cidadão BR na tela inicial do celular']
 ];
 let cuidadosState = lsGetJSON('cid_cuidados', {});
@@ -3071,6 +3306,7 @@ function renderMural() {
                     <button onclick="baixarCardCritica(${idx})">🖼️ Baixar Card PNG</button>
                     <button class="wa" onclick="waTexto(textoPublicoCritica(muralCriticas[${idx}]))">WhatsApp</button>
                     <button class="outline" onclick="copiarCritica(${idx}, this)">Copiar texto</button>
+                    <button class="outline" onclick="criticaParaCobranca(${idx})">📋 Virar Cobrança</button>
                     <button class="danger" onclick="apagarCritica(${idx})">Apagar</button>
                 </div>
             </div>
@@ -3091,33 +3327,47 @@ function apagarCritica(idx) {
     renderMural();
 }
 
+function criticaParaCobranca(idx) {
+    const c = muralCriticas[idx]; if (!c) return;
+    const txt = `À Ouvidoria / Órgão Responsável (${c.alvo} — ${c.local}),\n\nCom base na Lei 13.460/2017 e na Lei de Acesso à Informação (Lei 12.527/2011), registro cobrança formal referente a: ${c.titulo}.\n\nFato observado:\n${c.fato}` + (c.pedido ? `\n\nProvidência solicitada:\n${c.pedido}` : '') + `\n\nSolicito número de protocolo e resposta conclusiva no prazo legal.\n\nNome e contato:`;
+    addCob(`Mural • ${c.titulo.slice(0, 32)}`, txt, 'ouv');
+    openProtocolos();
+}
+
 function baixarCardCritica(idx) {
     const c = muralCriticas[idx]; if (!c) return;
+    const isStory = ($('mCardFmt')?.value || 'sq') === 'st';
+    const theme = $('mCardTheme')?.value || 'dark';
+    const W = 1080, H = isStory ? 1920 : 1080;
     const cv = document.createElement('canvas');
-    cv.width = 1080; cv.height = 1080;
+    cv.width = W; cv.height = H;
     const ctx = cv.getContext('2d');
 
-    // Fundo escuro profissional
-    const grad = ctx.createLinearGradient(0, 0, 1080, 1080);
-    grad.addColorStop(0, '#0f172a');
-    grad.addColorStop(1, '#1e293b');
+    const palettes = {
+        dark:  { bg1: '#0f172a', bg2: '#1e293b', bar: '#0284c7', tag: '#38bdf8', meta: '#94a3b8', title: '#f8fafc', body: '#e2e8f0', div: '#334155', box: '#0c4a6e', boxT: '#bae6fd', boxB: '#ffffff', foot: '#64748b' },
+        alert: { bg1: '#450a0a', bg2: '#1e1b2e', bar: '#dc2626', tag: '#fca5a5', meta: '#fda4af', title: '#ffffff', body: '#fee2e2', div: '#7f1d1d', box: '#7f1d1d', boxT: '#fecaca', boxB: '#ffffff', foot: '#fca5a5' },
+        light: { bg1: '#f8fafc', bg2: '#e2e8f0', bar: '#0284c7', tag: '#0369a1', meta: '#475569', title: '#0f172a', body: '#1e293b', div: '#cbd5e1', box: '#e0f2fe', boxT: '#0369a1', boxB: '#0f172a', foot: '#64748b' }
+    };
+    const P = palettes[theme] || palettes.dark;
+
+    const grad = ctx.createLinearGradient(0, 0, W, H);
+    grad.addColorStop(0, P.bg1);
+    grad.addColorStop(1, P.bg2);
     ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 1080, 1080);
+    ctx.fillRect(0, 0, W, H);
 
-    // Faixa superior
-    ctx.fillStyle = '#0284c7';
-    ctx.fillRect(0, 0, 1080, 18);
+    ctx.fillStyle = P.bar;
+    ctx.fillRect(0, 0, W, 22);
 
-    // Cabeçalho
-    ctx.fillStyle = '#38bdf8';
+    const topY = isStory ? 220 : 95;
+    ctx.fillStyle = P.tag;
     ctx.font = 'bold 30px sans-serif';
-    ctx.fillText(`📢 COBRANÇA CIDADÃ  •  ${c.cat.toUpperCase()}`, 70, 95);
+    ctx.fillText(`📢 COBRANÇA CIDADÃ  •  ${c.cat.toUpperCase()}`, 70, topY);
 
-    ctx.fillStyle = '#94a3b8';
+    ctx.fillStyle = P.meta;
     ctx.font = '600 26px sans-serif';
-    ctx.fillText(`📍 ${c.local}   |   Alvo: ${c.alvo}   |   ${new Date(c.data).toLocaleDateString('pt-BR')}`, 70, 145);
+    ctx.fillText(`📍 ${c.local}   |   Alvo: ${c.alvo}   |   ${new Date(c.data).toLocaleDateString('pt-BR')}`, 70, topY + 52);
 
-    // Função de quebra de linha
     const drawWrap = (text, x, y, maxW, lineH, maxLines) => {
         const words = String(text || '').split(/\s+/);
         let line = '', count = 0;
@@ -3137,45 +3387,40 @@ function baixarCardCritica(idx) {
         return y;
     };
 
-    // Título
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = '800 50px sans-serif';
-    let y = drawWrap(c.titulo, 70, 240, 940, 62, 3);
+    ctx.fillStyle = P.title;
+    ctx.font = isStory ? '800 58px sans-serif' : '800 50px sans-serif';
+    let y = drawWrap(c.titulo, 70, topY + 150, 940, isStory ? 72 : 62, 4);
 
-    // Divisor
-    ctx.fillStyle = '#334155';
-    ctx.fillRect(70, y + 10, 940, 3);
-    y += 65;
+    ctx.fillStyle = P.div;
+    ctx.fillRect(70, y + 12, 940, 3);
+    y += 72;
 
-    // Fato
-    ctx.fillStyle = '#e2e8f0';
-    ctx.font = '400 32px sans-serif';
-    y = drawWrap(c.fato, 70, y, 940, 46, 9);
+    ctx.fillStyle = P.body;
+    ctx.font = isStory ? '400 36px sans-serif' : '400 32px sans-serif';
+    y = drawWrap(c.fato, 70, y, 940, isStory ? 54 : 46, isStory ? 16 : 9);
 
-    // Pedido
     if (c.pedido) {
-        y += 24;
-        ctx.fillStyle = '#0c4a6e';
-        ctx.fillRect(70, y - 34, 940, 120);
-        ctx.fillStyle = '#bae6fd';
+        y += 30;
+        ctx.fillStyle = P.box;
+        ctx.fillRect(70, y - 34, 940, 140);
+        ctx.fillStyle = P.boxT;
         ctx.font = 'bold 26px sans-serif';
         ctx.fillText('SOLUÇÃO ESPERADA:', 94, y + 6);
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = P.boxB;
         ctx.font = '500 28px sans-serif';
-        drawWrap(c.pedido, 94, y + 48, 892, 36, 2);
+        drawWrap(c.pedido, 94, y + 48, 892, 38, 2);
     }
 
-    // Rodapé
-    ctx.fillStyle = '#64748b';
+    ctx.fillStyle = P.foot;
     ctx.font = '600 24px sans-serif';
-    ctx.fillText('Gerado no Cidadão BR — Portal de Cidadania Ativa', 70, 1020);
+    ctx.fillText('Gerado no Cidadão BR — willehelm213.github.io/cidadao-br', 70, H - 60);
 
     cv.toBlob(blob => {
         if (!blob) return;
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `cidadao-br-critica-${c.id}.png`;
+        a.download = `cidadao-br-${isStory ? 'story' : 'card'}-${c.id}.png`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -3216,6 +3461,7 @@ montaDireito();
 montaConvivencia();
 renderEduLinks();
 montaEducacao();
+renderEduChecklist();
 renderCuidadosChecklist();
 renderMural();
 openModule('home');

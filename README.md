@@ -49,6 +49,14 @@ Portal de cidadania 100% client-side (sem servidor pago e sem chave de API) para
 
 ## Changelog
 
+### v10 — Super Upgrade dos Módulos de Cidadania Prática
+- **⚖️ Direitos do Dia a Dia:** +2 categorias (**Polícia & Justiça** — abordagem/art. 244 CPP, Juizado Especial sem advogado até 20 SM, Defensoria; **LGPD & Golpes** — nome sujo +5 anos, exclusão de dados), **Escada de Efetividade de Canais** e +4 modelos prontos no gerador (**Nome sujo indevido**, **Ressarcimento ANEEL**, **Voo/Ônibus ANAC/ANTT** e **Exclusão LGPD**).
+- **🤝 Convivência & Comunidade:** novos guias de **Condomínio/Síndico/Vazamentos** e **Participação Comunitária (Audiências Públicas, Conselhos e Abaixo-Assinado)** + 3 novos modelos (**Vazamento/Obra**, **Pet/Dejetos** e **Abaixo-Assinado de Bairro** pronto para protocolar).
+- **🎓 Educação & Universidades:** guia de **Estágio (Lei 11.788/2008), Auxílios PNAES, Meia-Entrada/ID Jovem e Diploma Gratuito**, **Checklist de Fiscalização da Escola/Campus** salvo no aparelho e +2 modelos no gerador (**Auxílio/Bolsa** e **Estágio**).
+- **🏥 Cuidados & Emergência:** novo card de **Primeiros Socorros Rápidos** (Engasgo/Heimlich, regra S.A.M.U. para AVC, Queimadura, Convulsão, Sangramento), card **Farmácia Popular (remédios 100% gratuitos)**, **Guia Anti-Golpes 2026** (falsa central, vaga falsa, MED do Pix) e checklist ampliado para 10 itens.
+- **📢 Mural de Críticas Públicas:** escolha de formato (**Quadrado 1080×1080** ou **Stories/Status 1080×1920**), **3 temas visuais** (Escuro, Alerta Vermelho, Claro) e botão **📋 Virar Cobrança** (envia direto para Meus Protocolos).
+- **🧮 Calculadoras Cidadãs:** +2 novas calculadoras 100% offline — **⚡ Conta de Luz (kWh)** e **💳 Parcelado vs. À Vista (calcula a taxa de juros mensal embutida)**.
+
 ### v9 — Votações Nominais ao Vivo, Comissões, Raio-X da Câmara Municipal, Calculadoras & Universidades
 - **🗳️ Últimas Votações do Plenário da Câmara (ao vivo):** consulta as votações recentes e mostra **como votou cada Deputado Federal do seu estado** (`🟢 Sim`, `🔴 Não`, `🟡 Abstenção/Obstrução`) + placar geral do Brasil.
 - **🏛️ Comissões ao vivo (Deputados e Senadores):** nova aba **Comissões** no Raio-X de Deputados Federais (`/orgaos`) e carregamento automático de **Comissões em exercício** no Raio-X de Senadores (`legis.senado.leg.br`).
