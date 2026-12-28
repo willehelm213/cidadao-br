@@ -10,9 +10,11 @@ Este arquivo define a arquitetura, regras de modificação, comandos de verifica
   - `sw.js` e `manifest.webmanifest` — Service Worker para uso offline real (HTTP/HTTPS) e manifesto PWA.
   - `tests/app.test.mjs` — Suíte de testes automatizados (`node:test` nativo, zero dependências).
   - `scripts/check-links.mjs` — Auditor automatizado de URLs oficiais.
+  - `scripts/sync-siconfi-rgf.mjs`, `scripts/sync-siconfi-entes.mjs`, `scripts/sync-tse-eleitos.mjs` — Pipeline reprodutível de sincronização e validação de dados oficiais (SICONFI e TSE).
 - **Dados estáticos (`data/`):**
   - `data/eleitos/<UF>.json` — Prefeitos, Vices, Vereadores (TSE 2024) e Governadores/Vices/Dep. Estaduais (2022 e 2026).
   - `data/siconfi-entes.json` — CNPJs oficiais de Prefeituras e Estados (Tesouro Nacional).
+  - `data/siconfi-rgf.json` — Despesa Total com Pessoal (% da RCL Ajustada — LRF) via SICONFI/Tesouro Nacional.
   - `data/partidos-tse.json` — Partidos registrados no TSE.
   - `data/ies-uf.json` — Universidades Públicas e IFs por UF.
   - `data/orgaos-uf.json` — Links auditados de Governo, Assembleia, TCE, MPE e Defensoria das 27 UFs.
@@ -39,6 +41,9 @@ Este arquivo define a arquitetura, regras de modificação, comandos de verifica
 ```bash
 # Executar suíte completa de testes unitários, DOM e segurança
 node --test tests/app.test.mjs
+
+# Validar integridade estrutural dos 27 arquivos do TSE
+node scripts/sync-tse-eleitos.mjs --validate
 
 # Auditar links externos das bases oficiais
 node scripts/check-links.mjs

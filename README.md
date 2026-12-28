@@ -21,13 +21,13 @@ Portal de cidadania **100% client-side** (sem servidor pago, sem rastreadores e 
 ## Os 9 Módulos do Portal
 
 1. **🏠 Menu Inicial (Hub) + Busca Rápida:** manifesto prático de cidadania, busca instantânea por **problema ou nome de político**, card **⚡ Consulta Rápida da Cidade** e **✍️ Minha Assinatura Rápida**.
-2. **🏛️ Política & Poder:** Prefeito, Vice, Vereadores (ordenáveis por votos ou patrimônio TSE), Governador e Dep. Estaduais, Deputados Federais (gastos por mês, projetos, comissões e **votações nominais do Plenário**), Senadores, Diagnóstico completo da cidade (com **Infográfico PNG**), e-mail em lote (CCO), pedidos LAI/Ouvidoria/MP e **Manual do Jogo Político** em 4 abas.
+2. **🏛️ Política & Poder:** Prefeito, Vice, Vereadores (ordenáveis por votos ou patrimônio TSE), Governador e Dep. Estaduais, Deputados Federais (gastos por mês, votos recentes, projetos, comissões e **Comparador de Votos & Alinhamento com a Bancada**), Senadores, Diagnóstico completo da cidade (com **Folha LRF 54%**, alerta LC 237/2026 e **Infográfico PNG**), e-mail em lote (CCO), pedidos LAI/Ouvidoria/MP e **Manual do Jogo Político** em 4 abas.
 3. **⚖️ Direitos do Dia a Dia:** guias práticos em 6 áreas (Consumidor/SVA, Trabalho CLT, SUS/Planos, Moradia, Polícia/Juizado sem advogado e LGPD/Nome sujo) + gerador de notificações fundamentadas em lei.
 4. **🤝 Convivência & Comunidade:** Escada da Resolução, lei do barulho (art. 42 LCP), condomínio/síndico, audiências públicas e gerador de avisos, mediação e **Abaixo-Assinado imprimível em PDF**.
 5. **🎓 Educação & Universidades:** Universidades Públicas e IFs do seu estado (`data/ies-uf.json`), checklist de fiscalização escolar/acadêmica, direitos de estágio (Lei 11.788), PNAES e gerador de cobranças.
 6. **🏥 Cuidados & Emergência:** discagem em 1 toque (`190`, `192`, `193`, `199`, `188`, `180`, `100`, `136`, `1331`, `151`), Primeiros Socorros Rápidos (Heimlich, AVC/SAMU), Farmácia Popular, Guia Anti-Golpes e checklist preventivo.
 7. **📢 Mural de Críticas Públicas:** estruturador de cobranças regionais baseadas em fatos com exportação de **Card PNG** (Quadrado `1080×1080` ou Stories `1080×1920` em 3 temas) e conversão direta em protocolo.
-8. **🧮 Calculadoras Cidadãs (100% offline):** Rescisão CLT, Imposto no Bolso vs. Subsídio Parlamentar, Prejuízo com SVA, Conta de Luz (kWh) e Juros Reais em Parcelamento (Price).
+8. **🧮 Calculadoras Cidadãs (6 calculadoras 100% offline):** Salário Líquido CLT 2026 (INSS progressivo + isenção/redutor IRRF + Vale), Rescisão CLT, Imposto no Bolso vs. Subsídio Parlamentar, Prejuízo com SVA, Conta de Luz (kWh) e Juros Reais em Parcelamento (Price).
 9. **📋 Meus Protocolos e Prazos:** central unificada com barra visual de contagem regressiva (20d LAI / 30d Ouvidoria), exportação para agenda (`.ics`), gerador de Recurso (art. 15 LAI), impressão PDF e Backup Completo `.json`.
 
 ---
@@ -40,11 +40,12 @@ Portal de cidadania **100% client-side** (sem servidor pago, sem rastreadores e 
 | [`sw.js`](./sw.js) / [`manifest.webmanifest`](./manifest.webmanifest) | Service Worker offline (cache inteligente) e manifesto PWA |
 | `data/eleitos/<UF>.json` | **5.568 municípios** (Prefeitos, Vices e **58.174 Vereadores** de 2024 com votos, patrimônio e redes sociais) + eleitos estaduais 2022/2026 |
 | `data/siconfi-entes.json` | **5.598 CNPJs oficiais** de Prefeituras e Estados (Tesouro Nacional / SICONFI) |
+| `data/siconfi-rgf.json` | Indicadores oficiais de **Folha de Pessoal (% da RCL — LRF)** extraídos do SICONFI |
 | `data/partidos-tse.json` | **30 partidos registrados** no TSE (sigla, número e nome oficial) |
 | `data/ies-uf.json` | **Universidades Públicas e Institutos Federais (IFs)** das 27 UFs |
 | `data/orgaos-uf.json` | Diretório auditado de Governo, Assembleia, TCE, MP e Defensoria das 27 UFs |
 | [`tests/app.test.mjs`](./tests/app.test.mjs) | Suíte de testes automatizados (`node:test`, zero dependências) |
-| [`scripts/check-links.mjs`](./scripts/check-links.mjs) | Script de auditoria HTTP das URLs oficiais |
+| `scripts/*.mjs` | Pipeline de dados oficiais (`sync-siconfi-rgf`, `sync-siconfi-entes`, `sync-tse-eleitos`) e auditor de links (`check-links`) |
 
 ---
 

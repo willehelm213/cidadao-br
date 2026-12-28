@@ -27,6 +27,9 @@ Com Node.js 22+ instalado, rode os testes automatizados e o auditor de links:
 # Suíte de testes unitários, DOM e segurança (node:test nativo)
 node --test tests/app.test.mjs
 
+# Validar integridade estrutural da base TSE (27 UFs)
+node scripts/sync-tse-eleitos.mjs --validate
+
 # Auditoria opcional de links oficiais em data/orgaos-uf.json e data/ies-uf.json
 node scripts/check-links.mjs
 ```

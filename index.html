@@ -283,8 +283,8 @@
             <button class="hub-card" onclick="openModule('calc')">
                 <span class="hub-icon">🧮</span>
                 <span class="hub-title">Calculadoras</span>
-                <span class="hub-desc">Rescisão CLT, Imposto, SVA, Conta de Luz e Juros de Parcela.</span>
-                <span class="hub-tag">5 offline</span>
+                <span class="hub-desc">Salário Líquido CLT, Rescisão, Imposto, SVA, Luz e Juros de Parcela.</span>
+                <span class="hub-tag">6 offline</span>
             </button>
             <button class="hub-card" onclick="openModule('protocolos')">
                 <span class="hub-icon">📋</span>
@@ -337,6 +337,19 @@
             <div class="subtitle">Toque em qualquer votação para ver como cada deputado do seu estado votou (Sim, Não, Abstenção ou Obstrução).</div>
             <div id="votacoesBox" class="subtitle">Toque abaixo para consultar as votações recentes ao vivo.</div>
             <button class="outline" id="btnLoadVot" onclick="loadVotacoesCamara(this)">Carregar votações recentes ao vivo</button>
+        </div>
+
+        <div class="card">
+            <h2>⚖️ Comparador de Votos & Alinhamento (Câmara)</h2>
+            <div class="subtitle">Compare dois Deputados Federais lado a lado nas últimas votações nominais do Plenário — ou meça o alinhamento de um parlamentar com a maioria da bancada do estado.</div>
+            <select id="cmpDepEscopo" onchange="populateVoteComparatorSelects()" aria-label="Escopo de deputados no comparador">
+                <option value="uf">Deputados do meu estado (UF)</option>
+                <option value="br">Todos os Deputados em exercício (Brasil)</option>
+            </select>
+            <select id="cmpDepA" aria-label="Primeiro deputado para comparar"><option value="">Selecione o(a) 1º Deputado(a)</option></select>
+            <select id="cmpDepB" aria-label="Segundo deputado ou bancada para comparar"><option value="__uf__">🏛️ Maioria da Bancada do Estado (UF)</option></select>
+            <button class="outline" id="btnRunVoteCmp" onclick="runVoteComparison(this)">Comparar votos nominais ao vivo</button>
+            <div id="voteCmpBox" class="subtitle" style="margin-top:8px;">Escolha um parlamentar acima e toque em "Comparar votos nominais ao vivo".</div>
         </div>
 
         <div class="card">
@@ -455,6 +468,7 @@ Nome, cidade e UF:</textarea>
                 <option value="d">Educação (vagas, obras, piso 25%/18%)</option>
                 <option value="a">Saneamento, Água e Esgoto</option>
                 <option value="o">Orçamento, Obras Paradas e Licitações</option>
+                <option value="f">Folha de Pessoal, Comissionados e LRF (teto 54%)</option>
                 <option value="p">Segurança Pública</option>
                 <option value="t">Transporte e Mobilidade</option>
             </select>
@@ -903,6 +917,7 @@ Nome, cidade e UF:</textarea>
             <div class="subtitle">Números práticos para você não ser enganado no trabalho, nas contas ou nos impostos.</div>
             <div class="pill-row" id="calcPills">
                 <button class="pill-btn active" onclick="setCalcTab('clt', this)">💼 Rescisão CLT</button>
+                <button class="pill-btn" onclick="setCalcTab('liq', this)">💵 Salário Líquido</button>
                 <button class="pill-btn" onclick="setCalcTab('imp', this)">💸 Imposto</button>
                 <button class="pill-btn" onclick="setCalcTab('sva', this)">📶 SVA</button>
                 <button class="pill-btn" onclick="setCalcTab('luz', this)">⚡ Luz (kWh)</button>
@@ -940,6 +955,19 @@ Nome, cidade e UF:</textarea>
                     <input type="number" step="0.01" id="luzTarifa" placeholder="Tarifa R$/kWh (ex: 0.95)" value="0.95" oninput="calcLuz()">
                 </div>
                 <div id="luzRes"></div>
+            </div>
+
+            <div id="calc-liq" style="display:none;">
+                <input type="number" id="liqBruto" placeholder="Salário bruto na carteira (R$) — ex: 1900" value="1900" aria-label="Salário bruto mensal" oninput="calcLiq()">
+                <div class="btn-row">
+                    <input type="number" id="liqVale" placeholder="Vale-Alimentação/Refeição (R$)" value="600" aria-label="Vale alimentação ou refeição isento" oninput="calcLiq()">
+                    <input type="number" id="liqDeps" placeholder="Dependentes IR" value="0" aria-label="Número de dependentes no IR" oninput="calcLiq()">
+                </div>
+                <div class="btn-row">
+                    <input type="number" id="liqVtCusto" placeholder="Custo VT entregue (0 se não usa)" value="0" aria-label="Valor mensal de vale transporte" oninput="calcLiq()">
+                    <input type="number" id="liqOutros" placeholder="Outros descontos (R$)" value="0" aria-label="Outros descontos em folha" oninput="calcLiq()">
+                </div>
+                <div id="liqRes"></div>
             </div>
 
             <div id="calc-parc" style="display:none;">
@@ -1183,7 +1211,7 @@ function openModule(mod, fromPop = false) {
     if (currentModule === 'convivencia') montaConvivencia();
     if (currentModule === 'educacao') { renderEduLinks(); montaEducacao(); }
     if (currentModule === 'mural') renderMural();
-    if (currentModule === 'calc') { calcClt(); calcImp(); calcSva(); calcLuz(); calcParc(); }
+    if (currentModule === 'calc') { calcClt(); calcLiq(); calcImp(); calcSva(); calcLuz(); calcParc(); }
     if (currentModule === 'protocolos') renderMinhasCob();
 
     if (!fromPop && !suppressHistory) {
@@ -1454,6 +1482,7 @@ async function onMunChange() {
 const tseCache = {};
 let orgaosUfCache = null;
 let siconfiCache = null;
+let siconfiRgfCache = null;
 let partidosTseCache = null;
 
 function normMunKey(s) {
@@ -1493,6 +1522,13 @@ async function getSiconfiEntes() {
     const j = await fetchLocalOrGhJson('siconfi-entes.json');
     if (j) siconfiCache = j;
     return siconfiCache || {};
+}
+
+async function getSiconfiRgf() {
+    if (siconfiRgfCache) return siconfiRgfCache;
+    const j = await fetchLocalOrGhJson('siconfi-rgf.json');
+    if (j) siconfiRgfCache = j;
+    return siconfiRgfCache || {};
 }
 
 async function getPartidosTse() {
@@ -1836,7 +1872,7 @@ function renderMetas() {
         ['Saúde (piso constitucional)', 'Município 15% · Estado 12%', 'LC 141/2012', 'Percentual mínimo dos impostos que precisa ir para o SUS.', v.saudePct != null ? `${v.saudePct.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% aplicado (SIOPS ${v.saudeAno}) — ${v.saudePct >= 15 ? 'cumprindo' : 'ABAIXO DO PISO!'}` : ''],
         ['Educação (piso constitucional)', 'Município/Estado 25% · União 18%', 'Constituição, art. 212', 'Percentual mínimo dos impostos para manter escolas e ensino.', v.educPct != null ? `${v.educPct.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% aplicado (SIOPE ${v.educAno}) — ${v.educPct >= 25 ? 'cumprindo' : 'ABAIXO DO PISO!'}` : ''],
         ['FUNDEB (salários da educação)', 'Mínimo de 70%', 'EC 108/2020 (Novo FUNDEB)', 'Garante que a maior parte do fundo vá para professores e profissionais da educação.', v.educFundeb != null ? `${v.educFundeb.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% aplicado (SIOPE ${v.educAno}) — ${v.educFundeb >= 70 ? 'cumprindo' : 'ABAIXO DO PISO!'}` : ''],
-        ['Limite de gastos com folha (pessoal)', 'Máx. 54% da RCL (Prefeitura)', 'LRF — LC 101/2000, art. 20', 'Evita que a prefeitura torre todo o orçamento em salários e comissionados e zere investimentos.', 'Consulte o RGF no SICONFI ou TCE'],
+        ['Limite de gastos com folha (pessoal)', 'Máx. 54% da RCL (Prefeitura)', 'LRF — LC 101/2000, art. 20', 'Evita que a prefeitura torre todo o orçamento em salários e comissionados e zere investimentos.', v.rgfPct != null ? `${v.rgfPct.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% da RCL na Prefeitura (SICONFI ${v.rgfPer}) — ${v.rgfPct <= 48.6 ? 'dentro da margem legal' : v.rgfPct <= 51.3 ? 'EM ALERTA (>48,6%)' : v.rgfPct <= 54 ? 'LIMITE PRUDENCIAL (>51,3%)!' : 'ESTOUROU O TETO (54%)!'}` : 'Consulte o RGF no SICONFI ou TCE'],
         ['Contas públicas equilibradas', 'Não gastar mais do que arrecada', 'LRF — LC 101/2000', 'Déficit repetido gera dívida, atraso de fornecedor e corte em serviços.', v.saldo != null ? `${v.saldo >= 0 ? 'Superávit' : 'Déficit'} de ${fmtCompact(Math.abs(v.saldo))} (${v.saldoAno})` : ''],
         ['Transparência em tempo real', 'Contratos, notas e salários online', 'LC 131/2009 e Lei 12.527/2011', 'Todo gasto público deve estar aberto na internet sem exigir cadastro ou justificativa.', 'Se faltar dado no portal, protocole LAI'],
         ['Prazo obrigatório de resposta', '20d (LAI) · 30d (Ouvidoria)', 'Leis 12.527/2011 e 13.460/2017', 'Órgão público não pode te ignorar — sem resposta cabe recurso (art. 15) e denúncia ao MP/TCE.', 'Acompanhe prazos na aba Contato'],
@@ -1880,6 +1916,7 @@ function renderReps() {
     }
 
     renderDeps();
+    populateVoteComparatorSelects();
     montaLotes();
 }
 
@@ -1967,6 +2004,7 @@ function openDeputado(id) {
     $('modalBody').innerHTML = `
         <div class="subtabs">
             <button class="subtab-btn active" id="stG" onclick="loadDepGastos(${id})">Gastos/Mês</button>
+            <button class="subtab-btn" id="stV" onclick="loadDepVotos(${id})">Votos</button>
             <button class="subtab-btn" id="stP" onclick="loadDepProps(${id})">Projetos</button>
             <button class="subtab-btn" id="stO" onclick="loadDepOrgaos(${id})">Comissões</button>
         </div>
@@ -1985,7 +2023,7 @@ function openDeputado(id) {
 
 async function loadDepOrgaos(id) {
     const seq = ++modalSeq;
-    ['stG', 'stP', 'stO'].forEach(x => $(x)?.classList.toggle('active', x === 'stO'));
+    ['stG', 'stV', 'stP', 'stO'].forEach(x => $(x)?.classList.toggle('active', x === 'stO'));
     $('depMBody').innerHTML = 'Consultando comissões e órgãos na Câmara...';
     try {
         const res = await fetch(`https://dadosabertos.camara.leg.br/api/v2/deputados/${id}/orgaos?itens=30&ordem=DESC&ordenarPor=dataInicio`);
@@ -2095,11 +2133,224 @@ async function openVotacaoVotos(id, desc, dt) {
     }
 }
 
+let nominalVotesCache = null;
+let nominalVotesPromise = null;
+let voteCmpSeq = 0;
+
+function normVoteGroup(tv) {
+    const s = String(tv || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    if (!s) return '';
+    if (s.includes('sim')) return 'Sim';
+    if (s.includes('nao')) return 'Não';
+    if (s.includes('obstru')) return 'Obstrução';
+    if (s.includes('absten')) return 'Abstenção';
+    if (s.includes('art. 17') || s.includes('presidente')) return 'Art. 17';
+    return String(tv).trim();
+}
+
+function renderVoteChip(v) {
+    if (!v) return '<span class="sem-chip">⚪ Ausente</span>';
+    if (v === 'Sim') return '<span class="sem-chip ok">🟢 Sim</span>';
+    if (v === 'Não') return '<span class="sem-chip alert">🔴 Não</span>';
+    return `<span class="sem-chip warn">🟡 ${esc(v)}</span>`;
+}
+
+async function getRecentNominalVotes(force = false) {
+    if (!force && nominalVotesCache) return nominalVotesCache;
+    if (!force && nominalVotesPromise) return nominalVotesPromise;
+    nominalVotesPromise = (async () => {
+        const res = await fetch('https://dadosabertos.camara.leg.br/api/v2/votacoes?idOrgao=180&ordem=DESC&ordenarPor=dataHoraRegistro&itens=22');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const rawList = (await res.json()).dados || [];
+        const checks = await Promise.allSettled(
+            rawList.map(async v => {
+                const vr = await fetch(`https://dadosabertos.camara.leg.br/api/v2/votacoes/${encodeURIComponent(v.id)}/votos`);
+                if (!vr.ok) return null;
+                const votos = (await vr.json()).dados || [];
+                if (!votos.length) return null;
+                const byDep = new Map();
+                const byUf = {};
+                for (const item of votos) {
+                    const depId = Number(item.deputado_?.id);
+                    const uf = item.deputado_?.siglaUf || '';
+                    const grp = normVoteGroup(item.tipoVoto);
+                    if (depId && grp) byDep.set(depId, grp);
+                    if (uf && (grp === 'Sim' || grp === 'Não' || grp === 'Obstrução')) {
+                        (byUf[uf] ??= {})[grp] = ((byUf[uf][grp] || 0) + 1);
+                    }
+                }
+                const dt = (v.data || '').split('-').reverse().join('/');
+                const desc = v.descricao || v.proposicaoObjeto || 'Votação nominal em Plenário';
+                return { id: v.id, dt, desc, totalVotos: votos.length, byDep, byUf };
+            })
+        );
+        const nominais = checks
+            .filter(r => r.status === 'fulfilled' && r.value)
+            .map(r => r.value)
+            .slice(0, 12);
+        if (nominais.length) nominalVotesCache = nominais;
+        return nominais;
+    })();
+    try {
+        return await nominalVotesPromise;
+    } finally {
+        nominalVotesPromise = null;
+    }
+}
+
+async function loadDepVotos(id) {
+    const seq = ++modalSeq;
+    ['stG', 'stV', 'stP', 'stO'].forEach(x => $(x)?.classList.toggle('active', x === 'stV'));
+    $('depMBody').innerHTML = 'Consultando como este(a) deputado(a) votou nas últimas votações nominais do Plenário...';
+    try {
+        const nominais = await getRecentNominalVotes();
+        if (seq !== modalSeq) return;
+        if (!nominais.length) {
+            $('depMBody').innerHTML = '<div class="subtitle">Nenhuma votação nominal recente retornada pela Câmara no momento.</div>';
+            return;
+        }
+        const depId = Number(id);
+        let presencas = 0;
+        nominais.forEach(v => { if (v.byDep.has(depId)) presencas++; });
+        $('depMBody').innerHTML = `
+            <div class="insight"><strong>Participação recente:</strong> registrou voto em <strong>${presencas} de ${nominais.length}</strong> votações nominais recentes do Plenário. Toque em uma pauta para ver o projeto completo.</div>
+            ${nominais.map(v => {
+                const voto = v.byDep.get(depId) || '';
+                return `<div class="expense-row" style="cursor:pointer; align-items:center;" data-act="${regAction(() => openVotacaoVotos(v.id, v.desc.slice(0, 140), v.dt))}">
+                    <div style="flex:1; min-width:0;">
+                        <strong>${esc(v.dt)}</strong><br>
+                        <span style="color:var(--muted)">${esc(v.desc.slice(0, 125))}${v.desc.length > 125 ? '...' : ''}</span>
+                    </div>
+                    <div style="flex-shrink:0;">${renderVoteChip(voto)}</div>
+                </div>`;
+            }).join('')}
+        `;
+    } catch (_) {
+        if (seq !== modalSeq) return;
+        $('depMBody').innerHTML = '<div class="subtitle">Erro ao consultar votos nominais na Câmara.</div>';
+    }
+}
+
+function populateVoteComparatorSelects() {
+    const selA = $('cmpDepA'), selB = $('cmpDepB'), escopo = $('cmpDepEscopo')?.value || 'uf';
+    if (!selA || !selB) return;
+    const prevA = selA.value, prevB = selB.value || '__uf__';
+    const uf = $('gUf')?.value || '';
+    const pool = (escopo === 'uf' && uf)
+        ? allDeps.filter(d => d.siglaUf === uf)
+        : allDeps;
+
+    selA.length = 0;
+    selB.length = 0;
+    if (!pool.length) {
+        selA.add(new Option(escopo === 'uf' && !uf ? 'Selecione seu Estado (UF) no topo primeiro' : 'Aguardando lista da Câmara...', ''));
+        selB.add(new Option('🏛️ Maioria da Bancada do Estado (UF)', '__uf__'));
+        return;
+    }
+    selA.add(new Option(`Escolha o(a) 1º Deputado(a) (${escopo === 'uf' && uf ? uf : 'Brasil'})`, ''));
+    selB.add(new Option(`🏛️ Maioria da Bancada do Estado (${uf || 'UF do 1º Dep.'})`, '__uf__'));
+    pool.forEach(d => {
+        const lbl = `${d.nome} (${d.siglaPartido || 'S/P'}-${d.siglaUf})`;
+        selA.add(new Option(lbl, String(d.id)));
+        selB.add(new Option(lbl, String(d.id)));
+    });
+    if (prevA && [...selA.options].some(o => o.value === prevA)) selA.value = prevA;
+    else if (pool[0]) selA.value = String(pool[0].id);
+
+    if (prevB && [...selB.options].some(o => o.value === prevB)) selB.value = prevB;
+    else selB.value = '__uf__';
+}
+
+function majorityVoteForUf(byUfObj) {
+    if (!byUfObj) return '';
+    const entries = Object.entries(byUfObj).sort((a, b) => b[1] - a[1]);
+    if (!entries.length) return '';
+    if (entries.length > 1 && entries[0][1] === entries[1][1]) return 'Empate';
+    return entries[0][0];
+}
+
+async function runVoteComparison(btn) {
+    const idA = Number($('cmpDepA')?.value || 0);
+    const valB = $('cmpDepB')?.value || '__uf__';
+    const box = $('voteCmpBox');
+    if (!idA) {
+        box.innerHTML = '<div class="insight warn">Selecione pelo menos o(a) <strong>1º Deputado(a)</strong> para comparar.</div>';
+        return;
+    }
+    const depA = allDeps.find(d => Number(d.id) === idA);
+    if (!depA) return;
+    const isBench = valB === '__uf__';
+    const depB = !isBench ? allDeps.find(d => Number(d.id) === Number(valB)) : null;
+    if (!isBench && (!depB || depB.id === depA.id)) {
+        box.innerHTML = '<div class="insight warn">Escolha um <strong>2º Deputado(a) diferente</strong> ou compare com a <strong>Maioria da Bancada do Estado</strong>.</div>';
+        return;
+    }
+
+    const seq = ++voteCmpSeq;
+    if (btn) { btn.disabled = true; btn.textContent = 'Cruzando votos nominais...'; }
+    box.innerHTML = 'Buscando últimas votações nominais do Plenário da Câmara...';
+    try {
+        const nominais = await getRecentNominalVotes();
+        if (seq !== voteCmpSeq) return;
+        if (!nominais.length) {
+            box.innerHTML = '<div class="subtitle">Nenhuma votação nominal recente disponível na API da Câmara agora.</div>';
+            return;
+        }
+        const targetUf = $('gUf').value || depA.siglaUf;
+        const labelA = `${depA.nome} (${depA.siglaPartido || 'S/P'}-${depA.siglaUf})`;
+        const labelB = isBench ? `Maioria ${targetUf}` : `${depB.nome} (${depB.siglaPartido || 'S/P'}-${depB.siglaUf})`;
+
+        let ambosVotaram = 0, iguais = 0, presA = 0, presB = 0;
+        const rowsHtml = nominais.map(v => {
+            const vA = v.byDep.get(idA) || '';
+            const vB = isBench ? majorityVoteForUf(v.byUf[targetUf]) : (v.byDep.get(Number(depB.id)) || '');
+            if (vA) presA++;
+            if (vB && vB !== 'Empate') presB++;
+            let rel = '⚪ Sem par';
+            if (vA && vB && vB !== 'Empate' && vA !== 'Art. 17' && vB !== 'Art. 17') {
+                ambosVotaram++;
+                if (vA === vB) { iguais++; rel = '🟰 Igual'; }
+                else rel = '⚡ Divergiu';
+            }
+            return `<tr style="cursor:pointer;" data-act="${regAction(() => openVotacaoVotos(v.id, v.desc.slice(0, 140), v.dt))}">
+                <td><strong>${esc(v.dt)}</strong><br><span style="color:var(--muted); font-size:11px;">${esc(v.desc.slice(0, 78))}${v.desc.length > 78 ? '...' : ''}</span></td>
+                <td>${renderVoteChip(vA)}</td>
+                <td>${vB === 'Empate' ? '<span class="sem-chip warn">⚖️ Empate</span>' : renderVoteChip(vB)}<br><span style="font-size:10px; color:var(--muted);">${rel}</span></td>
+            </tr>`;
+        }).join('');
+
+        const pct = ambosVotaram > 0 ? Math.round((iguais / ambosVotaram) * 100) : null;
+        const cls = pct == null ? '' : (pct >= 70 ? 'ok' : pct >= 40 ? 'warn' : 'alert');
+        const resumoWa = `⚖️ *COMPARATIVO DE VOTOS NA CÂMARA — CIDADÃO BR*\n• ${labelA}\n• vs. ${labelB}\n📊 Alinhamento: *${pct != null ? pct + '%' : 'S/D'}* (${iguais}/${ambosVotaram} votações iguais em ${nominais.length} sessões nominais recentes)\n• Presença nominal: ${depA.nome} (${presA}/${nominais.length})${!isBench ? ` | ${depB.nome} (${presB}/${nominais.length})` : ''}\n\nConfira ao vivo: https://willehelm213.github.io/cidadao-br/`;
+
+        box.innerHTML = `
+            <div class="insight ${cls}">
+                <strong>${pct != null ? `${pct}% de alinhamento` : 'Sem interseção de votos nominais'}</strong> entre <strong>${esc(labelA)}</strong> e <strong>${esc(labelB)}</strong>.<br>
+                Votaram igual em <strong>${iguais} de ${ambosVotaram}</strong> pautas com registro simultâneo (presença nominal de ${esc(depA.nome)}: <strong>${presA}/${nominais.length}</strong>${!isBench ? ` • ${esc(depB.nome)}: <strong>${presB}/${nominais.length}</strong>` : ''}).
+                <div class="btn-wrap">
+                    <button class="wa" data-act="${regAction(() => waTexto(resumoWa))}">📲 Compartilhar no WhatsApp</button>
+                </div>
+            </div>
+            <table class="cmp-table">
+                <thead>
+                    <tr><th>Pauta (toque p/ ler)</th><th>${esc(depA.nome.split(' ')[0])}</th><th>${esc(isBench ? `Bancada ${targetUf}` : depB.nome.split(' ')[0])}</th></tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+            </table>
+        `;
+    } catch (_) {
+        if (seq !== voteCmpSeq) return;
+        box.innerHTML = '<div class="subtitle">Não foi possível consultar os votos nominais da Câmara agora.</div>';
+    } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Atualizar comparativo'; }
+    }
+}
+
 const MESES_PT = ['', 'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 
 async function loadDepGastos(id, anoSel, mesSel) {
     const seq = ++modalSeq;
-    ['stG', 'stP', 'stO'].forEach(x => $(x)?.classList.toggle('active', x === 'stG'));
+    ['stG', 'stV', 'stP', 'stO'].forEach(x => $(x)?.classList.toggle('active', x === 'stG'));
     const curYear = new Date().getFullYear();
     const ano = Number(anoSel) || curYear;
     const mes = Number(mesSel) || 0;
@@ -2212,7 +2463,7 @@ async function loadDepGastos(id, anoSel, mesSel) {
 
 async function loadDepProps(id) {
     const seq = ++modalSeq;
-    ['stG', 'stP', 'stO'].forEach(x => $(x)?.classList.toggle('active', x === 'stP'));
+    ['stG', 'stV', 'stP', 'stO'].forEach(x => $(x)?.classList.toggle('active', x === 'stP'));
     $('depMBody').innerHTML = 'Consultando projetos de lei...';
     try {
         const res = await fetch(`https://dadosabertos.camara.leg.br/api/v2/proposicoes?idDeputadoAutor=${id}&siglaTipo=PL,PEC,PLP&ordem=DESC&ordenarPor=id&itens=10`);
@@ -2443,12 +2694,13 @@ async function fetchSiopeEduc(uf, munId) {
 
 async function fetchCityData(munId, uf = '') {
     const indIds = '47001|60045|29749|29751|60030|29171|78187|78192|30279|29765|29763|60036';
-    const [popRes, indRes, aguaRes, saudeRes, educRes] = await Promise.allSettled([
+    const [popRes, indRes, aguaRes, saudeRes, educRes, rgfRes] = await Promise.allSettled([
         fetch(`https://servicodados.ibge.gov.br/api/v3/agregados/4714/periodos/2022/variaveis/93?localidades=N6[${munId}]`),
         fetch(`https://servicodados.ibge.gov.br/api/v1/pesquisas/indicadores/${indIds}/resultados/${munId}`),
         fetch(`https://servicodados.ibge.gov.br/api/v3/agregados/6803/periodos/2022/variaveis/1000381?localidades=N6[${munId}]&classificacao=1821[72144]`),
         fetchSiopsSaude(munId),
-        uf ? fetchSiopeEduc(uf, munId) : Promise.resolve(null)
+        uf ? fetchSiopeEduc(uf, munId) : Promise.resolve(null),
+        getSiconfiRgf()
     ]);
 
     let pop = 0, popAno = '2022', rec = null, desp = null, pib = null, escPct = null, esgPct = null;
@@ -2485,7 +2737,12 @@ async function fetchCityData(munId, uf = '') {
     }
     const saude = saudeRes.status === 'fulfilled' ? saudeRes.value : null;
     const educ = educRes.status === 'fulfilled' ? educRes.value : null;
-    return { pop, popAno, rec, desp, pib, escPct, esgPct, agua, idebIni, idebFin, mortInf, salMed, ocup, ocupPct, saude, educ };
+    const rgfMap = rgfRes.status === 'fulfilled' ? (rgfRes.value || {}) : {};
+    const rgfRow = rgfMap[String(munId)];
+    const rgfUfRow = uf ? rgfMap[`UF:${uf}`] : null;
+    const rgf = Array.isArray(rgfRow) ? { pct: Number(rgfRow[0]), dtp: Number(rgfRow[1]) || 0, per: String(rgfRow[2] || '') } : null;
+    const rgfUf = Array.isArray(rgfUfRow) ? { pct: Number(rgfUfRow[0]), dtp: Number(rgfUfRow[1]) || 0, per: String(rgfUfRow[2] || '') } : null;
+    return { pop, popAno, rec, desp, pib, escPct, esgPct, agua, idebIni, idebFin, mortInf, salMed, ocup, ocupPct, saude, educ, rgf, rgfUf };
 }
 
 function cobrarTemaRapido(temaCod) {
@@ -2520,7 +2777,7 @@ async function loadCityDiagnosis(uf, mun) {
         const d = await fetchCityData(munId, uf);
         if (seq !== diagSeq) return;
 
-        const { pop, popAno, rec, desp, pib, escPct, esgPct, agua, idebIni, idebFin, mortInf, salMed, ocup, ocupPct, saude, educ } = d;
+        const { pop, popAno, rec, desp, pib, escPct, esgPct, agua, idebIni, idebFin, mortInf, salMed, ocup, ocupPct, saude, educ, rgf, rgfUf } = d;
         const insights = [];
         const resumoCob = [];
         if (pop) resumoCob.push(`População (${popAno}): ${pop.toLocaleString('pt-BR')} hab. (IBGE)`);
@@ -2589,6 +2846,24 @@ async function loadCityDiagnosis(uf, mun) {
             resumoCob.push(`Escolarização 6-14a: ${escPct.val}% (${escPct.ano})`);
         }
 
+        if (rgf) {
+            resumoCob.push(`Folha de Pessoal Prefeitura (SICONFI ${rgf.per}): ${rgf.pct.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% da RCL (teto LRF 54%)`);
+            const clsRgf = rgf.pct > 54 ? 'alert' : rgf.pct >= 48.6 ? 'warn' : 'ok';
+            const statusRgf = rgf.pct > 54
+                ? `<strong>ALERTA GRAVE — TETO ESTOURADO:</strong> A prefeitura ultrapassou o limite máximo de <strong>54%</strong> da LRF (LC 101/2000, art. 20, III, b) — fica obrigada a cortar pelo menos 1/3 do excesso nos dois quadrimestres seguintes (começando por cargos comissionados) sob pena de bloqueio de transferências!`
+                : rgf.pct >= 51.3
+                    ? `<strong>LIMITE PRUDENCIAL ATINGIDO (≥ 51,3%):</strong> Pela LRF (art. 22, parágrafo único), a prefeitura está <strong>proibida por lei</strong> de dar reajustes, criar cargos, contratar pessoal (salvo reposição essencial em saúde/educação) ou pagar hora extra.`
+                    : rgf.pct >= 48.6
+                        ? `<strong>FAIXA DE ALERTA DO TCE (≥ 48,6%):</strong> A folha já entrou na zona amarela de alerta fiscal. Vale fiscalizar de perto o número de cargos comissionados e contratações temporárias.`
+                        : `<strong>Na prática:</strong> A folha está dentro da margem legal da LRF (abaixo do alerta de 48,6% e do teto de 54%). Isso significa que a prefeitura <strong>tem fôlego orçamentário</strong> para investir em obras, saúde e manutenção — e ainda assim vale cobrar a lista de comissionados.`;
+            const ufRef = rgfUf ? ` (Referência Governo ${esc(uf)}: ${rgfUf.pct.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% / teto estadual 49%).` : '';
+            insights.push(`<div class="insight ${clsRgf}"><strong>💼 Folha de Pessoal — LRF (SICONFI ${esc(rgf.per)}): ${rgf.pct.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% da RCL</strong>${rgf.dtp ? ` (${fmtCompact(rgf.dtp)} em 12m)` : ''}<br>Limites da Prefeitura: Alerta <strong>48,6%</strong> • Prudencial <strong>51,3%</strong> • Máximo Legal <strong>54,0%</strong>.${ufRef}<br>${statusRgf}<div class="btn-wrap"><button class="outline" onclick="cobrarTemaRapido('f')">📣 Cobrar Folha e Comissionados via LAI</button></div></div>`);
+        }
+
+        if (pop > 0 && pop <= 65000) {
+            insights.push(`<div class="insight warn"><strong>⚖️ Atenção — Cidade com até 65 mil habitantes (LC 237/2026):</strong><br>Com <strong>${pop.toLocaleString('pt-BR')} moradores</strong>, ${esc(mun)} entra na regra da <strong>LC 237/2026</strong>, que dispensou municípios de até 65 mil hab. de comprovar certidões em dia e prestação de contas anterior para receber transferências voluntárias e emendas da União. <strong>O TCE e o MP continuam fiscalizando</strong>, mas a vigilância do cidadão sobre convênios e obras paradas fica ainda mais decisiva.<div class="btn-wrap">${lk('Verbas Federais / Emendas na CGU', `https://portaldatransparencia.gov.br/localidades/${munId}`)}<button class="outline" onclick="cobrarTemaRapido('o')">📣 Cobrar Convênios via LAI</button></div></div>`);
+        }
+
         cityDiag = {
             nome: `${mun}/${uf}`, pop, popAno, pcVal, rec, desp, pib,
             esg: esgPct?.val, esgAno: esgPct?.ano,
@@ -2597,6 +2872,7 @@ async function loadCityDiagnosis(uf, mun) {
             idebIni, idebFin, mortInf, salMed, ocup, ocupPct,
             saudePct: saude?.val, saudeAno: saude?.ano,
             educPct: educ?.val, educAno: educ?.ano, educFundeb: educ?.fundeb,
+            rgfPct: rgf?.pct, rgfDtp: rgf?.dtp, rgfPer: rgf?.per,
             saldo, saldoAno,
             resumo: resumoCob.join('; ')
         };
@@ -2606,6 +2882,7 @@ async function loadCityDiagnosis(uf, mun) {
         if (saude) chips.push(`<span class="sem-chip ${saude.val >= 15 ? 'ok' : 'alert'}">${saude.val >= 15 ? '🟢' : '🔴'} Saúde ${saude.val.toFixed(1)}%</span>`);
         if (educ) chips.push(`<span class="sem-chip ${educ.val >= 25 ? 'ok' : 'alert'}">${educ.val >= 25 ? '🟢' : '🔴'} Educação ${educ.val.toFixed(1)}%</span>`);
         if (educ?.fundeb != null) chips.push(`<span class="sem-chip ${educ.fundeb >= 70 ? 'ok' : 'alert'}">${educ.fundeb >= 70 ? '🟢' : '🔴'} FUNDEB ${educ.fundeb.toFixed(1)}%</span>`);
+        if (rgf) chips.push(`<span class="sem-chip ${rgf.pct > 54 ? 'alert' : rgf.pct >= 48.6 ? 'warn' : 'ok'}">${rgf.pct > 54 ? '🔴' : rgf.pct >= 48.6 ? '🟡' : '🟢'} Folha ${rgf.pct.toFixed(1)}%</span>`);
         if (agua != null) chips.push(`<span class="sem-chip ${agua >= 95 ? 'ok' : agua >= 80 ? 'warn' : 'alert'}">${agua >= 95 ? '🟢' : agua >= 80 ? '🟡' : '🔴'} Água ${agua.toFixed(0)}%</span>`);
         if (esgPct) chips.push(`<span class="sem-chip ${esgPct.val >= 85 ? 'ok' : esgPct.val >= 60 ? 'warn' : 'alert'}">${esgPct.val >= 85 ? '🟢' : esgPct.val >= 60 ? '🟡' : '🔴'} Esgoto ${esgPct.val.toFixed(0)}%</span>`);
         if (saldo != null) chips.push(`<span class="sem-chip ${saldo >= 0 ? 'ok' : 'alert'}">${saldo >= 0 ? '🟢 Superávit' : '🔴 Déficit'}</span>`);
@@ -2618,6 +2895,7 @@ async function loadCityDiagnosis(uf, mun) {
                     • <strong>Saúde (%):</strong> fatia dos impostos da prefeitura gasta no SUS (piso legal: <strong>15%</strong> — SIOPS).<br>
                     • <strong>Educação (%):</strong> fatia dos impostos gasta em ensino (piso legal: <strong>25%</strong> — SIOPE).<br>
                     • <strong>FUNDEB (%):</strong> fatia do fundo gasta com salários de professores/educação (piso legal: <strong>70%</strong>).<br>
+                    • <strong>Folha (%):</strong> fatia da Receita Corrente Líquida gasta com pessoal na Prefeitura (alerta <strong>48,6%</strong> · prudencial <strong>51,3%</strong> · teto máximo LRF: <strong>54%</strong> — SICONFI/Tesouro).<br>
                     • <strong>Água / Esgoto (%):</strong> casas com rede geral de água (meta 99%) e esgoto adequado (meta 90% — IBGE).<br>
                     • <strong>Superávit / Déficit:</strong> se entrou mais dinheiro do que saiu no ano (Superávit) ou o contrário (Déficit).
                 </div>
@@ -2661,9 +2939,10 @@ function textoResumoCidade() {
         v.saldo != null ? `🏦 Caixa (${v.saldoAno}): ${v.saldo >= 0 ? 'Superávit' : 'Déficit'} de ${fmtCompact(Math.abs(v.saldo))}` : '',
         v.saudePct != null ? `🏥 Saúde (SIOPS ${v.saudeAno}): ${v.saudePct.toFixed(1)}% (piso 15%)` : '',
         v.educPct != null ? `🎓 Educação (SIOPE ${v.educAno}): ${v.educPct.toFixed(1)}% (piso 25%)${v.educFundeb != null ? ` • FUNDEB ${v.educFundeb.toFixed(1)}%` : ''}` : '',
+        v.rgfPct != null ? `💼 Folha LRF (SICONFI ${v.rgfPer}): ${v.rgfPct.toFixed(1)}% da RCL (teto 54%)` : '',
         v.agua != null || v.esg != null ? `🚰 Água: ${v.agua != null ? v.agua.toFixed(1) + '%' : '--'} • Esgoto: ${v.esg != null ? v.esg + '%' : '--'}` : '',
         v.idebIni || v.idebFin ? `📘 IDEB: ${v.idebIni ? v.idebIni.val : '--'} (inic.) / ${v.idebFin ? v.idebFin.val : '--'} (finais)` : '',
-        `\nFontes: IBGE · SIOPS · SIOPE · TSE\nConsulte sua cidade: https://willehelm213.github.io/cidadao-br/`
+        `\nFontes: IBGE · SIOPS · SIOPE · SICONFI · TSE\nConsulte sua cidade: https://willehelm213.github.io/cidadao-br/`
     ];
     return L.filter(Boolean).join('\n');
 }
@@ -2715,9 +2994,9 @@ function baixarCardCidade() {
         ['SAÚDE (PISO 15%)', v.saudePct != null ? v.saudePct.toFixed(1) + '%' : '--', v.saudePct == null ? '#94a3b8' : (v.saudePct >= 15 ? '#4ade80' : '#f87171')],
         ['EDUCAÇÃO (PISO 25%)', v.educPct != null ? v.educPct.toFixed(1) + '%' : '--', v.educPct == null ? '#94a3b8' : (v.educPct >= 25 ? '#4ade80' : '#f87171')],
         ['FUNDEB PROF. (PISO 70%)', v.educFundeb != null ? v.educFundeb.toFixed(1) + '%' : '--', v.educFundeb == null ? '#94a3b8' : (v.educFundeb >= 70 ? '#4ade80' : '#f87171')],
+        ['FOLHA LRF (TETO 54%)', v.rgfPct != null ? v.rgfPct.toFixed(1) + '%' : '--', v.rgfPct == null ? '#94a3b8' : (v.rgfPct > 54 ? '#f87171' : v.rgfPct >= 48.6 ? '#fbbf24' : '#4ade80')],
         ['IDEB (INIC. / FINAIS)', (v.idebIni ? v.idebIni.val : '--') + '  /  ' + (v.idebFin ? v.idebFin.val : '--'), '#38bdf8'],
-        ['ÁGUA REDE GERAL (99%)', v.agua != null ? v.agua.toFixed(1) + '%' : '--', v.agua == null ? '#94a3b8' : (v.agua >= 95 ? '#4ade80' : '#fbbf24')],
-        ['ESGOTO ADEQUADO (90%)', v.esg != null ? v.esg + '%' : '--', v.esg == null ? '#94a3b8' : (v.esg >= 85 ? '#4ade80' : '#fbbf24')]
+        ['ÁGUA / ESGOTO (99%/90%)', (v.agua != null ? v.agua.toFixed(0) + '%' : '--') + ' / ' + (v.esg != null ? v.esg + '%' : '--'), (v.agua != null && v.agua >= 95 && v.esg != null && v.esg >= 85) ? '#4ade80' : '#fbbf24']
     ];
 
     boxes.forEach(([lbl, val, col], idx) => {
@@ -2802,6 +3081,7 @@ async function runCityCompare() {
                     <tr><td>IDEB (Inic/Fin)</td><td>${cityDiag.idebIni ? cityDiag.idebIni.val : '--'} / ${cityDiag.idebFin ? cityDiag.idebFin.val : '--'}</td><td>${d2.idebIni ? d2.idebIni.val : '--'} / ${d2.idebFin ? d2.idebFin.val : '--'}</td></tr>
                     <tr><td>Saúde (SIOPS)</td><td>${cityDiag.saudePct != null ? cityDiag.saudePct.toFixed(1) + '%' : '--'}</td><td>${d2.saude ? d2.saude.val.toFixed(1) + '%' : '--'}</td></tr>
                     <tr><td>Educação (SIOPE)</td><td>${cityDiag.educPct != null ? cityDiag.educPct.toFixed(1) + '%' : '--'}</td><td>${d2.educ ? d2.educ.val.toFixed(1) + '%' : '--'}</td></tr>
+                    <tr><td>Folha LRF (teto 54%)</td><td>${cityDiag.rgfPct != null ? cityDiag.rgfPct.toFixed(1) + '%' : '--'}</td><td>${d2.rgf ? d2.rgf.pct.toFixed(1) + '%' : '--'}</td></tr>
                 </tbody>
             </table>
         `;
@@ -2885,6 +3165,7 @@ const P_TEMAS = {
     d: { nome: 'Educação', base: 'Piso mínimo: 25% municípios/estados e 18% União (Art. 212 CF).', q: 'Qual percentual foi aplicado em manutenção do ensino? Quantos alunos aguardam vaga e quais escolas precisam de reforma?' },
     a: { nome: 'Saneamento e Esgoto', base: 'Marco Legal do Saneamento (Lei 14.026/2020) e Art. 225 CF.', q: 'Qual o plano e cronograma oficial para universalizar água tratada e coleta/tratamento de esgoto, e quais obras estão contratadas?' },
     o: { nome: 'Orçamento e Obras', base: 'Transparência obrigatória (LC 101/2000, art. 48) e Lei 14.133/2021.', q: 'Quais obras públicas estão paralisadas ou atrasadas, quanto já foi pago em cada contrato e qual o novo prazo de entrega?' },
+    f: { nome: 'Folha de Pessoal e Comissionados (LRF)', base: 'Lei de Responsabilidade Fiscal (LC 101/2000, arts. 19 a 23 — teto de 54% da RCL na Prefeitura e 49% no Estado) e Art. 37 CF.', q: 'Qual o percentual atual da Receita Corrente Líquida (RCL) comprometido com a Despesa Total com Pessoal? Quantos servidores efetivos, temporários e cargos comissionados estão ativos hoje na folha e onde está publicada a relação nominal com cargo, lotação e remuneração?' },
     p: { nome: 'Segurança Pública', base: 'Polícias Civil/Militar (Estado), PF/PRF (União), Guarda (Município) — Art. 144 CF.', q: 'Qual o efetivo atual em atividade, o orçamento executado no último ano e o plano de ação para a região?' },
     t: { nome: 'Transporte e Mobilidade', base: 'Política Nacional de Mobilidade Urbana (Lei 12.587/2012).', q: 'Qual a planilha de custos da tarifa, os subsídios pagos às operadoras e os índices de cumprimento de horários?' }
 };
@@ -3178,7 +3459,7 @@ function baixarIcs(i) {
 function exportarTudo() {
     const payload = {
         app: 'Cidadão BR Backup Completo',
-        versao: 14,
+        versao: 16,
         exportadoEm: new Date().toISOString(),
         uf: lsGet('cid_uf', ''),
         mun: lsGet('cid_mun', ''),
@@ -3274,7 +3555,10 @@ const SEARCH_INDEX = [
     { k: 'prefeito vereador deputado senador governador presidente eleicao lai camara orcamento', t: 'Política: Representantes, Diagnóstico e LAI', d: 'Consultar deputados/senadores ao vivo, IBGE e cobrar', go: () => openModule('politica') },
     { k: 'emergencia 190 192 193 188 cvv policia samu bombeiro mulher disque 100', t: 'Telefones de Emergência e Cuidados', d: 'Discagem em 1 toque + checklist preventivo', go: () => openModule('cuidados') },
     { k: 'critica denuncia publicar mural card imagem instagram whatsapp reclamar cidade', t: 'Publicar crítica regional (Mural + Card PNG)', d: 'Estruture fatos e gere imagem/texto para divulgar', go: () => openModule('mural') },
-    { k: 'calculadora rescisao clt fgts demissao imposto salario sva prejuizo luz energia kwh parcelado juros', t: 'Calculadoras Cidadãs (CLT, Imposto, SVA, Luz e Parcelado)', d: '5 calculadoras 100% offline para o seu bolso', go: () => openModule('calc') },
+    { k: 'calculadora rescisao clt fgts demissao imposto salario sva prejuizo luz energia kwh parcelado juros', t: 'Calculadoras Cidadãs (Salário Líquido, CLT, Imposto, SVA, Luz e Parcelado)', d: '6 calculadoras 100% offline para o seu bolso', go: () => openModule('calc') },
+    { k: 'salario liquido clt inss irrf desconto folha vale alimentacao transporte proposta emprego', t: 'Calculadora de Salário Líquido CLT 2026 (INSS + IRRF + Vale)', d: 'Veja quanto cai limpo na conta, isenção IR até R$ 5 mil e pacote com benefícios', go: () => { openModule('calc'); setCalcTab('liq', document.querySelectorAll('#calcPills .pill-btn')[1]); } },
+    { k: 'comparar deputados alinhamento bancada votos divergencia plenario', t: 'Comparador de Votos & Alinhamento de Deputados', d: 'Compare dois deputados ou meça alinhamento com a bancada do seu estado', go: () => { openModule('politica'); switchTab('rep', document.querySelectorAll('#nav-politica .nav-btn')[0]); setTimeout(() => $('cmpDepA')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100); } },
+    { k: 'folha pessoal lrf 54 rcl cargos comissionados cabide emprego prefeitura siconfi', t: 'Folha de Pessoal (LRF 54%) e Cobrança de Comissionados', d: 'Veja o gasto com pessoal da prefeitura e gere pedido LAI sobre comissionados', go: () => cobrarTemaRapido('f') },
     { k: 'policia abordagem revista juizado pequenas causas advogado defensoria lgpd nome sujo serasa spc', t: 'Polícia, Juizado sem Advogado, Nome Sujo e LGPD', d: 'Direitos em abordagem, Pequenas Causas (até 20 SM) e modelos prontos', go: () => { openModule('direitos'); setDirCat('justica', document.querySelectorAll('#dirPills .pill-btn')[4]); } },
     { k: 'primeiros socorros engasgo avc queimadura farmacia popular remedio gratis golpe pix', t: 'Primeiros Socorros, Farmácia Popular e Anti-Golpes', d: 'Manobra de Heimlich, regra SAMU, remédios gratuitos e proteção', go: () => openModule('cuidados') },
     { k: 'abaixo assinado condominio sindico vazamento obra audiencia publica', t: 'Condomínio, Audiência Pública e Abaixo-Assinado', d: 'Regras de convivência + gerador de abaixo-assinado pronto', go: () => { openModule('convivencia'); $('convTipo').value = 'abaixo'; montaConvivencia(); } },
@@ -3575,12 +3859,85 @@ async function renderEduLinks() {
 function setCalcTab(tab, btn) {
     document.querySelectorAll('#calcPills .pill-btn').forEach(b => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
-    ['clt', 'imp', 'sva', 'luz', 'parc'].forEach(k => { $('calc-' + k).style.display = k === tab ? 'block' : 'none'; });
+    ['clt', 'liq', 'imp', 'sva', 'luz', 'parc'].forEach(k => { $('calc-' + k).style.display = k === tab ? 'block' : 'none'; });
     if (tab === 'clt') calcClt();
+    if (tab === 'liq') calcLiq();
     if (tab === 'imp') calcImp();
     if (tab === 'sva') calcSva();
     if (tab === 'luz') calcLuz();
     if (tab === 'parc') calcParc();
+}
+
+function calcInss2026(bruto) {
+    // Tabela progressiva oficial INSS 2026 (teto R$ 8.475,55)
+    const faixas = [
+        [1621.00, 0.075],
+        [2902.84, 0.09],
+        [4354.27, 0.12],
+        [8475.55, 0.14]
+    ];
+    let rest = Math.min(Math.max(0, bruto), 8475.55);
+    let ant = 0, total = 0;
+    for (const [lim, aliq] of faixas) {
+        if (bruto <= ant) break;
+        const fatia = Math.max(0, Math.min(rest, lim) - ant);
+        total += fatia * aliq;
+        ant = lim;
+    }
+    return Math.round(total * 100) / 100;
+}
+
+function calcIrrf2026(bruto, inss, deps) {
+    // Lei de isenção efetiva até R$ 5.000 e redutor gradual até R$ 7.350 (vigência 2026)
+    if (bruto <= 5000) return { valor: 0, nota: 'Isento (renda até R$ 5.000)' };
+    const dedLegal = inss + Math.max(0, deps) * 189.59;
+    const dedUsada = Math.max(dedLegal, 607.20); // Desconto simplificado mensal R$ 607,20 se mais vantajoso
+    const base = Math.max(0, bruto - dedUsada);
+    let imp = 0;
+    if (base <= 2428.80) imp = 0;
+    else if (base <= 2826.65) imp = base * 0.075 - 182.16;
+    else if (base <= 3751.05) imp = base * 0.15 - 394.16;
+    else if (base <= 4664.68) imp = base * 0.225 - 675.49;
+    else imp = base * 0.275 - 908.73;
+    imp = Math.max(0, imp);
+
+    let nota = dedUsada > dedLegal ? 'Desc. simplificado' : 'Tabela progressiva';
+    if (bruto <= 7350 && imp > 0) {
+        const redutor = Math.max(0, 978.62 - 0.133145 * bruto);
+        imp = Math.max(0, imp - redutor);
+        nota = 'Redutor gradual (até R$ 7.350)';
+    }
+    return { valor: Math.round(imp * 100) / 100, nota };
+}
+
+function calcLiq() {
+    const bruto = Math.max(0, Number($('liqBruto')?.value) || 0);
+    const vale = Math.max(0, Number($('liqVale')?.value) || 0);
+    const deps = Math.max(0, Math.round(Number($('liqDeps')?.value) || 0));
+    const vtCusto = Math.max(0, Number($('liqVtCusto')?.value) || 0);
+    const outros = Math.max(0, Number($('liqOutros')?.value) || 0);
+
+    const inss = calcInss2026(bruto);
+    const irrfObj = calcIrrf2026(bruto, inss, deps);
+    const vtDesc = vtCusto > 0 ? Math.min(bruto * 0.06, vtCusto) : 0;
+    const totalDesc = inss + irrfObj.valor + vtDesc + outros;
+    const liqConta = Math.max(0, bruto - totalDesc);
+    const pacoteTotal = liqConta + vale;
+    const fgtsMes = bruto * 0.08;
+    const aliqEfetiva = bruto > 0 ? ((inss + irrfObj.valor) / bruto) * 100 : 0;
+
+    $('liqRes').innerHTML = `
+        <div class="metrics">
+            <div class="metric-box"><div class="metric-label">Líquido na conta</div><div class="metric-value" style="color:var(--yes)">${fmtBRL(liqConta)}</div><div class="metric-note">INSS+IR efetivo: ${aliqEfetiva.toFixed(1)}%</div></div>
+            <div class="metric-box"><div class="metric-label">Pacote (Líquido + Vale)</div><div class="metric-value">${fmtBRL(pacoteTotal)}</div><div class="metric-note">Vale isento: ${fmtBRL(vale)}</div></div>
+        </div>
+        <div class="expense-row"><span>Salário bruto registrado</span><strong>${fmtBRL(bruto)}</strong></div>
+        <div class="expense-row"><span>(-) INSS progressivo 2026</span><strong style="color:var(--no)">- ${fmtBRL(inss)}</strong></div>
+        <div class="expense-row"><span>(-) IRRF 2026 <span style="color:var(--muted)">(${esc(irrfObj.nota)})</span></span><strong style="color:${irrfObj.valor > 0 ? 'var(--no)' : 'var(--yes)'}">${irrfObj.valor > 0 ? '- ' + fmtBRL(irrfObj.valor) : 'R$ 0,00'}</strong></div>
+        ${vtDesc > 0 ? `<div class="expense-row"><span>(-) Vale-Transporte (teto 6%)</span><strong style="color:var(--no)">- ${fmtBRL(vtDesc)}</strong></div>` : ''}
+        ${outros > 0 ? `<div class="expense-row"><span>(-) Outros descontos</span><strong style="color:var(--no)">- ${fmtBRL(outros)}</strong></div>` : ''}
+        <div class="expense-row"><span>(+) FGTS depositado pela empresa (8%)</span><strong style="color:var(--accent)">${fmtBRL(fgtsMes)}/mês</strong></div>
+    `;
 }
 
 function calcClt() {

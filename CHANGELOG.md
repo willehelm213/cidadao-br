@@ -5,6 +5,15 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 
 ## [Unreleased]
 
+## [v16] — 2026-12-28
+### Adicionado
+- **Comparador de Votos & Alinhamento Parlamentar (Câmara ao vivo):** compare dois Deputados Federais lado a lado nas últimas votações nominais do Plenário ou meça o percentual de alinhamento de um parlamentar com a **Maioria da Bancada do Estado**, com resumo compartilhável no WhatsApp.
+- **Nova aba `Votos` no Raio-X do Deputado Federal:** exibe a presença e o voto nominal (`🟢 Sim`, `🔴 Não`, `🟡 Obstrução`, `⚪ Ausente`) do deputado nas pautas recentes do Plenário, com clique direto para abrir a proposição votada.
+- **Folha de Pessoal e LRF no Diagnóstico (`data/siconfi-rgf.json`):** integração oficial com o Relatório de Gestão Fiscal (SICONFI / Tesouro Nacional) mostrando o percentual da Receita Corrente Líquida gasto com pessoal (limites de Alerta 48,6%, Prudencial 51,3% e Teto Máximo 54,0%), novo modelo de pedido LAI sobre **Folha e Cargos Comissionados**, inclusão no Comparador de Cidades e no Card PNG.
+- **Alerta Automático LC 237/2026 (Municípios até 65 mil hab.):** detecção automática pelo porte populacional do IBGE explicando o impacto da dispensa de certidões em transferências voluntárias/emendas e apontando os canais diretos da CGU e LAI.
+- **Calculadora de Salário Líquido CLT 2026 (100% offline):** cálculo oficial com faixas progressivas do INSS 2026 (teto R$ 8.475,55), IRRF 2026 (isenção até R$ 5.000, redutor gradual até R$ 7.350 e comparação automática com desconto simplificado de R$ 607,20), teto de 6% do Vale-Transporte, FGTS (8%) e pacote total com Vale-Alimentação/Refeição.
+- **Pipeline Reprodutível de Dados (`scripts/` + GitHub Actions):** adicionados `scripts/sync-siconfi-entes.mjs`, `scripts/sync-siconfi-rgf.mjs`, `scripts/sync-tse-eleitos.mjs` e workflow `.github/workflows/sync-siconfi.yml` para atualização incremental automática da base fiscal.
+
 ## [v15] — 2026-12-28
 ### Adicionado
 - **PWA Offline Real (`sw.js` + `manifest.webmanifest`):** cache inteligente (*Stale-While-Revalidate* para `index.html`/`data/` e *Network-First* com fallback offline para APIs `.gov.br`), preservando compatibilidade total com `file://`.

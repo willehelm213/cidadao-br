@@ -64,6 +64,9 @@ jobs:
       - name: Executar suíte de testes automatizados (node:test)
         run: node --test tests/app.test.mjs
 
+      - name: Validar estrutura das 27 bases estaduais do TSE
+        run: node scripts/sync-tse-eleitos.mjs --validate
+
       - name: Validar integridade de todos os JSONs em data/
         run: |
           node -e '
