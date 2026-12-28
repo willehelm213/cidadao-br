@@ -61,3 +61,12 @@ function walk(d) {
 if (fs.existsSync('data')) walk('data');
 console.log('JSONs OK');
 "
+```
+4. Limites e Restrições para Agentes
+Não alterar manualmente os JSONs massivos em data/eleitos/ sem script reprodutível ou fonte oficial do TSE.
+
+Não remover módulos existentes, quebrar chaves de localStorage (cid_*) ou quebrar a compatibilidade de importação de backups .json existentes.
+
+Não adicionar rastreadores, analytics de terceiros, cookies de marketing ou chaves de API privadas.
+
+Sempre atualizar CHANGELOG.md na seção [Unreleased] ao concluir uma mudança relevante.
