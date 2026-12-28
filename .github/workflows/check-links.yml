@@ -1,0 +1,25 @@
+name: Auditoria Mensal de Links Oficiais
+
+on:
+  schedule:
+    - cron: "0 9 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit-links:
+    name: Verificar URLs em data/orgaos-uf.json e data/ies-uf.json
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Executar auditoria de links
+        run: node scripts/check-links.mjs

@@ -2,19 +2,19 @@
 
 Planejamento evolutivo priorizando confiabilidade, segurança *client-side*, acesso offline e utilidade prática para o cidadão brasileiro.
 
-## Curto Prazo (v14.x — Hardening & Confiabilidade)
-- [ ] **Eliminar `onclick` inline com JSON serializado:** migrar chamadas como `openLocalEleito(...)` para delegação de eventos com `data-*` / índices em memória, eliminando risco de quebra com aspas e reforçando proteção contra XSS.
-- [ ] **Service Worker offline real (PWA):** cachear `index.html` e o `data/eleitos/<UF>.json` da UF escolhida para uso completo sem internet (inclusive emergências e calculadoras).
-- [ ] **Script automatizado de auditoria de links (`scripts/check-links.mjs`):** workflow agendado mensal no GitHub Actions para detectar URLs quebradas em `data/orgaos-uf.json` e `data/ies-uf.json`.
-- [ ] **Limpeza do `README.md`:** remover o histórico duplicado do `README.md` apontando diretamente para `CHANGELOG.md` e `ROADMAP.md`.
+## Curto Prazo (v14.x → v15 — Hardening & Confiabilidade) ✅ Concluído na v15
+- [x] **Eliminar `onclick` inline com JSON serializado:** migradas chamadas como `openLocalEleito(...)` para delegação segura de eventos com `regAction()` / `data-act`, eliminando risco de quebra com aspas e reforçando proteção contra XSS.
+- [x] **Service Worker offline real (PWA):** adicionados `sw.js` e `manifest.webmanifest` para cachear o app, `data/` e últimas respostas de APIs oficiais sem quebrar o modo `file://`.
+- [x] **Script automatizado de auditoria de links (`scripts/check-links.mjs`):** workflow agendado mensal no GitHub Actions (`.github/workflows/check-links.yml`) para monitorar `data/orgaos-uf.json` e `data/ies-uf.json`.
+- [x] **Limpeza do `README.md`:** removido o histórico duplicado do `README.md`, adicionadas badges de CI/Licença e referências diretas para `CHANGELOG.md`, `ROADMAP.md`, `CONTRIBUTING.md` e `AGENTS.md`.
 
-## Médio Prazo (v15 — Modularização Sustentável & Dados)
-- [ ] **Separar CSS/JS mantendo modo zero-build (opcional):** avaliar divisão em `styles.css` e módulos ES nativos (`js/*.js`) ou script simples de empacotamento para `index.html` único de distribuição `.zip`.
-- [ ] **Testes automatizados das Calculadoras e utilitários (`node:test`):** cobrir `calcClt`, `calcParc`, `particionarLotes`, `esc`, `safeUrl` e `normMunKey` sem dependências externas.
-- [ ] **Acessibilidade (WCAG AA):** adicionar `role="dialog"`, `aria-modal="true"`, gerenciamento de foco no modal universal e contraste validado em ambos os temas.
-- [ ] **Indicadores de Folha de Pessoal (LRF — 54% RCL):** integrar consulta ao SICONFI (RGF) no Diagnóstico da Cidade.
+## Médio Prazo (v15 — Qualidade, Acessibilidade & Impressão)
+- [x] **Testes automatizados das Calculadoras e utilitários (`node:test`):** suíte `tests/app.test.mjs` cobrindo `esc`, `safeUrl`, `toHttps`, `normMunKey`, `ibgeSlug`, `fmtCnpj`, `particionarLotes`, `calcClt`, `calcParc` e invariantes de DOM/XSS integrada ao CI.
+- [x] **Acessibilidade (WCAG AA):** adicionados `role="dialog"`, `aria-modal="true"`, restauração automática de foco no modal universal e contorno `:focus-visible`.
+- [x] **Exportação de Dossiê Cidadão (PDF via `window.print()`):** folha de estilo `@media print` limpa + botões `🖨️ PDF` para imprimir abaixo-assinados, pedidos LAI e o Diagnóstico da Cidade.
+- [ ] **Indicadores de Folha de Pessoal (LRF — 54% RCL):** gerar resumo anual do SICONFI (RGF) em `data/` via script reprodutível (contornando ausência de cabeçalho CORS da API do Tesouro).
 
 ## Longo Prazo (v16+ — Inteligência Cívica Local)
-- [ ] **Comparador de Votações por Parlamentar:** permitir comparar dois deputados ou ver alinhamento de um deputado com a bancada do estado.
-- [ ] **Exportação de Dossiê Cidadão (PDF via `window.print()`):** folha de estilo `@media print` limpa para imprimir abaixo-assinados, pedidos LAI e o Raio-X da Cidade.
-- [ ] **Scripts reprodutíveis de atualização TSE/SICONFI:** documentar e versionar em `scripts/` os scripts que geram `data/*.json` a partir dos CSVs oficiais.
+- [ ] **Comparador de Votações por Parlamentar:** comparar dois deputados ou medir alinhamento de um parlamentar com a bancada do estado.
+- [ ] **Pipeline automatizado de dados (`scripts/`):** scripts versionados no repositório para regenerar `data/eleitos/<UF>.json` e `data/siconfi-entes.json` a cada ciclo eleitoral/fiscal.
+- [ ] **Modularização opcional com empacotamento single-file:** avaliar desenvolvimento modular (`src/`) mantendo artefato final `index.html` único para distribuição `.zip`.

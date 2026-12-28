@@ -4,8 +4,22 @@ Todas as mudanças notáveis do **Cidadão BR** estão documentadas neste arquiv
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ## [Unreleased]
+
+## [v15] — 2026-12-28
 ### Adicionado
-- Governança de repositório: `AGENTS.md`, `CONTRIBUTING.md`, `ROADMAP.md`, `CHANGELOG.md`, `.editorconfig`, `.env.example`, templates de Issue/PR e pipeline de CI no GitHub Actions.
+- **PWA Offline Real (`sw.js` + `manifest.webmanifest`):** cache inteligente (*Stale-While-Revalidate* para `index.html`/`data/` e *Network-First* com fallback offline para APIs `.gov.br`), preservando compatibilidade total com `file://`.
+- **Suíte de Testes Automatizados (`tests/app.test.mjs`):** testes unitários e de segurança com `node:test` nativo (XSS, URLs, normalização IBGE/CNPJ, lotes de e-mail, Rescisão CLT, juros Price e invariantes de DOM/ARIA) executados a cada push no CI.
+- **Impressão e Exportação PDF (`@media print`):** folha de estilo dedicada para impressão limpa e botões `🖨️ PDF` em Pedidos Oficiais (LAI/Ouvidoria), Abaixo-Assinado/Convivência e Diagnóstico da Cidade.
+- **Auditoria Mensal de Links (`scripts/check-links.mjs` + `.github/workflows/check-links.yml`):** verificação automatizada das URLs em `data/orgaos-uf.json` e `data/ies-uf.json`.
+- **Governança completa:** `.editorconfig`, `.gitattributes` (LF), `.env.example`, templates de Issue/PR e `AGENTS.md`.
+
+### Alterado
+- **Hardening XSS (`regAction` / `data-act`):** eliminados todos os `onclick` inline com `JSON.stringify` no `index.html`, migrando para delegação segura em memória.
+- **Acessibilidade (WCAG AA):** modal universal agora possui `role="dialog"`, `aria-modal="true"`, foco inicial no botão de fechar, restauração de foco ao elemento anterior e estilos `:focus-visible`.
+- **`README.md` enxuto:** removido o histórico duplicado em favor de `CHANGELOG.md` e adicionada badge ao vivo do GitHub Actions.
+
+### Corrigido
+- **GitHub Actions (`ci.yml`):** removida cerca Markdown inválida (` ```yaml `) que impedia a execução do pipeline, normalizadas quebras de linha `LF` para aprovação no EditorConfig e completado o `CONTRIBUTING.md` truncado.
 
 ## [v14]
 ### Adicionado
