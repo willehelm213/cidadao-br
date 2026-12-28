@@ -1,0 +1,85 @@
+# Changelog
+
+Todas as mudanças notáveis do **Cidadão BR** estão documentadas neste arquivo.
+O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
+
+## [Unreleased]
+### Adicionado
+- Governança de repositório: `AGENTS.md`, `CONTRIBUTING.md`, `ROADMAP.md`, `CHANGELOG.md`, `.editorconfig`, `.env.example`, templates de Issue/PR e pipeline de CI no GitHub Actions.
+
+## [v14]
+### Adicionado
+- Navegação mobile nativa com `history.pushState` / `popstate` (botão Voltar fecha modais e retorna ao Menu), manifesto PWA, ícone `BR`, guia inicial (Passo 1) e notificações *toast*.
+- Módulo dedicado **Meus Protocolos e Prazos** com barra visual de contagem regressiva (20d LAI / 30d Ouvidoria), filtros (`Todos`, `Em aberto`, `Vencidos`, `Respondidos`) e Backup Completo unificado.
+- **Minha Assinatura Rápida** opcional (salva apenas no aparelho) preenchida automaticamente nos modelos.
+- Filtro e ordenação em Vereadores e Deputados Estaduais (Mais votados, Maior patrimônio TSE, A–Z).
+- Exportação de **Infográfico PNG (1080×1350)** e resumo WhatsApp do Diagnóstico da Cidade.
+- Monitoramento das 6 APIs ao vivo no badge de status (Câmara, Senado, IBGE, Banco Central, SIOPS e SIOPE).
+
+### Alterado
+- Substituídos links genéricos restantes em Representantes e Contato por *deep links* diretos.
+
+## [v13]
+### Adicionado
+- Consulta Rápida filtrada na cidade selecionada (CGU, IBGE Cidades, Contratos, Câmara, TCE e MP).
+- Ementa oficial e links diretos do projeto votado nas Votações do Plenário da Câmara.
+- Tradução prática do Diagnóstico e do Termômetro Econômico (BCB) para impacto no dia a dia + botões 1-clique "Cobrar via LAI".
+- Metas de Qualidade ampliadas para 12 garantias legais.
+- Layout simétrico no Menu Inicial e barra inferior com 5 atalhos diretos.
+
+## [v12]
+### Adicionado
+- Base `data/eleitos/<UF>.json` expandida com votos exatos (2024), número na urna, badge de Reeleição e links diretos para redes sociais oficiais.
+- Links diretos para perfis exatos no TSE (`divulgacandcontas`), Câmara (`/verba-gabinete`, `/biografia`) e Senado (`/materias`, `/votacoes`, `/transparencia`).
+
+## [v11]
+### Adicionado
+- Guia interativo **Entenda o Jogo Político** em 4 abas (Municipal, Estadual, União, Tradutor & Debates) integrado à Busca Global.
+
+## [v10]
+### Adicionado
+- Novas categorias em Direitos (**Polícia & Justiça** e **LGPD & Golpes**), Escada de Efetividade e 4 novos modelos (Nome sujo, ANEEL, ANAC/ANTT, LGPD).
+- Novos guias e modelos em Convivência (Condomínio, Audiência Pública, Abaixo-Assinado, Vazamento/Obra, Pet).
+- Guia de Estágio (Lei 11.788), PNAES, Meia-Entrada/ID Jovem e Checklist de Fiscalização em Educação.
+- Primeiros Socorros Rápidos, Farmácia Popular e Guia Anti-Golpes 2026 em Cuidados.
+- Mural com formatos Quadrado (1080×1080) e Stories (1080×1920), 3 temas e conversão direta em cobrança.
+- Calculadoras offline de Conta de Luz (kWh) e Parcelado vs. À Vista (taxa mensal Price).
+
+## [v9]
+### Adicionado
+- Últimas Votações Nominais da Câmara ao vivo com filtro por UF.
+- Comissões ao vivo para Deputados Federais e Senadores.
+- Raio-X da Câmara Municipal (cadeiras por partido e Top 5 patrimônios).
+- Módulo **Calculadoras Cidadãs** (Rescisão CLT, Imposto & Comparador, SVA).
+- Lista de Universidades Públicas e IFs por estado (`data/ies-uf.json`).
+
+## [v8]
+### Adicionado
+- Gastos de Deputados Federais agrupados por mês (2024–2026) com gráfico clicável.
+- Patrimônio declarado, ocupação e escolaridade no Raio-X de +70 mil eleitos do TSE.
+- Semáforo visual no Diagnóstico + detalhamento de SIOPS (Saúde) e SIOPE (FUNDEB 70%).
+- Busca global por nome de político e card Consulta Rápida da Cidade.
+
+## [v7.4]
+### Adicionado
+- Eleitos de 2026 (Governadores, Vices e Dep. Estaduais) em `data/eleitos/<UF>.json`.
+- 5.598 CNPJs oficiais (`data/siconfi-entes.json`) e 30 partidos (`data/partidos-tse.json`).
+- 8 novos indicadores do IBGE no Diagnóstico (Água Censo 2022, IDEB, Salário Médio, Mortalidade Infantil).
+
+### Corrigido
+- Auditoria de 170 URLs e correção de links quebrados (MPT, TCE-MT, TCE-RS, Governo AC, Defensorias).
+
+## [v7.3]
+### Corrigido
+- Fallback automático para GitHub Pages ao abrir via `.zip` (`file://`), evitando bloqueio CORS.
+
+## [v7.2]
+### Adicionado
+- Base estática do TSE (`data/eleitos/<UF>.json`), diretório de órgãos (`data/orgaos-uf.json`) e APIs ao vivo SIOPS e SIOPE.
+
+## [v7]
+### Adicionado
+- Portal modular com Menu Inicial, Busca Rápida e módulos de Direitos, Convivência, Educação, Cuidados e Mural (com Card PNG).
+
+## [v1] – [v6]
+- Evolução inicial do app de fiscalização política (representantes federais, diagnóstico IBGE/BCB, e-mail em lote em CCO, cobranças LAI/Ouvidoria e metas de qualidade).
