@@ -6,6 +6,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#0284c7">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230284c7'/%3E%3Ctext x='50' y='66' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='900'%3EBR%3C/text%3E%3C/svg%3E">
+    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Cidad%C3%A3o%20BR%22%2C%22short_name%22%3A%22Cidad%C3%A3o%20BR%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f172a%22%2C%22theme_color%22%3A%22%230284c7%22%2C%22start_url%22%3A%22.%2Findex.html%22%7D">
     <title>Cidadão BR — Portal de Cidadania Ativa</title>
     <style>
         :root {
@@ -166,6 +168,12 @@
         body.dark .sem-chip.alert { background: #450a0a; color: #fca5a5; border-color: #991b1b; }
         .month-row { cursor: pointer; padding: 6px 8px; border-radius: 8px; transition: background 0.12s; }
         .month-row:hover { background: var(--accent-soft); }
+        .toast { position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%) translateY(20px); background: #0f172a; color: #fff; padding: 9px 16px; border-radius: 99px; font-size: 12.5px; font-weight: 700; box-shadow: 0 6px 18px rgba(0,0,0,0.28); opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 300; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
+        body.dark .toast { background: #38bdf8; color: #0f172a; }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .onboard-hint { border: 1.5px dashed var(--accent); background: var(--accent-soft); color: var(--accent-text); padding: 9px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; margin-top: 8px; display: none; }
+        .prog-bg { height: 7px; border-radius: 99px; background: var(--border); overflow: hidden; margin: 6px 0 4px 0; }
+        .prog-fill { height: 100%; border-radius: 99px; transition: width 0.25s; }
     </style>
 </head>
 <body>
@@ -188,6 +196,7 @@
             <select id="gUf" style="margin-bottom:0; flex:0.42;" aria-label="Seu Estado"><option value="">UF</option></select>
             <select id="gMun" style="margin-bottom:0; flex:1;" aria-label="Seu Município"><option value="">Selecione sua cidade</option></select>
         </div>
+        <div id="onboardHint" class="onboard-hint">👆 Passo 1: escolha seu <strong>Estado (UF)</strong> e <strong>Cidade</strong> acima para destravar Prefeito, Vereadores, Diagnóstico e canais diretos.</div>
     </div>
 
     <!-- ==================== MÓDULO 0: MENU INICIAL (HUB) ==================== -->
@@ -225,8 +234,8 @@
             <button class="hub-card" onclick="openModule('politica')">
                 <span class="hub-icon">🏛️</span>
                 <span class="hub-title">Política & Poder</span>
-                <span class="hub-desc">Representantes ao vivo, diagnóstico IBGE/BCB, e-mail em lote e LAI/MP.</span>
-                <span class="hub-tag">4 APIs ao vivo</span>
+                <span class="hub-desc">Prefeito, Vereadores, Congresso, diagnóstico da cidade e cobrança LAI.</span>
+                <span class="hub-tag">6 APIs + Base TSE</span>
             </button>
             <button class="hub-card" onclick="openModule('direitos')">
                 <span class="hub-icon">⚖️</span>
@@ -260,20 +269,29 @@
             </button>
         </div>
 
-        <div class="hub-grid" style="margin-bottom:0;">
+        <div class="hub-grid">
             <button class="hub-card" onclick="openModule('calc')">
                 <span class="hub-icon">🧮</span>
                 <span class="hub-title">Calculadoras</span>
                 <span class="hub-desc">Rescisão CLT, Imposto, SVA, Conta de Luz e Juros de Parcela.</span>
                 <span class="hub-tag">5 offline</span>
             </button>
-            <button class="hub-card" onclick="openProtocolos()">
+            <button class="hub-card" onclick="openModule('protocolos')">
                 <span class="hub-icon">📋</span>
                 <span class="hub-title">Meus Protocolos</span>
                 <span class="hub-desc" id="hubProtSummary">Acompanhe seus prazos de LAI, Ouvidoria, Anatel e Procon.</span>
                 <span class="hub-tag" id="hubProtTag">Prazos & .ics</span>
             </button>
         </div>
+
+        <details style="margin-bottom:12px;">
+            <summary>✍️ Minha Assinatura Rápida (opcional — preenche todos os modelos)</summary>
+            <div class="body">
+                <div class="subtitle" style="margin-top:0;">Salvo apenas neste aparelho. Preenche automaticamente seu nome e contato no final dos pedidos de LAI, Ouvidoria, Procon, Anatel e Educação.</div>
+                <input type="text" id="sigNome" placeholder="Seu nome completo" oninput="saveSignature()">
+                <input type="text" id="sigContato" placeholder="Seu e-mail, telefone ou CPF (opcional)" style="margin-bottom:0;" oninput="saveSignature()">
+            </div>
+        </details>
     </div>
 
     <!-- ==================== MÓDULO 1: POLÍTICA (ORIGINAL COMPLETO) ==================== -->
@@ -440,13 +458,12 @@ Nome, cidade e UF:</textarea>
         </div>
 
         <div class="card">
-            <h2>Meus contatos e prazos <span class="badge" id="cobCount">0</span></h2>
-            <div class="subtitle">Salvo apenas neste celular. Marque quando protocolar para contar o prazo legal e baixar o lembrete para sua agenda.</div>
-            <div id="minhasCobBox">Nenhuma cobrança salva ainda.</div>
-            <div class="btn-wrap" style="margin-top:10px;">
-                <button class="outline" onclick="exportarCobs()">Exportar backup (.json)</button>
-                <button class="outline" onclick="$('impFile').click()">Importar backup</button>
-                <input type="file" id="impFile" accept="application/json,.json" style="display:none;" onchange="importarCobs(this)">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <div>
+                    <h2 style="margin:0;">📋 Meus Protocolos e Prazos <span class="badge" id="cobCount">0</span></h2>
+                    <div class="subtitle" style="margin:4px 0 0 0;">Todos os seus pedidos (Política, Direitos e Educação) ficam centralizados na tela de Protocolos.</div>
+                </div>
+                <button class="outline" style="width:auto; margin:0; padding:8px 12px; font-size:12px;" onclick="openModule('protocolos')">Gerenciar ›</button>
             </div>
         </div>
     </div>
@@ -924,7 +941,29 @@ Nome, cidade e UF:</textarea>
         </div>
     </div>
 
+    <!-- ==================== MÓDULO 8: MEUS PROTOCOLOS E PRAZOS ==================== -->
+    <div id="mod-protocolos" class="module-view">
+        <div class="card">
+            <h2>📋 Meus Protocolos e Prazos <span class="badge" id="protModCount">0</span></h2>
+            <div class="subtitle">Central única dos seus pedidos de LAI (20+10d), Ouvidoria/Anatel/Procon (30d) e Educação. Tudo salvo apenas no seu aparelho.</div>
+            <div class="pill-row" id="protFilterRow">
+                <button class="pill-btn active" onclick="setProtFilter('todos', this)">Todos</button>
+                <button class="pill-btn" onclick="setProtFilter('abertos', this)">⏳ Em aberto</button>
+                <button class="pill-btn" onclick="setProtFilter('vencidos', this)">🚨 Vencidos</button>
+                <button class="pill-btn" onclick="setProtFilter('ok', this)">✓ Respondidos</button>
+            </div>
+            <div id="minhasCobBox">Nenhuma cobrança salva ainda.</div>
+            <div class="btn-wrap" style="margin-top:12px;">
+                <button class="outline" onclick="exportarTudo()">💾 Exportar Backup Completo (.json)</button>
+                <button class="outline" onclick="$('impFile').click()">📂 Importar Backup</button>
+                <input type="file" id="impFile" accept="application/json,.json" style="display:none;" onchange="importarCobs(this)">
+            </div>
+        </div>
+    </div>
+
 </div>
+
+<div id="appToast" class="toast" role="status" aria-live="polite"></div>
 
 <!-- MODAL UNIVERSAL -->
 <div class="modal-overlay" id="appModal" onclick="closeModal()">
@@ -1003,9 +1042,45 @@ const UFS = 'AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR R
 const apiHealth = {
     camara: { nome: 'Câmara dos Deputados', status: 'carregando', detalhe: 'Consultando...' },
     senado: { nome: 'Senado Federal', status: 'carregando', detalhe: 'Consultando...' },
-    ibge:   { nome: 'IBGE (Localidades/Dados)', status: 'carregando', detalhe: 'Consultando...' },
-    bcb:    { nome: 'Banco Central (SGS)', status: 'carregando', detalhe: 'Consultando...' }
+    ibge:   { nome: 'IBGE (Localidades/Censo)', status: 'carregando', detalhe: 'Consultando...' },
+    bcb:    { nome: 'Banco Central (SGS)', status: 'carregando', detalhe: 'Consultando...' },
+    siops:  { nome: 'SIOPS (Min. da Saúde — 15%)', status: 'ok', detalhe: 'Consultado ao escolher cidade' },
+    siope:  { nome: 'SIOPE (FNDE Educação — 25%)', status: 'ok', detalhe: 'Consultado ao escolher cidade' }
 };
+
+let toastTimer = null;
+function showToast(msg) {
+    const el = $('appToast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+}
+
+function getSignatureLine(includeDoc = true) {
+    const n = (lsGet('cid_sig_nome', '') || '').trim();
+    const c = (lsGet('cid_sig_contato', '') || '').trim();
+    const uf = $('gUf')?.value || '', mun = $('gMun')?.value || '';
+    const loc = mun && uf ? `${mun}/${uf}` : uf;
+    if (!n && !c) return includeDoc ? 'Nome, CPF e contato:' : 'Nome e contato:';
+    return [n, loc, c].filter(Boolean).join(' • ');
+}
+
+function saveSignature() {
+    lsSet('cid_sig_nome', ($('sigNome')?.value || '').trim());
+    lsSet('cid_sig_contato', ($('sigContato')?.value || '').trim());
+    montaCobranca();
+    montaDireito();
+    montaEducacao();
+}
+
+function updateOnboardHint() {
+    const hint = $('onboardHint');
+    if (!hint) return;
+    const hasBoth = Boolean($('gUf')?.value && $('gMun')?.value);
+    hint.style.display = hasBoth ? 'none' : 'block';
+}
 
 // Tema
 if (lsGet('cid_theme') === 'dark') document.body.classList.add('dark');
@@ -1022,11 +1097,22 @@ const MOD_TITLES = {
     educacao: '🎓 Educação',
     cuidados: '🏥 Cuidados',
     mural: '📢 Mural Público',
-    calc: '🧮 Calculadoras'
+    calc: '🧮 Calculadoras',
+    protocolos: '📋 Meus Protocolos'
 };
 let currentModule = 'home';
+let suppressHistory = false;
 
-function openModule(mod) {
+function openModalUI() {
+    const m = $('appModal');
+    const wasOpen = m.classList.contains('open');
+    m.classList.add('open');
+    if (!wasOpen && !suppressHistory) {
+        try { history.pushState({ mod: currentModule, modal: true }, '', '#' + currentModule); } catch (_) {}
+    }
+}
+
+function openModule(mod, fromPop = false) {
     currentModule = MOD_TITLES[mod] ? mod : 'home';
     document.querySelectorAll('.module-view').forEach(el => el.classList.remove('active'));
     const target = $('mod-' + currentModule);
@@ -1048,14 +1134,20 @@ function openModule(mod) {
     if (currentModule === 'convivencia') montaConvivencia();
     if (currentModule === 'educacao') { renderEduLinks(); montaEducacao(); }
     if (currentModule === 'mural') renderMural();
-    if (currentModule === 'calc') { calcClt(); calcImp(); calcSva(); }
+    if (currentModule === 'calc') { calcClt(); calcImp(); calcSva(); calcLuz(); calcParc(); }
+    if (currentModule === 'protocolos') renderMinhasCob();
+
+    if (!fromPop && !suppressHistory) {
+        const targetHash = currentModule === 'home' ? '#home' : '#' + currentModule;
+        if (location.hash !== targetHash) {
+            try { history.pushState({ mod: currentModule, modal: false }, '', targetHash); } catch (_) {}
+        }
+    }
     window.scrollTo(0, 0);
 }
 
 function openProtocolos() {
-    openModule('politica');
-    switchTab('cobrar', document.querySelectorAll('#nav-politica .nav-btn')[2]);
-    setTimeout(() => $('minhasCobBox')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+    openModule('protocolos');
 }
 
 function switchTab(name, btn) {
@@ -1066,8 +1158,25 @@ function switchTab(name, btn) {
     window.scrollTo(0, 0);
 }
 
-function closeModal() { modalSeq++; $('appModal').classList.remove('open'); }
+function closeModal(fromPop = false) {
+    const wasOpen = $('appModal').classList.contains('open');
+    modalSeq++;
+    $('appModal').classList.remove('open');
+    if (wasOpen && !fromPop && history.state?.modal) {
+        try { history.back(); } catch (_) {}
+    }
+}
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+window.addEventListener('popstate', e => {
+    suppressHistory = true;
+    if ($('appModal').classList.contains('open')) {
+        closeModal(true);
+    }
+    const hashMod = (location.hash || '#home').replace(/^#/, '');
+    const nextMod = e.state?.mod || (MOD_TITLES[hashMod] ? hashMod : 'home');
+    if (nextMod !== currentModule) openModule(nextMod, true);
+    suppressHistory = false;
+});
 
 // Avatar com fallback automático para iniciais
 function avatarHtml(url, nome) {
@@ -1092,12 +1201,13 @@ function atualizarBadgeApis() {
     const caches = items.filter(x => x.status === 'cache').length;
     const erros = items.filter(x => x.status === 'erro').length;
 
+    const totalApis = items.length;
     if (carregando && oks === 0 && erros === 0) {
         st.textContent = 'Carregando...';
         st.style.background = 'var(--accent-soft)';
         st.style.color = 'var(--accent-text)';
     } else if (erros === 0 && caches === 0 && !carregando) {
-        st.textContent = 'APIs Online (4/4)';
+        st.textContent = `APIs Online (${totalApis}/${totalApis})`;
         st.style.background = '#dcfce7';
         st.style.color = '#166534';
     } else if (erros === items.length) {
@@ -1105,7 +1215,7 @@ function atualizarBadgeApis() {
         st.style.background = '#fee2e2';
         st.style.color = '#991b1b';
     } else {
-        st.textContent = erros ? `APIs: ${oks + caches}/4` : `APIs: ${oks}/4 + cache`;
+        st.textContent = erros ? `APIs: ${oks + caches}/${totalApis}` : `APIs: ${oks}/${totalApis} + cache`;
         st.style.background = '#fef3c7';
         st.style.color = '#92400e';
     }
@@ -1125,7 +1235,7 @@ function openApiStatusModal() {
     $('modalBody').innerHTML = Object.values(apiHealth).map(a =>
         `<div class="expense-row"><div><strong>${icon(a.status)} ${esc(a.nome)}</strong><br><span style="color:var(--muted)">${esc(a.detalhe)}</span></div></div>`
     ).join('') + `<button style="margin-top:10px;" onclick="recarregarApis(this)">Recarregar APIs com falha</button>`;
-    $('appModal').classList.add('open');
+    openModalUI();
 }
 
 async function recarregarApis(btn) {
@@ -1143,8 +1253,12 @@ async function recarregarApis(btn) {
 // ==================== 2. INICIALIZAÇÃO ====================
 async function init() {
     $('lMeuEmail').value = lsGet('cid_meu_email', '');
+    if ($('sigNome')) $('sigNome').value = lsGet('cid_sig_nome', '');
+    if ($('sigContato')) $('sigContato').value = lsGet('cid_sig_contato', '');
     renderMinhasCob();
     montaCobranca();
+    montaDireito();
+    montaEducacao();
 
     let siglas = UFS;
     try {
@@ -1250,6 +1364,7 @@ async function onUfChange(restoring) {
     $('gMun').length = 1;
     munMap = {};
     if (uf) {
+        getTseUf(uf); // Pré-carrega base TSE para busca instantânea no Menu Inicial
         try {
             const res = await fetch(`https://servicodados.ibge.gov.br/api/v1/localidades/estados/${uf}/municipios`);
             if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -1271,6 +1386,7 @@ async function onUfChange(restoring) {
 }
 
 async function onMunChange() {
+    updateOnboardHint();
     const uf = $('gUf').value, mun = $('gMun').value;
     renderLocalRepBox(uf, mun);
     await loadCityDiagnosis(uf, mun);
@@ -1349,12 +1465,65 @@ async function getTseUf(uf) {
     return null;
 }
 
+let verSortMode = 'votos', depEstSortMode = 'nome';
+let lastLocalList = { ver: [], dep: [], uf: '', mun: '', anoDep: 2026 };
+
+function renderVerItems() {
+    const box = $('verItemsBox');
+    if (!box) return;
+    const q = (($('searchVer')?.value) || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    let arr = lastLocalList.ver.map((v, i) => ({ v, posVoto: i + 1 }));
+    if (q) arr = arr.filter(({ v }) => norm(v[0] + ' ' + v[1] + ' ' + (v[2] || '')).includes(q));
+    if (verSortMode === 'bens') arr.sort((a, b) => (Number(b.v[4]) || 0) - (Number(a.v[4]) || 0));
+    else if (verSortMode === 'nome') arr.sort((a, b) => String(a.v[0]).localeCompare(String(b.v[0]), 'pt-BR'));
+
+    const { mun, uf } = lastLocalList;
+    box.innerHTML = arr.length ? arr.map(({ v, posVoto }) => `<div class="expense-row" style="cursor:pointer;" onclick="openLocalEleito('Vereador(a)', ${esc(JSON.stringify(v))}, '${esc(mun)}/${esc(uf)}', '${esc(uf)}', 2024)">
+        <div>
+            <strong>${posVoto}º ${esc(v[0])}</strong>${v[7] ? ' <span class="badge" style="font-size:9px; padding:1px 5px;">Reeleito</span>' : ''}
+            <br><span style="color:var(--muted); font-size:11px;">${v[5] ? Number(v[5]).toLocaleString('pt-BR') + ' votos • ' : ''}${v[4] ? 'Patrimônio: ' + fmtCompact(v[4]) : 'Sem bens decl.'}${v[2] ? ' • ' + esc(v[2]) : ''}</span>
+        </div>
+        <strong style="color:var(--accent); white-space:nowrap;">${esc(v[1])} ›</strong>
+    </div>`).join('') : '<div class="subtitle">Nenhum vereador com esse filtro.</div>';
+}
+
+function setVerSort(mode, btn) {
+    verSortMode = mode;
+    btn?.parentElement?.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderVerItems();
+}
+
+function renderDepEstItems() {
+    const box = $('depEstItemsBox');
+    if (!box) return;
+    const q = (($('searchDepEst')?.value) || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    let arr = [...lastLocalList.dep];
+    if (q) arr = arr.filter(dp => norm(dp[0] + ' ' + dp[1] + ' ' + (dp[2] || '')).includes(q));
+    if (depEstSortMode === 'bens') arr.sort((a, b) => (Number(b[4]) || 0) - (Number(a[4]) || 0));
+    else arr.sort((a, b) => String(a[0]).localeCompare(String(b[0]), 'pt-BR'));
+
+    const { uf, anoDep } = lastLocalList;
+    box.innerHTML = arr.length ? arr.map(dp => `<div class="expense-row" style="cursor:pointer;" onclick="openLocalEleito('Deputado(a) Estadual/Distrital', ${esc(JSON.stringify(dp))}, '${esc(uf)}', '${esc(uf)}', ${anoDep})">
+        <div><strong>${esc(dp[0])}</strong>${dp[7] ? ' <span class="badge" style="font-size:9px; padding:1px 5px;">Reeleito</span>' : ''}<br><span style="color:var(--muted); font-size:11px;">${dp[4] ? 'Patrimônio: ' + fmtCompact(dp[4]) : 'Sem bens decl.'}${dp[2] ? ' • ' + esc(dp[2]) : ''}</span></div>
+        <strong style="color:var(--accent); white-space:nowrap;">${esc(dp[1])} ›</strong>
+    </div>`).join('') : '<div class="subtitle">Nenhum deputado estadual com esse filtro.</div>';
+}
+
+function setDepEstSort(mode, btn) {
+    depEstSortMode = mode;
+    btn?.parentElement?.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderDepEstItems();
+}
+
 async function renderLocalRepBox(uf, mun) {
     const box = $('localRepBox');
     if (!uf) { box.innerHTML = 'Selecione seu estado e cidade no topo.'; return; }
     const munId = munMap[mun] || '';
-    const qBusca = encodeURIComponent(mun ? `prefeito vereadores ${mun} ${uf}` : `governador deputados estaduais ${uf}`);
-    box.innerHTML = 'Carregando eleitos do TSE (base local) e órgãos oficiais...';
+    box.innerHTML = 'Carregando eleitos do TSE (base local) e canais diretos...';
 
     const [tse, orgaosAll, siconfiAll] = await Promise.all([getTseUf(uf), getOrgaosUf(), getSiconfiEntes()]);
     if ($('gUf').value !== uf || $('gMun').value !== mun) return;
@@ -1364,6 +1533,10 @@ async function renderLocalRepBox(uf, mun) {
     let html = '';
     if (tse) {
         const munData = mun ? tse.mun?.[normMunKey(mun)] : null;
+        const depAtual = tse.depEst26?.length ? tse.depEst26 : (tse.depEst || []);
+        const anoEle = tse.gov26 ? 2026 : 2022;
+        lastLocalList = { ver: munData?.v || [], dep: depAtual, uf, mun, anoDep: anoEle };
+
         if (mun && munData) {
             const p = munData.p;
             const vp = munData.vp;
@@ -1382,26 +1555,24 @@ async function renderLocalRepBox(uf, mun) {
             </div>`;
             if (munData.v?.length) {
                 html += `<details style="margin-bottom:8px;">
-                    <summary>Vereadores eleitos de ${esc(mun)} (${munData.v.length}) — ordem por votos</summary>
+                    <summary>Vereadores eleitos de ${esc(mun)} (${munData.v.length}) — filtrar/ordenar</summary>
                     <div class="body">
-                        ${munData.v.map((v, vi) => `<div class="expense-row" style="cursor:pointer;" onclick="openLocalEleito('Vereador(a)', ${esc(JSON.stringify(v))}, '${esc(mun)}/${esc(uf)}', '${esc(uf)}', 2024)">
-                            <div>
-                                <strong>${vi + 1}º ${esc(v[0])}</strong>${v[7] ? ' <span class="badge" style="font-size:9px; padding:1px 5px;">Reeleito</span>' : ''}
-                                <br><span style="color:var(--muted); font-size:11px;">${v[5] ? Number(v[5]).toLocaleString('pt-BR') + ' votos • ' : ''}${v[4] ? fmtCompact(v[4]) + ' • ' : ''}${esc(v[2] || '')}</span>
-                            </div>
-                            <strong style="color:var(--accent); white-space:nowrap;">${esc(v[1])} ›</strong>
-                        </div>`).join('')}
+                        <input type="text" id="searchVer" placeholder="Filtrar vereador por nome, partido ou profissão..." oninput="renderVerItems()">
+                        <div class="pill-row">
+                            <button class="pill-btn ${verSortMode === 'votos' ? 'active' : ''}" onclick="setVerSort('votos', this)">🗳️ Mais votados</button>
+                            <button class="pill-btn ${verSortMode === 'bens' ? 'active' : ''}" onclick="setVerSort('bens', this)">💰 Maior patrimônio</button>
+                            <button class="pill-btn ${verSortMode === 'nome' ? 'active' : ''}" onclick="setVerSort('nome', this)">🔤 A–Z</button>
+                        </div>
+                        <div id="verItemsBox"></div>
                     </div>
                 </details>`;
             }
         } else if (mun) {
-            html += `<div style="margin-bottom:8px;"><strong>${esc(mun)}/${esc(uf)}:</strong> dados municipais não encontrados na base TSE (consulte o link do TSE abaixo).</div>`;
+            html += `<div style="margin-bottom:8px;"><strong>${esc(mun)}/${esc(uf)}:</strong> dados municipais não encontrados na base TSE.</div>`;
         }
 
         const govAtual = tse.gov26 || tse.gov;
         const viceAtual = tse.gov26 ? tse.vice26 : tse.vice;
-        const depAtual = tse.depEst26?.length ? tse.depEst26 : tse.depEst;
-        const anoEle = tse.gov26 ? 2026 : 2022;
         const anoGov = tse.gov26 ? 'TSE 2026 — mandato 2027–2030' : 'TSE 2022';
 
         if (govAtual) {
@@ -1422,10 +1593,12 @@ async function renderLocalRepBox(uf, mun) {
             html += `<details style="margin-bottom:8px;">
                 <summary>Deputados Estaduais/Distritais de ${esc(uf)} (${depAtual.length} — ${anoEle})</summary>
                 <div class="body">
-                    ${depAtual.map(dp => `<div class="expense-row" style="cursor:pointer;" onclick="openLocalEleito('Deputado(a) Estadual/Distrital', ${esc(JSON.stringify(dp))}, '${esc(uf)}', '${esc(uf)}', ${anoEle})">
-                        <div><strong>${esc(dp[0])}</strong>${dp[7] ? ' <span class="badge" style="font-size:9px; padding:1px 5px;">Reeleito</span>' : ''}${dp[2] ? `<br><span style="color:var(--muted); font-size:11px;">${esc(dp[2])}${dp[4] ? ' • ' + fmtCompact(dp[4]) : ''}</span>` : ''}</div>
-                        <strong style="color:var(--accent); white-space:nowrap;">${esc(dp[1])} ›</strong>
-                    </div>`).join('')}
+                    <input type="text" id="searchDepEst" placeholder="Filtrar dep. estadual por nome, partido ou profissão..." oninput="renderDepEstItems()">
+                    <div class="pill-row">
+                        <button class="pill-btn ${depEstSortMode === 'nome' ? 'active' : ''}" onclick="setDepEstSort('nome', this)">🔤 A–Z</button>
+                        <button class="pill-btn ${depEstSortMode === 'bens' ? 'active' : ''}" onclick="setDepEstSort('bens', this)">💰 Maior patrimônio</button>
+                    </div>
+                    <div id="depEstItemsBox"></div>
                 </div>
             </details>`;
         }
@@ -1433,17 +1606,24 @@ async function renderLocalRepBox(uf, mun) {
         html += `<strong>${mun ? `${esc(mun)}/${esc(uf)}` : esc(uf)}:</strong> base local do TSE indisponível.<br>`;
     }
 
-    html += `<div class="btn-wrap">
-        ${org.gov ? lk(`Governo ${uf}`, org.gov) : ''}
-        ${org.al ? lk(`Assembleia ${uf}`, org.al) : ''}
-        ${org.tce ? lk(`TCE-${uf}`, org.tce) : ''}
-        ${org.mp ? lk(`MP-${uf}`, org.mp) : ''}
-        ${org.def ? lk(`Defensoria ${uf}`, org.def) : ''}
-        ${lk('Eleitos no TSE', 'https://divulgacandcontas.tse.jus.br/divulga/#/')}
-        ${munId ? lk('Verbas Federais (CGU)', `https://portaldatransparencia.gov.br/localidades/${munId}`) : ''}
-        ${lk('Contatos locais', `https://www.google.com/search?q=${qBusca}`)}
-    </div>`;
+    const tceHost = hostOf(org.tce), mpHost = hostOf(org.mp), alHost = hostOf(org.al);
+    const deepLinks = mun ? [
+        munId ? lk(`💰 Verbas Federais (${mun})`, `https://portaldatransparencia.gov.br/localidades/${munId}`) : '',
+        lk(`📑 Transparência ${mun}`, `https://www.google.com/search?q=${encodeURIComponent(`"portal da transparencia" "${mun}" "${uf}"`)}`),
+        lk(`🏛️ Câmara de ${mun}`, `https://www.google.com/search?q=${encodeURIComponent(`camara municipal "${mun}" "${uf}" vereadores sessoes`)}`),
+        tceHost ? lk(`⚖️ ${mun} no TCE-${uf}`, `https://www.google.com/search?q=${encodeURIComponent(`site:${tceHost} "${mun}"`)}`) : '',
+        mpHost ? lk(`🚨 Denunciar no MP-${uf}`, `https://www.google.com/search?q=${encodeURIComponent(`site:${mpHost} ouvidoria denuncia`)}`) : '',
+        alHost ? lk(`🏛️ Deputados na Assembleia-${uf}`, `https://www.google.com/search?q=${encodeURIComponent(`site:${alHost} deputados`)}`) : ''
+    ].filter(Boolean).join('') : [
+        tceHost ? lk(`⚖️ Ouvidoria TCE-${uf}`, `https://www.google.com/search?q=${encodeURIComponent(`site:${tceHost} ouvidoria`)}`) : '',
+        mpHost ? lk(`🚨 Denunciar no MP-${uf}`, `https://www.google.com/search?q=${encodeURIComponent(`site:${mpHost} ouvidoria denuncia`)}`) : '',
+        alHost ? lk(`🏛️ Deputados Assembleia-${uf}`, `https://www.google.com/search?q=${encodeURIComponent(`site:${alHost} deputados`)}`) : ''
+    ].filter(Boolean).join('');
+
+    html += `<div class="btn-wrap">${deepLinks}</div>`;
     box.innerHTML = html;
+    renderVerItems();
+    renderDepEstItems();
     renderHubQuickCity(uf, mun, tse, org, cnpjMun, munId);
     renderCamaraMunicipal(uf, mun, tse);
 }
@@ -1482,7 +1662,7 @@ function renderCamaraMunicipal(uf, mun, tse) {
             </div>`;
         }).join('')}
         ${bensList.length ? `<h3 style="margin-top:12px;">Top 5 maiores patrimônios na Câmara</h3>` + bensList.slice(0, 5).map(v => `
-            <div class="expense-row" style="cursor:pointer;" onclick="openLocalEleito('Vereador(a)', ${esc(JSON.stringify(v))}, '${esc(mun)}/${esc(uf)}', '${esc(uf)}')">
+            <div class="expense-row" style="cursor:pointer;" onclick="openLocalEleito('Vereador(a)', ${esc(JSON.stringify(v))}, '${esc(mun)}/${esc(uf)}', '${esc(uf)}', 2024)">
                 <div><strong>${esc(v[0])}</strong> <span style="color:var(--muted)">(${esc(v[1])})</span></div>
                 <strong style="color:var(--accent)">${fmtCompact(v[4])} ›</strong>
             </div>
@@ -1566,7 +1746,7 @@ function openLocalEleito(cargo, rec, local, uf, anoEle) {
             ${lk('🔍 Processos / Atuação (Google)', `https://www.google.com/search?q=${encodeURIComponent(`"${nome}" ${cargo} ${local}`)}`)}
         </div>
     `;
-    $('appModal').classList.add('open');
+    openModalUI();
 }
 
 async function renderPartidos() {
@@ -1705,7 +1885,7 @@ function openSenador(i) {
         <div id="senComBox" class="subtitle">Consultando comissões...</div>
     `;
     btnContato(x.NomeParlamentar, x.EmailParlamentar);
-    $('appModal').classList.add('open');
+    openModalUI();
     if (c) loadSenComissoes(c, seq);
 }
 
@@ -1746,7 +1926,7 @@ function openDeputado(id) {
         </div>
     `;
     btnContato(d.nome, d.email);
-    $('appModal').classList.add('open');
+    openModalUI();
     loadDepGastos(id);
 }
 
@@ -1802,7 +1982,7 @@ async function openVotacaoVotos(id, desc, dt) {
     $('modalTitle').textContent = `Votação (${dt})`;
     $('modalSub').textContent = desc;
     $('modalBody').innerHTML = 'Buscando projeto votado e votos nominais na Câmara...';
-    $('appModal').classList.add('open');
+    openModalUI();
     try {
         const [detRes, votRes] = await Promise.allSettled([
             fetch(`https://dadosabertos.camara.leg.br/api/v2/votacoes/${encodeURIComponent(id)}`),
@@ -2162,6 +2342,7 @@ async function fetchSiopsSaude(munId) {
             if (i32 && i32.indicador_calculado) {
                 const val = parseNum(i32.indicador_calculado);
                 if (val !== null) {
+                    setApiHealth('siops', 'ok', `${mun6}: ${val.toFixed(1)}% (${ano})`);
                     return {
                         ano: String(ano),
                         val,
@@ -2177,6 +2358,7 @@ async function fetchSiopsSaude(munId) {
             }
         } catch (_) {}
     }
+    setApiHealth('siops', 'cache', 'Sem dado recente p/ esta cidade');
     return null;
 }
 
@@ -2195,10 +2377,14 @@ async function fetchSiopeEduc(uf, munId) {
             if (r11 && r11.VAL_INDI != null) {
                 const num = parseFloat(String(r11.VAL_INDI).replace(',', '.'));
                 const fundeb = r12 && r12.VAL_INDI != null ? parseFloat(String(r12.VAL_INDI).replace(',', '.')) : null;
-                if (Number.isFinite(num)) return { ano: String(ano), val: num, fundeb: Number.isFinite(fundeb) ? fundeb : null };
+                if (Number.isFinite(num)) {
+                    setApiHealth('siope', 'ok', `${mun6}: ${num.toFixed(1)}% (${ano})`);
+                    return { ano: String(ano), val: num, fundeb: Number.isFinite(fundeb) ? fundeb : null };
+                }
             }
         } catch (_) {}
     }
+    setApiHealth('siope', 'cache', 'Sem dado recente p/ esta cidade');
     return null;
 }
 
@@ -2393,6 +2579,10 @@ async function loadCityDiagnosis(uf, mun) {
                 <div class="metric-box"><div class="metric-label">IDEB (Inic. / Finais)</div><div class="metric-value">${idebIni ? idebIni.val : '--'} / ${idebFin ? idebFin.val : '--'}</div><div class="metric-note">${idebIni ? esc(idebIni.ano) : ''}</div></div>
                 <div class="metric-box"><div class="metric-label">Mortalidade Infantil</div><div class="metric-value">${mortInf ? mortInf.val.toLocaleString('pt-BR') : '--'}</div><div class="metric-note">${mortInf ? 'por mil nasc. (' + esc(mortInf.ano) + ')' : ''}</div></div>
             </div>
+            <div class="btn-row" style="margin-bottom:10px;">
+                <button onclick="baixarCardCidade()">🖼️ Baixar Raio-X PNG</button>
+                <button class="wa" onclick="compartilharDiagWa()">📲 Enviar no WhatsApp</button>
+            </div>
             ${insights.join('')}
         `;
 
@@ -2401,6 +2591,118 @@ async function loadCityDiagnosis(uf, mun) {
         if (seq !== diagSeq) return;
         box.innerHTML = '<div class="subtitle">Não foi possível carregar os dados do IBGE para esta cidade.</div>';
     }
+}
+
+function textoResumoCidade() {
+    const v = cityDiag;
+    if (!v || !v.nome) return '';
+    const uf = $('gUf').value, mun = $('gMun').value;
+    const md = tseCache[uf]?.mun?.[normMunKey(mun)];
+    const pref = md?.p ? `${md.p[0]} (${md.p[1]})` : 'N/I';
+    const L = [
+        `📊 *RAIO-X OFICIAL — ${v.nome}*`,
+        `👤 Prefeito(a): ${pref}${md?.v?.length ? ` • ${md.v.length} vereadores` : ''}`,
+        v.pop ? `👥 População (${v.popAno}): ${v.pop.toLocaleString('pt-BR')} hab.` : '',
+        v.pcVal ? `💰 Receita/hab: ${fmtBRL(v.pcVal)} (${v.rec?.ano || ''})` : '',
+        v.saldo != null ? `🏦 Caixa (${v.saldoAno}): ${v.saldo >= 0 ? 'Superávit' : 'Déficit'} de ${fmtCompact(Math.abs(v.saldo))}` : '',
+        v.saudePct != null ? `🏥 Saúde (SIOPS ${v.saudeAno}): ${v.saudePct.toFixed(1)}% (piso 15%)` : '',
+        v.educPct != null ? `🎓 Educação (SIOPE ${v.educAno}): ${v.educPct.toFixed(1)}% (piso 25%)${v.educFundeb != null ? ` • FUNDEB ${v.educFundeb.toFixed(1)}%` : ''}` : '',
+        v.agua != null || v.esg != null ? `🚰 Água: ${v.agua != null ? v.agua.toFixed(1) + '%' : '--'} • Esgoto: ${v.esg != null ? v.esg + '%' : '--'}` : '',
+        v.idebIni || v.idebFin ? `📘 IDEB: ${v.idebIni ? v.idebIni.val : '--'} (inic.) / ${v.idebFin ? v.idebFin.val : '--'} (finais)` : '',
+        `\nFontes: IBGE · SIOPS · SIOPE · TSE\nConsulte sua cidade: https://willehelm213.github.io/cidadao-br/`
+    ];
+    return L.filter(Boolean).join('\n');
+}
+
+function compartilharDiagWa() {
+    const t = textoResumoCidade();
+    if (!t) return;
+    waTexto(t);
+}
+
+function baixarCardCidade() {
+    const v = cityDiag;
+    if (!v || !v.nome) return;
+    const uf = $('gUf').value, mun = $('gMun').value;
+    const md = tseCache[uf]?.mun?.[normMunKey(mun)];
+    const pref = md?.p ? `${md.p[0]} (${md.p[1]})` : '--';
+
+    const W = 1080, H = 1350;
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d');
+
+    const grad = ctx.createLinearGradient(0, 0, W, H);
+    grad.addColorStop(0, '#0f172a');
+    grad.addColorStop(1, '#1e293b');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.fillStyle = '#0284c7';
+    ctx.fillRect(0, 0, W, 22);
+
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = 'bold 30px sans-serif';
+    ctx.fillText('🇧🇷 RAIO-X OFICIAL DA CIDADE  •  CIDADÃO BR', 70, 95);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 58px sans-serif';
+    ctx.fillText(v.nome, 70, 175);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '600 28px sans-serif';
+    ctx.fillText(`Prefeito(a): ${pref}${md?.v?.length ? `  •  ${md.v.length} Vereadores` : ''}`, 70, 225);
+
+    const boxes = [
+        ['POPULAÇÃO (' + (v.popAno || '2022') + ')', v.pop ? v.pop.toLocaleString('pt-BR') + ' hab.' : '--', '#38bdf8'],
+        ['RECEITA / HABITANTE', v.pcVal ? fmtBRL(v.pcVal) : '--', '#38bdf8'],
+        ['CAIXA DA PREFEITURA', v.saldo != null ? (v.saldo >= 0 ? '+ ' : '- ') + fmtCompact(Math.abs(v.saldo)) : '--', v.saldo == null ? '#94a3b8' : (v.saldo >= 0 ? '#4ade80' : '#f87171')],
+        ['PIB PER CAPITA', v.pib ? fmtBRL(v.pib.val) : '--', '#38bdf8'],
+        ['SAÚDE (PISO 15%)', v.saudePct != null ? v.saudePct.toFixed(1) + '%' : '--', v.saudePct == null ? '#94a3b8' : (v.saudePct >= 15 ? '#4ade80' : '#f87171')],
+        ['EDUCAÇÃO (PISO 25%)', v.educPct != null ? v.educPct.toFixed(1) + '%' : '--', v.educPct == null ? '#94a3b8' : (v.educPct >= 25 ? '#4ade80' : '#f87171')],
+        ['FUNDEB PROF. (PISO 70%)', v.educFundeb != null ? v.educFundeb.toFixed(1) + '%' : '--', v.educFundeb == null ? '#94a3b8' : (v.educFundeb >= 70 ? '#4ade80' : '#f87171')],
+        ['IDEB (INIC. / FINAIS)', (v.idebIni ? v.idebIni.val : '--') + '  /  ' + (v.idebFin ? v.idebFin.val : '--'), '#38bdf8'],
+        ['ÁGUA REDE GERAL (99%)', v.agua != null ? v.agua.toFixed(1) + '%' : '--', v.agua == null ? '#94a3b8' : (v.agua >= 95 ? '#4ade80' : '#fbbf24')],
+        ['ESGOTO ADEQUADO (90%)', v.esg != null ? v.esg + '%' : '--', v.esg == null ? '#94a3b8' : (v.esg >= 85 ? '#4ade80' : '#fbbf24')]
+    ];
+
+    boxes.forEach(([lbl, val, col], idx) => {
+        const colIdx = idx % 2, rowIdx = Math.floor(idx / 2);
+        const bx = 70 + colIdx * 485, by = 280 + rowIdx * 175;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.65)';
+        ctx.fillRect(bx, by, 455, 150);
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(bx, by, 455, 150);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = 'bold 21px sans-serif';
+        ctx.fillText(lbl, bx + 24, by + 48);
+
+        ctx.fillStyle = col;
+        ctx.font = '900 42px sans-serif';
+        ctx.fillText(String(val), bx + 24, by + 112);
+    });
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '600 23px sans-serif';
+    ctx.fillText('Fontes oficiais: IBGE • SIOPS (Min. Saúde) • SIOPE (FNDE) • TSE', 70, 1225);
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = 'bold 24px sans-serif';
+    ctx.fillText('willehelm213.github.io/cidadao-br', 70, 1270);
+
+    cv.toBlob(blob => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `raio-x-${ibgeSlug(mun || 'cidade')}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('🖼️ Raio-X PNG da cidade baixado!');
+    }, 'image/png');
 }
 
 $('cmpUf').onchange = async () => {
@@ -2546,13 +2848,14 @@ function montaCobranca() {
 
     $('cQuemBox').innerHTML = `<div class="insight"><strong>Quem executa:</strong> ${Q_ESF[esf].quem}<br><strong>Quem fiscaliza:</strong> ${Q_ESF[esf].fisc}<br>${p.base}</div>`;
 
+    const sig = getSignatureLine(true);
     let txt = '';
     if (tipo === 'lai') {
-        txt = `À autoridade responsável (${Q_ESF[esf].quem}) - ${local},\n\nCom base na Lei de Acesso à Informação (Lei 12.527/2011), solicito os seguintes dados sobre ${p.nome}:\n\n${p.q}${dadosExtra}\n\nPeço resposta em formato digital no prazo legal de até 20 dias (prorrogáveis por mais 10, art. 11).\n\nNome e documento:`;
+        txt = `À autoridade responsável (${Q_ESF[esf].quem}) - ${local},\n\nCom base na Lei de Acesso à Informação (Lei 12.527/2011), solicito os seguintes dados sobre ${p.nome}:\n\n${p.q}${dadosExtra}\n\nPeço resposta em formato digital no prazo legal de até 20 dias (prorrogáveis por mais 10, art. 11).\n\n${sig}`;
     } else if (tipo === 'ouv') {
-        txt = `À Ouvidoria (${Q_ESF[esf].quem}) - ${local},\n\nCom base na Lei 13.460/2017, registro reclamação/pedido de providências sobre ${p.nome}:\n\n${p.q}${dadosExtra}\n\nSituação observada: (descreva aqui)\n\nSolicito resposta conclusiva no prazo legal de 30 dias.\n\nNome e contato:`;
+        txt = `À Ouvidoria (${Q_ESF[esf].quem}) - ${local},\n\nCom base na Lei 13.460/2017, registro reclamação/pedido de providências sobre ${p.nome}:\n\n${p.q}${dadosExtra}\n\nSituação observada: (descreva aqui)\n\nSolicito resposta conclusiva no prazo legal de 30 dias.\n\n${sig}`;
     } else {
-        txt = `Ao Ministério Público / Tribunal de Contas (${Q_ESF[esf].fisc}) - ${local},\n\nApresento notícia de fato sobre ${p.nome} (responsabilidade: ${Q_ESF[esf].quem}), pedindo fiscalização quanto a:\n\n${p.q}${dadosExtra}\n\nFatos/protocolo anterior: (descreva aqui)\n\nNome e contato:`;
+        txt = `Ao Ministério Público / Tribunal de Contas (${Q_ESF[esf].fisc}) - ${local},\n\nApresento notícia de fato sobre ${p.nome} (responsabilidade: ${Q_ESF[esf].quem}), pedindo fiscalização quanto a:\n\n${p.q}${dadosExtra}\n\nFatos/protocolo anterior: (descreva aqui)\n\n${sig}`;
     }
     $('cTxt').value = rascunhos[chaveCob()] ?? txt;
 
@@ -2560,13 +2863,14 @@ function montaCobranca() {
     const canais = [];
     canais.push(lk('Fala.BR (CGU)', 'https://falabr.cgu.gov.br/'));
     if (esf === 'm' && mun && uf) {
-        canais.push(lk(`e-SIC / Ouvidoria ${mun}`, `https://www.google.com/search?q=${encodeURIComponent(`e-SIC ouvidoria prefeitura ${mun} ${uf}`)}`));
+        canais.push(lk(`e-SIC / Ouvidoria ${mun}`, `https://www.google.com/search?q=${encodeURIComponent(`e-SIC ouvidoria prefeitura "${mun}" "${uf}"`)}`));
     }
     if ((esf === 'm' || esf === 'e') && uf) {
         const org = (orgaosUfCache || {})[uf] || {};
-        if (esf === 'e') canais.push(lk(`Governo / Ouvidoria ${uf}`, org.gov || `https://www.google.com/search?q=${encodeURIComponent(`e-SIC ouvidoria governo estado ${uf}`)}`));
-        canais.push(lk(`TCE-${uf}`, org.tce || `https://www.google.com/search?q=${encodeURIComponent(`Tribunal de Contas Estado ${uf} ouvidoria denuncia`)}`));
-        canais.push(lk(`MP-${uf}`, org.mp || `https://www.google.com/search?q=${encodeURIComponent(`Ministério Público ${uf} ouvidoria denuncia`)}`));
+        const tceHost = hostOf(org.tce), mpHost = hostOf(org.mp), govHost = hostOf(org.gov);
+        if (esf === 'e') canais.push(lk(`Ouvidoria / e-SIC ${uf}`, govHost ? `https://www.google.com/search?q=${encodeURIComponent(`site:${govHost} ouvidoria e-sic`)}` : `https://www.google.com/search?q=${encodeURIComponent(`e-SIC ouvidoria governo estado ${uf}`)}`));
+        canais.push(lk(`Denunciar no TCE-${uf}`, tceHost ? `https://www.google.com/search?q=${encodeURIComponent(`site:${tceHost} ouvidoria denuncia`)}` : `https://www.google.com/search?q=${encodeURIComponent(`Tribunal de Contas Estado ${uf} ouvidoria denuncia`)}`));
+        canais.push(lk(`Denunciar no MP-${uf}`, mpHost ? `https://www.google.com/search?q=${encodeURIComponent(`site:${mpHost} ouvidoria denuncia`)}` : `https://www.google.com/search?q=${encodeURIComponent(`Ministério Público ${uf} ouvidoria denuncia`)}`));
     }
     if (esf === 'n') {
         canais.push(lk('MPF (Sala de Atendimento)', 'https://www.mpf.mp.br/mpfservicos'));
@@ -2605,47 +2909,80 @@ function tipoCob(c) {
     return c.tipo || (c.txt.includes('12.527') ? 'lai' : c.txt.includes('13.460') ? 'ouv' : '');
 }
 
+let protFilterMode = 'todos';
+function setProtFilter(mode, btn) {
+    protFilterMode = mode;
+    document.querySelectorAll('#protFilterRow .pill-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderMinhasCob();
+}
+
+function isCobVencida(c) {
+    if (c.ok || !c.envio) return false;
+    const t = tipoCob(c);
+    const p = t === 'lai' ? 20 : t === 'ouv' ? 30 : 0;
+    return p > 0 && Date.now() > (c.envio + p * 864e5);
+}
+
 function renderMinhasCob() {
     const abertas = cobrancas.filter(c => !c.ok).length;
+    const vencidas = cobrancas.filter(isCobVencida).length;
     $('cobCount').textContent = cobrancas.length;
+    if ($('protModCount')) $('protModCount').textContent = cobrancas.length;
     $('cobDot').textContent = abertas;
     $('cobDot').style.display = abertas ? 'inline-block' : 'none';
     if ($('hubProtSummary')) {
         $('hubProtSummary').textContent = cobrancas.length
-            ? `${abertas} protocolo(s) aberto(s) de ${cobrancas.length} salvo(s) neste aparelho.`
-            : 'Acompanhe seus pedidos de LAI, Ouvidoria, Anatel, Procon e Educação.';
+            ? `${abertas} aberto(s)${vencidas ? ` (${vencidas} vencido!)` : ''} de ${cobrancas.length} salvo(s).`
+            : 'Acompanhe seus prazos de LAI, Ouvidoria, Anatel e Procon.';
+    }
+    if ($('hubProtTag')) {
+        $('hubProtTag').textContent = vencidas ? `🚨 ${vencidas} vencido(s)` : (abertas ? `${abertas} em aberto` : 'Prazos & .ics');
     }
 
     const box = $('minhasCobBox');
-    if (!cobrancas.length) { box.innerHTML = '<div class="subtitle">Nenhuma cobrança salva ainda.</div>'; return; }
+    if (!cobrancas.length) { box.innerHTML = '<div class="subtitle">Nenhum protocolo salvo ainda. Gere um pedido em Política, Direitos ou Educação e toque em "Copiar e salvar".</div>'; return; }
 
     const fmtD = t => new Date(t).toLocaleDateString('pt-BR');
     const addD = (t, d) => t + d * 864e5;
+    const filtered = cobrancas.filter(c => {
+        if (protFilterMode === 'abertos') return !c.ok;
+        if (protFilterMode === 'vencidos') return isCobVencida(c);
+        if (protFilterMode === 'ok') return Boolean(c.ok);
+        return true;
+    });
+    if (!filtered.length) { box.innerHTML = '<div class="subtitle">Nenhum protocolo neste filtro.</div>'; return; }
 
-    box.innerHTML = cobrancas.map((c, i) => {
+    box.innerHTML = filtered.map(c => {
+        const i = cobrancas.indexOf(c);
         const tipo = tipoCob(c);
         const isLai = tipo === 'lai';
         const prazo = isLai ? [20, 30] : tipo === 'ouv' ? [30, 60] : null;
-        let st = 'Sem prazo fixo.', cls = '';
+        let st = 'Sem prazo fixo.', cls = '', barHtml = '';
         if (prazo) {
-            if (!c.envio) st = 'Toque em "Enviei hoje" ao protocolar para contar o prazo.';
+            if (!c.envio) st = 'Toque em <strong>"Enviei hoje"</strong> quando protocolar para ativar o cronômetro legal.';
             else {
-                st = `Enviado em ${fmtD(c.envio)} • Prazo: ${fmtD(addD(c.envio, prazo[0]))} (ou ${fmtD(addD(c.envio, prazo[1]))}, se prorrogado).`;
-                if (Date.now() > addD(c.envio, prazo[1])) { st += ' <strong>Prazo vencido!</strong>'; cls = 'alert'; }
-                else if (Date.now() > addD(c.envio, prazo[0])) { st += ' <strong>Prazo inicial vencido!</strong>'; cls = 'warn'; }
+                const decorridos = Math.max(0, Math.floor((Date.now() - c.envio) / 864e5));
+                const restam = prazo[0] - decorridos;
+                const pct = Math.min(100, Math.round((decorridos / prazo[0]) * 100));
+                const barCol = Date.now() > addD(c.envio, prazo[1]) ? 'var(--no)' : Date.now() > addD(c.envio, prazo[0]) ? 'var(--warn)' : 'var(--yes)';
+                barHtml = `<div class="prog-bg"><div class="prog-fill" style="width:${pct}%; background:${barCol};"></div></div>`;
+                st = `Enviado em ${fmtD(c.envio)} • Prazo: <strong>${fmtD(addD(c.envio, prazo[0]))}</strong> (${restam >= 0 ? `faltam ${restam}d` : `atrasado há ${Math.abs(restam)}d`}; limite máx.: ${fmtD(addD(c.envio, prazo[1]))}).`;
+                if (Date.now() > addD(c.envio, prazo[1])) { st += ' <strong>🚨 Prazo máximo estourado! Acione MP/TCE/Recurso.</strong>'; cls = 'alert'; }
+                else if (Date.now() > addD(c.envio, prazo[0])) { st += ' <strong>⚠️ Prazo inicial vencido!</strong>'; cls = 'warn'; }
             }
         }
-        if (c.ok) { st = '✓ Respondida'; cls = 'ok'; }
+        if (c.ok) { st = '✓ Respondida / Resolvida'; cls = 'ok'; barHtml = ''; }
         return `
             <div class="insight ${cls}">
-                <strong>${esc(c.nome)}</strong><br>${st}${c.prot ? `<br><strong>Protocolo:</strong> ${esc(c.prot)}` : ''}
+                <strong>${esc(c.nome)}</strong><br>${st}${barHtml}${c.prot ? `<strong>Protocolo:</strong> <code>${esc(c.prot)}</code>` : ''}
                 <div class="btn-wrap">
-                    ${!c.envio ? `<button onclick="cobAcao(${i},'envio')">Enviei hoje</button>` : ''}
-                    ${c.envio && prazo && !c.ok ? `<button class="outline" onclick="baixarIcs(${i})">📅 Lembrete (.ics)</button>` : ''}
-                    <button class="outline" onclick="cobAcao(${i},'ver')">Ver / Copiar</button>
-                    <button class="outline" onclick="cobAcao(${i},'prot')">Protocolo</button>
+                    ${!c.envio && !c.ok ? `<button onclick="cobAcao(${i},'envio')">Enviei hoje</button>` : ''}
+                    ${c.envio && prazo && !c.ok ? `<button class="outline" onclick="baixarIcs(${i})">📅 Agenda (.ics)</button>` : ''}
+                    <button class="outline" onclick="cobAcao(${i},'ver')">Ver / Editar</button>
+                    <button class="outline" onclick="cobAcao(${i},'prot')">Nº Protocolo</button>
                     ${isLai && !c.ok ? `<button class="warn" onclick="cobAcao(${i},'rec')">Gerar Recurso</button>` : ''}
-                    <button class="outline" onclick="cobAcao(${i},'ok')">${c.ok ? 'Reabrir' : 'Respondida'}</button>
+                    <button class="outline" onclick="cobAcao(${i},'ok')">${c.ok ? 'Reabrir' : '✓ Respondida'}</button>
                     <button class="danger" onclick="cobAcao(${i},'del')">Apagar</button>
                 </div>
             </div>
@@ -2679,7 +3016,7 @@ function cobAcao(i, acao) {
             renderMinhasCob();
             closeModal();
         };
-        $('appModal').classList.add('open');
+        openModalUI();
         return;
     } else if (acao === 'prot') {
         modalSeq++;
@@ -2695,7 +3032,7 @@ function cobAcao(i, acao) {
             renderMinhasCob();
             closeModal();
         };
-        $('appModal').classList.add('open');
+        openModalUI();
         setTimeout(() => $('protIn')?.focus(), 50);
         return;
     } else if (acao === 'ok') {
@@ -2712,7 +3049,7 @@ function cobAcao(i, acao) {
             renderMinhasCob();
             closeModal();
         };
-        $('appModal').classList.add('open');
+        openModalUI();
         return;
     } else if (acao === 'rec') {
         modalSeq++;
@@ -2723,7 +3060,7 @@ function cobAcao(i, acao) {
         $('btnCopRec').onclick = async () => {
             $('btnCopRec').textContent = (await copiar($('recT').value)) ? 'Copiado!' : 'Copie manualmente';
         };
-        $('appModal').classList.add('open');
+        openModalUI();
         return;
     }
     lsSetJSON('cid_cob', cobrancas);
@@ -2784,16 +3121,25 @@ function baixarIcs(i) {
     baixarArquivo(`prazo-${tipo}-${c.data}.ics`, ics, 'text/calendar;charset=utf-8');
 }
 
-function exportarCobs() {
+function exportarTudo() {
     const payload = {
-        app: 'Cidadão BR',
+        app: 'Cidadão BR Backup Completo',
+        versao: 14,
         exportadoEm: new Date().toISOString(),
         uf: lsGet('cid_uf', ''),
         mun: lsGet('cid_mun', ''),
-        cobrancas
+        sigNome: lsGet('cid_sig_nome', ''),
+        sigContato: lsGet('cid_sig_contato', ''),
+        cobrancas,
+        criticas: muralCriticas,
+        cuidados: cuidadosState,
+        eduCheck: eduCheckState
     };
     baixarArquivo(`cidadao-br-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(payload, null, 2), 'application/json');
+    showToast('💾 Backup completo exportado!');
 }
+
+function exportarCobs() { exportarTudo(); }
 
 function importarCobs(input) {
     const file = input.files?.[0];
@@ -2819,20 +3165,39 @@ function importarCobs(input) {
                     novos++;
                 }
             });
+            if (Array.isArray(parsed.criticas)) {
+                parsed.criticas.forEach(cr => {
+                    if (cr && cr.titulo && cr.fato && !muralCriticas.some(x => x.id === cr.id)) muralCriticas.push(cr);
+                });
+                muralCriticas.sort((a, b) => (b.data || 0) - (a.data || 0));
+                lsSetJSON('cid_mural', muralCriticas);
+                renderMural();
+            }
+            if (parsed.cuidados && typeof parsed.cuidados === 'object') {
+                cuidadosState = { ...cuidadosState, ...parsed.cuidados };
+                lsSetJSON('cid_cuidados', cuidadosState);
+                renderCuidadosChecklist();
+            }
+            if (parsed.eduCheck && typeof parsed.eduCheck === 'object') {
+                eduCheckState = { ...eduCheckState, ...parsed.eduCheck };
+                lsSetJSON('cid_edu_check', eduCheckState);
+                renderEduChecklist();
+            }
             cobrancas.sort((a, b) => (b.data || 0) - (a.data || 0));
             lsSetJSON('cid_cob', cobrancas);
             renderMinhasCob();
+            showToast(`📂 Backup importado (${novos} novos protocolos)`);
             modalSeq++;
             $('modalTitle').textContent = 'Backup importado';
             $('modalSub').textContent = '';
             $('modalBody').innerHTML = `<div class="insight ok">${novos} cobrança(s) importada(s) com sucesso.</div>`;
-            $('appModal').classList.add('open');
+            openModalUI();
         } catch (e) {
             modalSeq++;
             $('modalTitle').textContent = 'Erro ao importar';
             $('modalSub').textContent = '';
             $('modalBody').innerHTML = `<div class="insight alert">O arquivo selecionado não é um backup válido do Cidadão BR.</div>`;
-            $('appModal').classList.add('open');
+            openModalUI();
         } finally {
             input.value = '';
         }
@@ -2879,27 +3244,29 @@ function renderGlobalSearch() {
 
     // 1. Buscar políticos (Prefeito, Vereadores, Governador, Dep. Estaduais, Dep. Federais, Senadores)
     const uf = $('gUf').value, mun = $('gMun').value;
+    if (uf && !tseCache[uf]) { getTseUf(uf).then(() => { if ($('globalSearch').value) renderGlobalSearch(); }); }
     const tse = uf ? tseCache[uf] : null;
     if (tse) {
         const md = mun ? tse.mun?.[normMunKey(mun)] : null;
+        const anoGov = tse.gov26 ? 2026 : 2022;
         if (md?.p && hit(md.p[0] + ' ' + md.p[1] + ' prefeito')) {
-            const idx = dynamicSearchActions.push(() => openLocalEleito('Prefeito(a)', md.p, `${mun}/${uf}`, uf)) - 1;
+            const idx = dynamicSearchActions.push(() => openLocalEleito('Prefeito(a)', md.p, `${mun}/${uf}`, uf, 2024)) - 1;
             results.push({ t: `👤 ${md.p[0]} (${md.p[1]})`, d: `Prefeito(a) de ${mun}/${uf} — abrir Raio-X TSE`, dyn: idx });
         }
         (md?.v || []).forEach(v => {
             if (results.length < 6 && hit(v[0] + ' ' + v[1] + ' vereador')) {
-                const idx = dynamicSearchActions.push(() => openLocalEleito('Vereador(a)', v, `${mun}/${uf}`, uf)) - 1;
+                const idx = dynamicSearchActions.push(() => openLocalEleito('Vereador(a)', v, `${mun}/${uf}`, uf, 2024)) - 1;
                 results.push({ t: `👤 ${v[0]} (${v[1]})`, d: `Vereador(a) de ${mun}/${uf} — abrir Raio-X TSE`, dyn: idx });
             }
         });
         const gov = tse.gov26 || tse.gov;
         if (gov && hit(gov[0] + ' ' + gov[1] + ' governador')) {
-            const idx = dynamicSearchActions.push(() => openLocalEleito('Governador(a)', gov, uf, uf)) - 1;
+            const idx = dynamicSearchActions.push(() => openLocalEleito('Governador(a)', gov, uf, uf, anoGov)) - 1;
             results.push({ t: `👤 ${gov[0]} (${gov[1]})`, d: `Governador(a) de ${uf} — abrir Raio-X TSE`, dyn: idx });
         }
         (tse.depEst26 || tse.depEst || []).forEach(dp => {
             if (results.length < 6 && hit(dp[0] + ' ' + dp[1] + ' deputado estadual')) {
-                const idx = dynamicSearchActions.push(() => openLocalEleito('Deputado(a) Estadual', dp, uf, uf)) - 1;
+                const idx = dynamicSearchActions.push(() => openLocalEleito('Deputado(a) Estadual', dp, uf, uf, anoGov)) - 1;
                 results.push({ t: `👤 ${dp[0]} (${dp[1]})`, d: `Dep. Estadual de ${uf} — abrir Raio-X TSE`, dyn: idx });
             }
         });
@@ -3065,7 +3432,7 @@ function montaDireito() {
     const alvo = ($('dirAlvo').value || '').trim();
     const prot = ($('dirProtAnt').value || '').trim();
     $('dirBaseBox').innerHTML = `<div class="insight"><strong>Base legal:</strong> ${esc(m.base)}</div>`;
-    $('dirTxt').value = m.tpl(alvo, prot, local);
+    $('dirTxt').value = m.tpl(alvo, prot, local).replace(/Nome, CPF e contato:|Nome e contato.*$/m, getSignatureLine(true));
     $('dirCanaisBox').innerHTML = m.canais.map(([t, u]) => lk(t, u)).join('');
 }
 
@@ -3273,7 +3640,7 @@ function montaEducacao() {
         estagio: `À Coordenação de Estágios / Empresa Concedente (${inst} — ${local}),\n\nCom base na Lei do Estágio (Lei nº 11.788/2008), registro solicitação de adequação quanto a [carga horária acima de 6h/dia ou 30h/semana / ausência de recesso remunerado de 30 dias / desvio de função sem supervisão].\n\nSolicito regularização formal conforme o Termo de Compromisso de Estágio.`,
         priv: `À Instituição de Ensino ${inst} (${local}) — com cópia ao Procon / MEC,\n\nCom base no Código de Defesa do Consumidor e na Lei 9.870/1999 (art. 6º, que proíbe a retenção de documentos escolares/acadêmicos ou penalidades pedagógicas por inadimplência), solicito a regularização imediata da seguinte situação: [descreva].\n\nAguardo solução em até 5 dias úteis.`
     };
-    $('eduTxt').value = tpls[tipo] || '';
+    $('eduTxt').value = (tpls[tipo] || '') + '\n\n' + getSignatureLine(false);
 }
 
 const EDU_CHECK_LIST = [
@@ -3366,7 +3733,7 @@ function publicarCritica() {
         $('modalTitle').textContent = 'Preencha título e fato';
         $('modalSub').textContent = '';
         $('modalBody').innerHTML = '<div class="insight warn">Escreva pelo menos um <strong>título curto</strong> e o <strong>fato objetivo</strong> antes de salvar.</div>';
-        $('appModal').classList.add('open');
+        openModalUI();
         return;
     }
     const uf = $('gUf').value, mun = $('gMun').value;
@@ -3633,7 +4000,9 @@ montaEducacao();
 renderEduChecklist();
 renderCuidadosChecklist();
 renderMural();
-openModule('home');
+updateOnboardHint();
+const initHash = (location.hash || '').replace(/^#/, '');
+openModule(MOD_TITLES[initHash] ? initHash : 'home', true);
 
 init();
 </script>

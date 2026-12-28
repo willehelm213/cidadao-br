@@ -49,6 +49,14 @@ Portal de cidadania 100% client-side (sem servidor pago e sem chave de API) para
 
 ## Changelog
 
+### v14 — UX Mobile Nativo, Central de Protocolos, Filtro/Ordenação de Vereadores & Infográfico PNG da Cidade
+- **📱 Navegação Mobile Nativa + PWA:** botão/gesto **Voltar** do celular agora fecha modais abertos e retorna ao Menu Inicial sem sair do site (`history.pushState` + URLs com `#modulo`), manifesto PWA + ícone `BR` para instalar na tela inicial, aviso inicial guiado (Passo 1) e notificações *toast*.
+- **📋 Módulo Dedicado `Meus Protocolos e Prazos`:** central própria (separada da aba Política) com **barra visual de contagem regressiva** dos prazos legais (20d LAI / 30d Ouvidoria), filtros (`Todos`, `Em aberto`, `Vencidos`, `Respondidos`) e **Backup Completo unificado** (Protocolos + Mural + Checklists + Assinatura).
+- **✍️ Minha Assinatura Rápida (opcional):** salva nome e contato apenas no aparelho e assina automaticamente todos os modelos de LAI, Ouvidoria, Direitos e Educação.
+- **🗳️ Filtro e Ordenação em Vereadores & Dep. Estaduais:** busca instantânea por nome/partido/profissão e ordenação em 1 toque por **Mais votados**, **Maior patrimônio (TSE)** ou **A–Z**.
+- **🖼️ Infográfico PNG (1080×1350) + Resumo WhatsApp do Diagnóstico da Cidade:** gere um card visual oficial com Prefeito, População, Receita/hab, Caixa, Saúde, Educação, FUNDEB, IDEB, Água e Esgoto para compartilhar em grupos locais.
+- **🔗 100% Deep Links + Status de 6 APIs:** removidos todos os links genéricos restantes em Representantes e Contato; painel de status agora monitora as **6 APIs ao vivo** (Câmara, Senado, IBGE, Banco Central, SIOPS e SIOPE).
+
 ### v13 — Tradução Real (Impacto no Bolso), Deep Links da Cidade, Votações com Projeto & Layout Simétrico
 - **⚡ Consulta Rápida filtrada na SUA cidade:** substituídos links genéricos de home estadual por links diretos/filtrados da cidade selecionada (Verbas Federais CGU da cidade, IBGE Cidades da cidade, Contratos/Licitações, Câmara Municipal, sua cidade dentro do TCE e página de denúncia do MP).
 - **🗳️ Votações da Câmara com o projeto votado:** clicar em qualquer votação agora exibe a **ementa oficial** e links diretos para **ler o projeto na Câmara** e **entender do que se trata**.
