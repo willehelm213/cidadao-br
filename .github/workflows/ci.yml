@@ -120,10 +120,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Instalar editorconfig-checker
+        uses: editorconfig-checker/action-editorconfig-checker@v2
+
       - name: Checar formatação básica (.editorconfig)
-        uses: editorconfig-checker/action-editorconfig-checker@v3
-        with:
-          args: "-exclude data/"
+        run: editorconfig-checker -exclude "^data/"
 
   secret-scan:
     name: Scan de Segredos (Gitleaks)
