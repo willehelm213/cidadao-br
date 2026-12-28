@@ -260,24 +260,19 @@
             </button>
         </div>
 
-        <div class="card" style="padding:12px 14px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                <div>
-                    <strong style="font-size:14px;">🧮 Calculadoras Cidadãs</strong>
-                    <div class="subtitle" style="margin:2px 0 0 0;">Rescisão CLT, Imposto no Bolso vs. Políticos e Prejuízo com SVA.</div>
-                </div>
-                <button class="outline" style="width:auto; margin:0; padding:8px 12px; font-size:12px;" onclick="openModule('calc')">Calcular ›</button>
-            </div>
-        </div>
-
-        <div class="card" style="padding:12px 14px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                <div>
-                    <strong style="font-size:14px;">📋 Meus Protocolos e Prazos</strong>
-                    <div class="subtitle" style="margin:2px 0 0 0;" id="hubProtSummary">Acompanhe seus pedidos de LAI, Ouvidoria, Anatel, Procon e Educação.</div>
-                </div>
-                <button class="outline" style="width:auto; margin:0; padding:8px 12px; font-size:12px;" onclick="openProtocolos()">Abrir</button>
-            </div>
+        <div class="hub-grid" style="margin-bottom:0;">
+            <button class="hub-card" onclick="openModule('calc')">
+                <span class="hub-icon">🧮</span>
+                <span class="hub-title">Calculadoras</span>
+                <span class="hub-desc">Rescisão CLT, Imposto, SVA, Conta de Luz e Juros de Parcela.</span>
+                <span class="hub-tag">5 offline</span>
+            </button>
+            <button class="hub-card" onclick="openProtocolos()">
+                <span class="hub-icon">📋</span>
+                <span class="hub-title">Meus Protocolos</span>
+                <span class="hub-desc" id="hubProtSummary">Acompanhe seus prazos de LAI, Ouvidoria, Anatel e Procon.</span>
+                <span class="hub-tag" id="hubProtTag">Prazos & .ics</span>
+            </button>
         </div>
     </div>
 
@@ -948,6 +943,7 @@ Nome, cidade e UF:</textarea>
     <button class="nav-btn active" id="pnav-home" onclick="openModule('home')"><span class="nav-icon">🏠</span>Início</button>
     <button class="nav-btn" id="pnav-politica" onclick="openModule('politica')"><span class="nav-icon">🏛️</span>Política</button>
     <button class="nav-btn" id="pnav-direitos" onclick="openModule('direitos')"><span class="nav-icon">⚖️</span>Direitos</button>
+    <button class="nav-btn" id="pnav-calc" onclick="openModule('calc')"><span class="nav-icon">🧮</span>Calc</button>
     <button class="nav-btn" id="pnav-mural" onclick="openModule('mural')"><span class="nav-icon">📢</span>Mural<span class="nav-dot" id="muralDot">0</span></button>
 </nav>
 
@@ -1494,6 +1490,10 @@ function renderCamaraMunicipal(uf, mun, tse) {
     `;
 }
 
+function hostOf(u) {
+    try { return new URL(u).hostname; } catch (_) { return ''; }
+}
+
 function renderHubQuickCity(uf, mun, tse, org, cnpjMun, munId) {
     const card = $('hubQuickCityCard');
     if (!card || !uf) { if (card) card.style.display = 'none'; return; }
@@ -1505,13 +1505,24 @@ function renderHubQuickCity(uf, mun, tse, org, cnpjMun, munId) {
     if (munData?.p) lines.push(`<strong>Prefeito(a):</strong> ${esc(munData.p[0])} (${esc(munData.p[1])}) • <strong>${munData.v?.length || 0}</strong> vereadores`);
     if (govAtual) lines.push(`<strong>Governador(a):</strong> ${esc(govAtual[0])} (${esc(govAtual[1])})`);
     if (cnpjMun) lines.push(`<strong>CNPJ Prefeitura:</strong> <code>${esc(cnpjMun)}</code>`);
-    $('hubQuickCityBody').innerHTML = (lines.length ? lines.join('<br>') : 'Selecione sua cidade acima para ver o resumo completo.') +
-        `<div class="btn-wrap" style="margin-top:6px;">
-            ${org.tce ? lk(`TCE-${uf}`, org.tce) : ''}
-            ${org.mp ? lk(`MP-${uf}`, org.mp) : ''}
-            ${org.al ? lk(`Assembleia ${uf}`, org.al) : ''}
-            ${munId ? lk('Verbas CGU', `https://portaldatransparencia.gov.br/localidades/${munId}`) : ''}
-        </div>`;
+
+    const slug = ibgeSlug(mun);
+    const tceHost = hostOf(org.tce);
+    const mpHost = hostOf(org.mp);
+    const cityLinks = mun ? [
+        munId ? lk(`💰 Verbas Federais de ${mun}`, `https://portaldatransparencia.gov.br/localidades/${munId}`) : '',
+        lk(`📊 Painel IBGE de ${mun}`, `https://cidades.ibge.gov.br/brasil/${uf.toLowerCase()}/${slug}/panorama`),
+        lk(`📑 Contratos e Licitações (${mun})`, `https://www.google.com/search?q=${encodeURIComponent(`"portal da transparencia" contratos licitacoes "${mun}" "${uf}"`)}`),
+        lk(`🏛️ Câmara Municipal (${mun})`, `https://www.google.com/search?q=${encodeURIComponent(`camara municipal "${mun}" "${uf}" vereadores sessoes`)}`),
+        tceHost ? lk(`⚖️ ${mun} no TCE-${uf}`, `https://www.google.com/search?q=${encodeURIComponent(`site:${tceHost} "${mun}"`)}`) : '',
+        mpHost ? lk(`🚨 Denunciar no MP-${uf}`, `https://www.google.com/search?q=${encodeURIComponent(`site:${mpHost} ouvidoria denuncia`)}`) : ''
+    ].filter(Boolean).join('') : [
+        tceHost ? lk(`⚖️ Ouvidoria TCE-${uf}`, `https://www.google.com/search?q=${encodeURIComponent(`site:${tceHost} ouvidoria`)}`) : '',
+        mpHost ? lk(`🚨 Denunciar no MP-${uf}`, `https://www.google.com/search?q=${encodeURIComponent(`site:${mpHost} ouvidoria denuncia`)}`) : ''
+    ].filter(Boolean).join('');
+
+    $('hubQuickCityBody').innerHTML = (lines.length ? lines.join('<br>') : 'Selecione sua cidade acima para abrir atalhos filtrados direto na sua cidade.') +
+        `<div class="btn-wrap" style="margin-top:6px;">${cityLinks}</div>`;
 }
 
 function socialLabel(u) {
@@ -1586,16 +1597,21 @@ function ibgeSlug(mun) {
 function renderMetas() {
     const uf = $('gUf').value, mun = $('gMun').value, v = cityDiag;
     const M = [
-        ['Água tratada', '99% até 2033', 'Lei 14.026/2020', 'Previne doenças de veiculação hídrica.', v.agua != null ? `${v.agua.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% com ligação à rede geral (IBGE Censo 2022)` : ''],
-        ['Esgoto coletado e tratado', '90% até 2033', 'Lei 14.026/2020', 'Protege saúde e rios. A lei não exige 100%.', v.esg != null ? `${v.esg}% de esgotamento “adequado” (IBGE ${v.esgAno}). Critério diferente do da lei: só referência.` : ''],
-        ['Escola, 6 a 14 anos', '100%', 'Constituição, art. 208', 'O ensino é obrigatório.', v.esc != null ? `${v.esc}% (IBGE ${v.escAno})` : ''],
-        ['Saúde (gasto mínimo)', 'Município 15%, Estado 12%', 'LC 141/2012', 'Garante financiamento mínimo do SUS. Base: impostos e transferências.', v.saudePct != null ? `${v.saudePct.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% aplicado (SIOPS ${v.saudeAno}) — ${v.saudePct >= 15 ? 'acima do piso' : 'ABAIXO DO PISO!'}` : ''],
-        ['Educação (gasto mínimo)', '25% (União 18%)', 'Constituição, art. 212', 'Garante financiamento do ensino.', v.educPct != null ? `${v.educPct.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% aplicado (SIOPE ${v.educAno}) — ${v.educPct >= 25 ? 'acima do piso' : 'ABAIXO DO PISO!'}` : ''],
-        ['Contas públicas', 'Equilíbrio entre receita e despesa', 'LC 101/2000 (LRF)', 'Déficit repetido gera dívida e corta serviços.', v.saldo != null ? `${v.saldo >= 0 ? 'Superávit' : 'Déficit'} de ${fmtCompact(Math.abs(v.saldo))} (${v.saldoAno})` : ''],
-        ['Inflação (IPCA 12 meses)', '3% (de 1,5% a 4,5%)', 'Meta do Conselho Monetário Nacional', 'Preserva o poder de compra.', $('vIpca').textContent.includes('--') ? '' : $('vIpca').textContent]
+        ['Água tratada (rede geral)', '99% até 2033', 'Lei 14.026/2020', 'Água limpa reduz doenças e internações.', v.agua != null ? `${v.agua.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% com ligação à rede geral (IBGE Censo 2022)` : ''],
+        ['Esgoto coletado e tratado', '90% até 2033', 'Lei 14.026/2020', 'Protege rios, saúde pública e valoriza os bairros.', v.esg != null ? `${v.esg}% de esgotamento “adequado” (IBGE ${v.esgAno}). Critério de referência.` : ''],
+        ['Escola obrigatória (4 a 17 anos)', '100% na escola', 'Constituição, art. 208', 'Vaga em creche/escola pública é direito exigível (inclusive via MP/Defensoria).', v.esc != null ? `${v.esc}% de 6–14 anos (IBGE ${v.escAno})` : ''],
+        ['Saúde (piso constitucional)', 'Município 15% · Estado 12%', 'LC 141/2012', 'Percentual mínimo dos impostos que precisa ir para o SUS.', v.saudePct != null ? `${v.saudePct.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% aplicado (SIOPS ${v.saudeAno}) — ${v.saudePct >= 15 ? 'cumprindo' : 'ABAIXO DO PISO!'}` : ''],
+        ['Educação (piso constitucional)', 'Município/Estado 25% · União 18%', 'Constituição, art. 212', 'Percentual mínimo dos impostos para manter escolas e ensino.', v.educPct != null ? `${v.educPct.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% aplicado (SIOPE ${v.educAno}) — ${v.educPct >= 25 ? 'cumprindo' : 'ABAIXO DO PISO!'}` : ''],
+        ['FUNDEB (salários da educação)', 'Mínimo de 70%', 'EC 108/2020 (Novo FUNDEB)', 'Garante que a maior parte do fundo vá para professores e profissionais da educação.', v.educFundeb != null ? `${v.educFundeb.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% aplicado (SIOPE ${v.educAno}) — ${v.educFundeb >= 70 ? 'cumprindo' : 'ABAIXO DO PISO!'}` : ''],
+        ['Limite de gastos com folha (pessoal)', 'Máx. 54% da RCL (Prefeitura)', 'LRF — LC 101/2000, art. 20', 'Evita que a prefeitura torre todo o orçamento em salários e comissionados e zere investimentos.', 'Consulte o RGF no SICONFI ou TCE'],
+        ['Contas públicas equilibradas', 'Não gastar mais do que arrecada', 'LRF — LC 101/2000', 'Déficit repetido gera dívida, atraso de fornecedor e corte em serviços.', v.saldo != null ? `${v.saldo >= 0 ? 'Superávit' : 'Déficit'} de ${fmtCompact(Math.abs(v.saldo))} (${v.saldoAno})` : ''],
+        ['Transparência em tempo real', 'Contratos, notas e salários online', 'LC 131/2009 e Lei 12.527/2011', 'Todo gasto público deve estar aberto na internet sem exigir cadastro ou justificativa.', 'Se faltar dado no portal, protocole LAI'],
+        ['Prazo obrigatório de resposta', '20d (LAI) · 30d (Ouvidoria)', 'Leis 12.527/2011 e 13.460/2017', 'Órgão público não pode te ignorar — sem resposta cabe recurso (art. 15) e denúncia ao MP/TCE.', 'Acompanhe prazos na aba Contato'],
+        ['Atendimento na Saúde (SUS / Planos)', 'Acesso universal · Prazos ANS', 'Lei 8.080/90 e RN 566/2022 ANS', 'SUS garante atendimento gratuito; planos têm teto de 7d úteis (básica), 14d (especialista) e imediato (urgência).', 'Reclame no 136 (SUS) ou ANS'],
+        ['Inflação (IPCA 12 meses)', '3% (banda de 1,5% a 4,5%)', 'Conselho Monetário Nacional', 'Acima da banda, seu salário perde valor rápido no supermercado e no aluguel.', $('vIpca').textContent.includes('--') ? '' : $('vIpca').textContent]
     ];
     $('metasBox').innerHTML = M.map(([t, m, b, pq, hoje]) =>
-        `<div class="list-item"><strong>${esc(t)}: ${esc(m)}</strong><br>Base: ${esc(b)}. ${esc(pq)}<br><span style="color:var(--accent)">Hoje: ${esc(hoje || 'sem dado no app, consulte os links abaixo')}</span></div>`
+        `<div class="list-item"><strong>${esc(t)}: ${esc(m)}</strong><br><span style="color:var(--muted); font-size:11px;">Base legal: ${esc(b)}</span><br>${esc(pq)}<br><span style="color:var(--accent)"><strong>Hoje:</strong> ${esc(hoje || 'selecione sua cidade no topo ou consulte os links abaixo')}</span></div>`
     ).join('');
     const slug = ibgeSlug(mun);
     const L = [
@@ -1785,15 +1801,39 @@ async function openVotacaoVotos(id, desc, dt) {
     const uf = $('gUf').value;
     $('modalTitle').textContent = `Votação (${dt})`;
     $('modalSub').textContent = desc;
-    $('modalBody').innerHTML = 'Buscando votos nominais na Câmara...';
+    $('modalBody').innerHTML = 'Buscando projeto votado e votos nominais na Câmara...';
     $('appModal').classList.add('open');
     try {
-        const res = await fetch(`https://dadosabertos.camara.leg.br/api/v2/votacoes/${encodeURIComponent(id)}/votos`);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const votos = (await res.json()).dados || [];
+        const [detRes, votRes] = await Promise.allSettled([
+            fetch(`https://dadosabertos.camara.leg.br/api/v2/votacoes/${encodeURIComponent(id)}`),
+            fetch(`https://dadosabertos.camara.leg.br/api/v2/votacoes/${encodeURIComponent(id)}/votos`)
+        ]);
         if (seq !== modalSeq) return;
+
+        let propHtml = '';
+        if (detRes.status === 'fulfilled' && detRes.value.ok) {
+            const det = (await detRes.value.json()).dados || {};
+            const props = [...(det.objetosPossiveis || []), ...(det.proposicoesAfetadas || [])];
+            const seenP = new Set();
+            const uniq = props.filter(p => p?.id && !seenP.has(p.id) && seenP.add(p.id));
+            if (uniq.length) {
+                propHtml = `<div class="insight"><strong>📜 O que estava sendo votado:</strong>` + uniq.slice(0, 3).map(p => {
+                    const ficha = `https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=${encodeURIComponent(p.id)}`;
+                    return `<div style="margin-top:6px;">
+                        <strong>${esc(p.siglaTipo || '')} ${esc(p.numero || '')}/${esc(p.ano || '')}</strong><br>
+                        <span style="color:var(--muted)">${esc(p.ementa || 'Sem ementa detalhada na API.')}</span>
+                        <div class="btn-wrap" style="margin-top:4px;">
+                            ${lk('Ler projeto completo na Câmara', ficha)}
+                            ${lk('Entender no Google', `https://www.google.com/search?q=${encodeURIComponent(`${p.siglaTipo || ''} ${p.numero || ''}/${p.ano || ''} camara dos deputados o que e`)}`)}
+                        </div>
+                    </div>`;
+                }).join('') + `</div>`;
+            }
+        }
+
+        const votos = (votRes.status === 'fulfilled' && votRes.value.ok) ? ((await votRes.value.json()).dados || []) : [];
         if (!votos.length) {
-            $('modalBody').innerHTML = '<div class="insight">Esta foi uma <strong>votação simbólica</strong> (sem registro nominal de voto por deputado).</div>';
+            $('modalBody').innerHTML = propHtml + '<div class="insight warn">Esta foi uma <strong>votação simbólica</strong> (o presidente da Câmara aprovou sem registrar o voto nominal de cada deputado no painel).</div>';
             return;
         }
         const tot = {};
@@ -1806,7 +1846,7 @@ async function openVotacaoVotos(id, desc, dt) {
             if (s.includes('não') || s.includes('nao')) return '<span class="sem-chip alert">🔴 Não</span>';
             return `<span class="sem-chip warn">🟡 ${esc(tv)}</span>`;
         };
-        $('modalBody').innerHTML = `
+        $('modalBody').innerHTML = propHtml + `
             <div class="insight"><strong>Placar Brasil (${votos.length} votos):</strong><br>${resumoBr}</div>
             <h3>${uf ? `Como votou ${uf} (${doUf.length} deputados)` : `Votos registrados (${doUf.length})`}</h3>
             ${doUf.length ? doUf.slice(0, 60).map(v => `
@@ -1818,7 +1858,7 @@ async function openVotacaoVotos(id, desc, dt) {
         `;
     } catch (_) {
         if (seq !== modalSeq) return;
-        $('modalBody').innerHTML = '<div class="subtitle">Erro ao carregar votos nominais.</div>';
+        $('modalBody').innerHTML = '<div class="subtitle">Erro ao carregar detalhes da votação.</div>';
     }
 }
 
@@ -2209,6 +2249,16 @@ async function fetchCityData(munId, uf = '') {
     return { pop, popAno, rec, desp, pib, escPct, esgPct, agua, idebIni, idebFin, mortInf, salMed, ocup, ocupPct, saude, educ };
 }
 
+function cobrarTemaRapido(temaCod) {
+    $('cEsf').value = 'm';
+    $('cTipo').value = 'lai';
+    $('cTema').value = temaCod;
+    montaCobranca();
+    openModule('politica');
+    switchTab('cobrar', document.querySelectorAll('#nav-politica .nav-btn')[2]);
+    setTimeout(() => $('cTxt')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+}
+
 async function loadCityDiagnosis(uf, mun) {
     const box = $('cityDiagBox');
     const seq = ++diagSeq;
@@ -2246,15 +2296,22 @@ async function loadCityDiagnosis(uf, mun) {
                 saude.pessoal != null ? `Pessoal: <strong>${saude.pessoal.toFixed(1)}%</strong>` : '',
                 saude.remedios != null ? `Remédios: <strong>${saude.remedios.toFixed(1)}%</strong>` : '',
                 saude.terceiros != null ? `Terceirizados PJ: <strong>${saude.terceiros.toFixed(1)}%</strong>` : '',
-                saude.invest != null ? `Investimentos: <strong>${saude.invest.toFixed(1)}%</strong>` : ''
+                saude.invest != null ? `Obras/Equip.: <strong>${saude.invest.toFixed(1)}%</strong>` : ''
             ].filter(Boolean).join(' • ');
-            insights.push(`<div class="insight ${ok ? 'ok' : 'alert'}"><strong>Raio-X Saúde (SIOPS ${esc(saude.ano)}):</strong> <strong>${saude.val.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%</strong> aplicado${saude.aplicado ? ` (${fmtCompact(saude.aplicado)})` : ''} — piso legal 15%.${detS ? '<br>' + detS : ''}</div>`);
+            const alertaRem = (saude.remedios != null && saude.remedios < 5) ? ` Atenção: só <strong>${saude.remedios.toFixed(1)}%</strong> foi gasto em remédios${saude.invest != null && saude.invest < 5 ? ` e <strong>${saude.invest.toFixed(1)}%</strong> em obras/equipamentos` : ''}.` : '';
+            const acaoS = ok
+                ? `<strong>Na prática:</strong> A prefeitura cumpre o mínimo de 15% no papel.${alertaRem} Se faltar remédio na UBS ou houver fila de exame, cobre detalhamento dos contratos e estoques via LAI.`
+                : `<strong>ALERTA GRAVE:</strong> A prefeitura gastou ABAIXO do piso legal de 15% (LC 141/2012) — isso é irregularidade denunciável direto ao TCE e ao Ministério Público!`;
+            insights.push(`<div class="insight ${ok ? 'ok' : 'alert'}"><strong>🏥 Saúde (SIOPS ${esc(saude.ano)}): ${saude.val.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%</strong>${saude.aplicado ? ` (${fmtCompact(saude.aplicado)})` : ''}<br>${detS ? detS + '<br>' : ''}${acaoS}<div class="btn-wrap"><button class="outline" onclick="cobrarTemaRapido('s')">📣 Cobrar Saúde via LAI</button></div></div>`);
         }
         if (educ) {
             const ok = educ.val >= 25;
             resumoCob.push(`Educação aplicada (SIOPE ${educ.ano}): ${educ.val.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% (piso 25%)`);
-            const fTxt = educ.fundeb != null ? `<br>FUNDEB na remuneração dos professores: <strong>${educ.fundeb.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%</strong> (piso legal 70% — ${educ.fundeb >= 70 ? 'cumprindo' : 'ABAIXO!'}).` : '';
-            insights.push(`<div class="insight ${ok ? 'ok' : 'alert'}"><strong>Raio-X Educação (SIOPE ${esc(educ.ano)}):</strong> <strong>${educ.val.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%</strong> aplicado em MDE — piso legal 25%.${fTxt}</div>`);
+            const fTxt = educ.fundeb != null ? ` Do FUNDEB, <strong>${educ.fundeb.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%</strong> foi para salários (piso 70%).` : '';
+            const acaoE = ok
+                ? `<strong>Na prática:</strong> Cumpre o piso de 25% no papel.${fTxt} Se faltam vagas em creche, ventilador/ar ou reforma na escola, cobre onde foi investido o restante da verba.`
+                : `<strong>ALERTA GRAVE:</strong> Aplicação ABAIXO dos 25% exigidos pela Constituição (Art. 212) — cabe denúncia imediata ao TCE e MP!`;
+            insights.push(`<div class="insight ${ok ? 'ok' : 'alert'}"><strong>🎓 Educação (SIOPE ${esc(educ.ano)}): ${educ.val.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%</strong><br>${acaoE}<div class="btn-wrap"><button class="outline" onclick="cobrarTemaRapido('d')">📣 Cobrar Educação via LAI</button></div></div>`);
         }
 
         let orcPerCapita = '--', pcVal = null;
@@ -2262,9 +2319,6 @@ async function loadCityDiagnosis(uf, mun) {
             pcVal = rec.val / pop;
             orcPerCapita = fmtBRL(pcVal) + '/hab';
             resumoCob.push(`Receita Bruta (${rec.ano}): ${fmtCompact(rec.val)} (${orcPerCapita})`);
-            const pisoSaude = rec.val * 0.15;
-            const pisoEduc = rec.val * 0.25;
-            insights.push(`<div class="insight"><strong>Referência de Pisos (${esc(rec.ano)}):</strong> Sobre a receita bruta de ${fmtCompact(rec.val)}, 15% (referência Saúde) equivale a ~<strong>${fmtCompact(pisoSaude)}</strong> e 25% (Educação) a ~<strong>${fmtCompact(pisoEduc)}</strong>. <em>(Obs.: o piso legal incide sobre receitas de impostos e transferências; peça o demonstrativo oficial via LAI).</em></div>`);
         }
 
         let saldo = null, saldoAno = '';
@@ -2273,9 +2327,12 @@ async function loadCityDiagnosis(uf, mun) {
                 saldo = rec.val - desp.val;
                 saldoAno = rec.ano;
                 const cls = saldo >= 0 ? 'ok' : 'alert';
-                insights.push(`<div class="insight ${cls}"><strong>Saldo Orçamentário (${esc(rec.ano)}):</strong> ${saldo >= 0 ? 'Superávit' : 'Déficit'} de <strong>${fmtCompact(Math.abs(saldo))}</strong> (Receitas: ${fmtCompact(rec.val)} vs. Despesas: ${fmtCompact(desp.val)}).</div>`);
+                const expSaldo = saldo >= 0
+                    ? `<strong>Na prática:</strong> Entrou <strong>${fmtCompact(Math.abs(saldo))} a mais</strong> do que saiu no ano. Dinheiro em caixa existe — não aceite desculpa genérica de "falta de verba" para buraco, escola ou remédio sem exigir os contratos.`
+                    : `<strong>Na prática:</strong> A prefeitura gastou <strong>${fmtCompact(Math.abs(saldo))} a mais</strong> do que arrecadou — risco de atraso a fornecedores, corte em serviços e aumento de IPTU/taxas.`;
+                insights.push(`<div class="insight ${cls}"><strong>💰 Caixa da Prefeitura (${esc(rec.ano)}):</strong> ${saldo >= 0 ? 'Superávit' : 'Déficit'} de <strong>${fmtCompact(Math.abs(saldo))}</strong> (Receitas: ${fmtCompact(rec.val)} vs. Despesas: ${fmtCompact(desp.val)}).<br>${expSaldo}<div class="btn-wrap"><button class="outline" onclick="cobrarTemaRapido('o')">📣 Cobrar Orçamento/Obras</button></div></div>`);
             } else {
-                insights.push(`<div class="insight"><strong>Orçamento (anos diferentes no IBGE):</strong> Receita (${esc(rec.ano)}): <strong>${fmtCompact(rec.val)}</strong> • Despesa (${esc(desp.ano)}): <strong>${fmtCompact(desp.val)}</strong>. Como os anos não coincidem, o saldo não foi subtraído.</div>`);
+                insights.push(`<div class="insight"><strong>Orçamento (anos diferentes no IBGE):</strong> Receita (${esc(rec.ano)}): <strong>${fmtCompact(rec.val)}</strong> • Despesa (${esc(desp.ano)}): <strong>${fmtCompact(desp.val)}</strong>.</div>`);
             }
         }
 
@@ -2284,9 +2341,9 @@ async function loadCityDiagnosis(uf, mun) {
             const semEsgoto = Math.round(pop * (faltaPct / 100));
             resumoCob.push(`Esgoto adequado: ${esgPct.val}% (${esgPct.ano})`);
             if (faltaPct > 5) {
-                insights.push(`<div class="insight warn"><strong>Alerta de Saneamento:</strong> ${faltaPct.toFixed(1)}% da cidade (~<strong>${semEsgoto.toLocaleString('pt-BR')} moradores</strong>) ainda sem esgotamento sanitário adequado (IBGE ${esc(esgPct.ano)}).</div>`);
+                insights.push(`<div class="insight warn"><strong>🚰 Saneamento (${esc(esgPct.ano)}):</strong> ${faltaPct.toFixed(1)}% da cidade (~<strong>${semEsgoto.toLocaleString('pt-BR')} moradores</strong>) ainda sem esgoto adequado.<br><strong>Impacto:</strong> aumenta doenças, polui córregos e desvaloriza os bairros. Pela Lei 14.026/2020, a cidade precisa chegar a 90% de esgoto e 99% de água até 2033.<div class="btn-wrap"><button class="outline" onclick="cobrarTemaRapido('a')">📣 Cobrar Saneamento via LAI</button></div></div>`);
             } else {
-                insights.push(`<div class="insight ok"><strong>Saneamento:</strong> ${esgPct.val}% de cobertura adequada de esgoto (IBGE ${esc(esgPct.ano)}).</div>`);
+                insights.push(`<div class="insight ok"><strong>🚰 Saneamento:</strong> ${esgPct.val}% de cobertura adequada de esgoto (IBGE ${esc(esgPct.ano)}).</div>`);
             }
         }
         if (escPct) {
@@ -2300,7 +2357,7 @@ async function loadCityDiagnosis(uf, mun) {
             esc: escPct?.val, escAno: escPct?.ano,
             idebIni, idebFin, mortInf, salMed, ocup, ocupPct,
             saudePct: saude?.val, saudeAno: saude?.ano,
-            educPct: educ?.val, educAno: educ?.ano,
+            educPct: educ?.val, educAno: educ?.ano, educFundeb: educ?.fundeb,
             saldo, saldoAno,
             resumo: resumoCob.join('; ')
         };
@@ -2315,7 +2372,17 @@ async function loadCityDiagnosis(uf, mun) {
         if (saldo != null) chips.push(`<span class="sem-chip ${saldo >= 0 ? 'ok' : 'alert'}">${saldo >= 0 ? '🟢 Superávit' : '🔴 Déficit'}</span>`);
 
         box.innerHTML = `
-            ${chips.length ? `<div class="semaforo-row">${chips.join('')}</div>` : ''}
+            ${chips.length ? `<div class="semaforo-row">${chips.join('')}</div>
+            <details style="margin-bottom:10px;">
+                <summary>ℹ️ O que significam essas porcentagens e cores?</summary>
+                <div class="body">
+                    • <strong>Saúde (%):</strong> fatia dos impostos da prefeitura gasta no SUS (piso legal: <strong>15%</strong> — SIOPS).<br>
+                    • <strong>Educação (%):</strong> fatia dos impostos gasta em ensino (piso legal: <strong>25%</strong> — SIOPE).<br>
+                    • <strong>FUNDEB (%):</strong> fatia do fundo gasta com salários de professores/educação (piso legal: <strong>70%</strong>).<br>
+                    • <strong>Água / Esgoto (%):</strong> casas com rede geral de água (meta 99%) e esgoto adequado (meta 90% — IBGE).<br>
+                    • <strong>Superávit / Déficit:</strong> se entrou mais dinheiro do que saiu no ano (Superávit) ou o contrário (Déficit).
+                </div>
+            </details>` : ''}
             <div class="metrics">
                 <div class="metric-box"><div class="metric-label">População (${esc(popAno)})</div><div class="metric-value">${pop ? pop.toLocaleString('pt-BR') : '--'}</div></div>
                 <div class="metric-box"><div class="metric-label">Receita / Habitante</div><div class="metric-value">${orcPerCapita}</div><div class="metric-note">${rec ? 'Base ' + esc(rec.ano) : ''}</div></div>
@@ -2430,13 +2497,22 @@ async function loadEcon() {
 
     const notes = [];
     if (s && i) {
-        const jrNum = (((1 + Number(s.valor) / 100) / (1 + Number(i.valor) / 100)) - 1) * 100;
+        const sVal = Number(s.valor), iVal = Number(i.valor);
+        const jrNum = (((1 + sVal / 100) / (1 + iVal / 100)) - 1) * 100;
         const jrStr = jrNum.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         $('vJuroReal').textContent = jrStr + '%';
-        notes.push(`<div class="insight ${jrNum > 6 ? 'warn' : ''}"><strong>O que isso significa:</strong> Com a Selic em ${Number(s.valor).toLocaleString('pt-BR')}% e o IPCA em ${Number(i.valor).toLocaleString('pt-BR')}%, o juro real exato (equação de Fisher) está em <strong>${jrStr}% ao ano</strong>. Juros reais altos encarecem o crédito e aumentam o custo da dívida pública federal.</div>`);
+        notes.push(`<div class="insight ${sVal >= 11 ? 'warn' : 'ok'}"><strong>💳 Selic (${sVal.toLocaleString('pt-BR')}%) & Juro Real (${jrStr}%):</strong><br><strong>No seu bolso:</strong> Com a Selic ${sVal >= 11 ? 'alta' : 'moderada'}, <strong>financiamento de moto/carro, empréstimo e rotativo do cartão ficam caríssimos</strong> — evite parcelar com juros! Por outro lado, dinheiro guardado em <strong>Tesouro Selic ou CDB 100% CDI</strong> rende muito acima da inflação.</div>`);
+        notes.push(`<div class="insight ${iVal > 4.5 ? 'alert' : ''}"><strong>🛒 Inflação — IPCA (${iVal.toLocaleString('pt-BR')}% em 12 meses):</strong><br><strong>No seu bolso:</strong> Se o seu salário não subiu pelo menos <strong>${iVal.toLocaleString('pt-BR')}%</strong> no último ano, você perdeu poder de compra no mercado e no aluguel. Use esse número para negociar reajuste salarial!</div>`);
+    }
+    if (d) {
+        const dVal = Number(d.valor);
+        notes.push(`<div class="insight"><strong>💵 Dólar (R$ ${dVal.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}):</strong><br><strong>No seu bolso:</strong> Puxa o preço de <strong>combustível, pão/trigo, carne, peças de PC/celular e eletrônicos</strong>. Quando dispara, compras importadas e fretes encarecem em semanas.</div>`);
+    }
+    if (u) {
+        notes.push(`<div class="insight"><strong>💼 Desocupação (${Number(u.valor).toLocaleString('pt-BR')}%):</strong><br><strong>No seu bolso:</strong> Mede o aquecimento do mercado de trabalho — desemprego mais baixo facilita negociar salário ou trocar de emprego; mais alto exige reserva de emergência maior.</div>`);
     }
     if (dv) {
-        notes.push(`<div class="insight"><strong>Dívida Pública:</strong> A Dívida Bruta está em <strong>${Number(dv.valor).toLocaleString('pt-BR')}% do PIB</strong> (${esc(dv.data)}). Quanto maior a dívida somada à Selic, menor o espaço no orçamento federal para investimentos.</div>`);
+        notes.push(`<div class="insight warn"><strong>🏛️ Dívida Pública (${Number(dv.valor).toLocaleString('pt-BR')}% do PIB):</strong><br><strong>Por que importa:</strong> Dívida alta + Selic alta significa que uma fatia gigante do seu imposto vai só para pagar juros da dívida federal, sobrando menos para estradas, saúde e universidades.</div>`);
     }
     $('econInsights').innerHTML = notes.join('');
     renderMetas();

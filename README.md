@@ -49,6 +49,14 @@ Portal de cidadania 100% client-side (sem servidor pago e sem chave de API) para
 
 ## Changelog
 
+### v13 — Tradução Real (Impacto no Bolso), Deep Links da Cidade, Votações com Projeto & Layout Simétrico
+- **⚡ Consulta Rápida filtrada na SUA cidade:** substituídos links genéricos de home estadual por links diretos/filtrados da cidade selecionada (Verbas Federais CGU da cidade, IBGE Cidades da cidade, Contratos/Licitações, Câmara Municipal, sua cidade dentro do TCE e página de denúncia do MP).
+- **🗳️ Votações da Câmara com o projeto votado:** clicar em qualquer votação agora exibe a **ementa oficial** e links diretos para **ler o projeto na Câmara** e **entender do que se trata**.
+- **📊 Diagnóstico traduzido para português prático:** legenda explicando cada chip/porcentagem do semáforo + explicação real do impacto de Saúde (SIOPS), Educação (SIOPE), Superávit/Déficit e Saneamento + botões 1-clique **"Cobrar via LAI"** já pré-preenchidos.
+- **💳 Termômetro Econômico (BCB) traduzido para o bolso:** cada indicador (Selic, IPCA, Dólar, Desocupação, Dívida) agora explica o impacto concreto no dia a dia (financiamento, renda fixa, reajuste salarial, combustível/eletrônicos).
+- **📘 Metas de Qualidade ampliadas (12 garantias legais):** incluindo FUNDEB 70%, teto de folha da LRF (54%), transparência em tempo real (LC 131), prazos LAI/Ouvidoria e prazos SUS/ANS.
+- **📱 Layout simétrico:** Menu Inicial com grid uniforme (Calculadoras e Protocolos lado a lado) e barra inferior com 5 atalhos diretos (`Início`, `Política`, `Direitos`, `Calc`, `Mural`).
+
 ### v12 — Super Raio-X de Vereadores & Links Diretos para o Perfil Exato (Zero Navegação)
 - **Mais dados de Vereadores, Prefeitos, Governadores e Dep. Estaduais (`data/eleitos/<UF>.json` — 11,79 MB):**
   - **Votos exatos recebidos** (`votacao_candidato_munzona_2024`) com **Vereadores ordenados do mais votado para o menos votado**.
