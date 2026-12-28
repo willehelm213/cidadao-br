@@ -48,6 +48,15 @@ Portal de cidadania 100% client-side (sem servidor pago e sem chave de API) para
 
 ## Changelog
 
+### v8 — Gastos por Mês, Raio-X de Eleitos (Patrimônio TSE), Semáforo & Consulta Rápida
+- **Gastos de Deputados Federais por Mês:** seletor de **Ano (`2026`/`2025`/`2024`) + Mês (`Jan..Dez` ou visão anual agrupada por mês)** com gráfico mensal clicável — toque no mês para ver todas as notas fiscais daquele mês.
+- **Raio-X Completo de +70 mil Eleitos (TSE 2024 + 2026):** base `data/eleitos/<UF>.json` turbinada com **Patrimônio Declarado ao TSE (em R\$), Ocupação e Escolaridade** de cada Prefeito, Vice, Vereador, Governador e Deputado Estadual — basta clicar em qualquer nome para abrir o Raio-X e ir direto para cobrança/TCE/MP.
+- **Diagnóstico Turbinado + Semáforo Visual:**
+  - Chips de semáforo (`🟢`/`🟡`/`🔴`) no topo do Diagnóstico para **Saúde 15%**, **Educação 25%**, **FUNDEB 70%**, **Água 99%**, **Esgoto 90%** e **Saldo Orçamentário**.
+  - **Raio-X Saúde (SIOPS):** além do piso de 15%, agora mostra **Gasto/hab**, **% Pessoal**, **% Medicamentos**, **% Terceirizados (PJ)** e **% Investimentos**.
+  - **Raio-X Educação (SIOPE):** além do piso de 25%, agora mostra **% FUNDEB na remuneração dos professores (piso 70%)**.
+- **Consulta Rápida no Menu Inicial:** busca global agora pesquisa **políticos pelo nome** (Prefeito, Vereadores, Governador, Dep. Estaduais, Dep. Federais e Senadores) além de problemas/direitos, e mostra o card **⚡ Consulta Rápida da Cidade** (Prefeito, Governador, CNPJ, TCE, MP, Assembleia e Verbas CGU em 1 toque).
+
 ### v7.4 — Auditoria de Links + Explosão de Dados Oficiais
 - **Links quebrados corrigidos (auditoria de 170 URLs):** MPT (`mpt.mp.br/pgt/servicos/servico-denuncie`), TCE-MT (`tce.mt.gov.br`), TCE-RS (`tcers.tc.br`), Governo AC (`www.ac.gov.br`) e Defensorias de AC, GO e PB.
 - **Eleitos de 2026 (TSE 2026 — mandato 2027–2030):** Governadores, Vices e Deputados Estaduais/Distritais eleitos em 2026 adicionados para todos os 27 estados em `data/eleitos/<UF>.json`.

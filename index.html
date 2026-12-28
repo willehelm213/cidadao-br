@@ -156,6 +156,16 @@
         .check-item { display: flex; align-items: flex-start; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; line-height: 1.4; }
         .check-item:last-child { border-bottom: none; }
         .check-item input[type="checkbox"] { width: 18px; height: 18px; margin: 2px 0 0 0; flex-shrink: 0; accent-color: var(--yes); }
+        .semaforo-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+        .sem-chip { font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface); }
+        .sem-chip.ok { background: #dcfce7; color: #166534; border-color: #86efac; }
+        .sem-chip.warn { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+        .sem-chip.alert { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+        body.dark .sem-chip.ok { background: #052e16; color: #86efac; border-color: #166534; }
+        body.dark .sem-chip.warn { background: #451a03; color: #fcd34d; border-color: #92400e; }
+        body.dark .sem-chip.alert { background: #450a0a; color: #fca5a5; border-color: #991b1b; }
+        .month-row { cursor: pointer; padding: 6px 8px; border-radius: 8px; transition: background 0.12s; }
+        .month-row:hover { background: var(--accent-soft); }
     </style>
 </head>
 <body>
@@ -199,8 +209,16 @@
         </div>
 
         <div class="card" style="padding:12px 14px;">
-            <input type="text" id="globalSearch" style="margin-bottom:0;" placeholder="🔎 Qual problema você quer resolver hoje? (ex: internet, barulho, escola, SUS, prefeito...)" oninput="renderGlobalSearch()">
+            <input type="text" id="globalSearch" style="margin-bottom:0;" placeholder="🔎 Busque um problema OU nome de político (prefeito, vereador, deputado, senador...)" oninput="renderGlobalSearch()">
             <div id="globalSearchResults" style="margin-top:8px; display:none;"></div>
+        </div>
+
+        <div class="card" id="hubQuickCityCard" style="display:none; padding:12px 14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+                <strong style="font-size:14px;" id="hubQuickCityTitle">⚡ Consulta Rápida</strong>
+                <button class="outline" style="width:auto; margin:0; padding:4px 10px; font-size:11px;" onclick="openModule('politica'); switchTab('diag', document.querySelectorAll('#nav-politica .nav-btn')[1]);">Ver Diagnóstico ›</button>
+            </div>
+            <div id="hubQuickCityBody" style="font-size:12px; line-height:1.45;"></div>
         </div>
 
         <div class="hub-grid">
@@ -1166,18 +1184,29 @@ async function renderLocalRepBox(uf, mun) {
     if (tse) {
         const munData = mun ? tse.mun?.[normMunKey(mun)] : null;
         if (mun && munData) {
-            const p = munData.p ? `<strong>${esc(munData.p[0])}</strong> (${esc(munData.p[1])})` : 'Não encontrado';
-            const vp = munData.vp ? ` • Vice: ${esc(munData.vp[0])} (${esc(munData.vp[1])})` : '';
+            const p = munData.p;
+            const vp = munData.vp;
             html += `<div style="margin-bottom:8px;">
-                <strong>🏙️ Prefeitura de ${esc(mun)}/${esc(uf)} (TSE 2024):</strong><br>
-                Prefeito(a): ${p}${vp}
-                ${cnpjMun ? `<br><span style="color:var(--muted)">CNPJ oficial (Tesouro): <code>${esc(cnpjMun)}</code></span>` : ''}
+                <strong>🏙️ Prefeitura de ${esc(mun)}/${esc(uf)} (TSE 2024):</strong>
+                ${cnpjMun ? `<br><span style="color:var(--muted); font-size:11px;">CNPJ oficial (Tesouro): <code>${esc(cnpjMun)}</code></span>` : ''}
+                ${p ? `<div class="person-item" style="padding:7px 0;" onclick="openLocalEleito('Prefeito(a)', ${esc(JSON.stringify(p))}, '${esc(mun)}/${esc(uf)}', '${esc(uf)}')">
+                    <div class="avatar-wrap"><div class="avatar-fallback">${esc(initials(p[0]))}</div></div>
+                    <div class="person-info">
+                        <div class="person-name">${esc(p[0])}</div>
+                        <div class="person-meta">Prefeito(a) • ${esc(p[1])}${p[4] ? ' • Patrimônio: ' + fmtCompact(p[4]) : ''}</div>
+                    </div>
+                    <span style="color:var(--accent); font-size:12px; font-weight:700;">Raio-X ›</span>
+                </div>` : ''}
+                ${vp ? `<div style="font-size:12px; color:var(--muted); margin-top:2px;">Vice: <a href="#" class="inline-link" onclick="event.preventDefault(); openLocalEleito('Vice-Prefeito(a)', ${esc(JSON.stringify(vp))}, '${esc(mun)}/${esc(uf)}', '${esc(uf)}')">${esc(vp[0])} (${esc(vp[1])})</a></div>` : ''}
             </div>`;
             if (munData.v?.length) {
                 html += `<details style="margin-bottom:8px;">
-                    <summary>Vereadores eleitos de ${esc(mun)} (${munData.v.length})</summary>
+                    <summary>Vereadores eleitos de ${esc(mun)} (${munData.v.length}) — toque p/ Raio-X</summary>
                     <div class="body">
-                        ${munData.v.map(([n, pt]) => `<div class="expense-row"><span>${esc(n)}</span><strong>${esc(pt)}</strong></div>`).join('')}
+                        ${munData.v.map(v => `<div class="expense-row" style="cursor:pointer;" onclick="openLocalEleito('Vereador(a)', ${esc(JSON.stringify(v))}, '${esc(mun)}/${esc(uf)}', '${esc(uf)}')">
+                            <div><strong>${esc(v[0])}</strong>${v[2] ? `<br><span style="color:var(--muted); font-size:11px;">${esc(v[2])}${v[4] ? ' • ' + fmtCompact(v[4]) : ''}</span>` : ''}</div>
+                            <strong style="color:var(--accent); white-space:nowrap;">${esc(v[1])} ›</strong>
+                        </div>`).join('')}
                     </div>
                 </details>`;
             }
@@ -1191,22 +1220,32 @@ async function renderLocalRepBox(uf, mun) {
         const anoGov = tse.gov26 ? 'TSE 2026 — mandato 2027–2030' : 'TSE 2022';
 
         if (govAtual) {
-            const vgov = viceAtual ? ` • Vice: ${esc(viceAtual[0])} (${esc(viceAtual[1])})` : '';
             html += `<div style="margin-bottom:8px;">
-                <strong>🏛️ Governo de ${esc(uf)} (${anoGov}):</strong><br>
-                Governador(a): <strong>${esc(govAtual[0])}</strong> (${esc(govAtual[1])})${vgov}
+                <strong>🏛️ Governo de ${esc(uf)} (${anoGov}):</strong>
+                <div class="person-item" style="padding:7px 0;" onclick="openLocalEleito('Governador(a)', ${esc(JSON.stringify(govAtual))}, '${esc(uf)}', '${esc(uf)}')">
+                    <div class="avatar-wrap"><div class="avatar-fallback">${esc(initials(govAtual[0]))}</div></div>
+                    <div class="person-info">
+                        <div class="person-name">${esc(govAtual[0])}</div>
+                        <div class="person-meta">Governador(a) • ${esc(govAtual[1])}${govAtual[4] ? ' • Patrimônio: ' + fmtCompact(govAtual[4]) : ''}</div>
+                    </div>
+                    <span style="color:var(--accent); font-size:12px; font-weight:700;">Raio-X ›</span>
+                </div>
+                ${viceAtual ? `<div style="font-size:12px; color:var(--muted); margin-top:2px;">Vice: <a href="#" class="inline-link" onclick="event.preventDefault(); openLocalEleito('Vice-Governador(a)', ${esc(JSON.stringify(viceAtual))}, '${esc(uf)}', '${esc(uf)}')">${esc(viceAtual[0])} (${esc(viceAtual[1])})</a></div>` : ''}
             </div>`;
         }
         if (depAtual?.length) {
             html += `<details style="margin-bottom:8px;">
                 <summary>Deputados Estaduais/Distritais de ${esc(uf)} (${depAtual.length} — ${tse.depEst26?.length ? '2026' : '2022'})</summary>
                 <div class="body">
-                    ${depAtual.map(([n, pt]) => `<div class="expense-row"><span>${esc(n)}</span><strong>${esc(pt)}</strong></div>`).join('')}
+                    ${depAtual.map(dp => `<div class="expense-row" style="cursor:pointer;" onclick="openLocalEleito('Deputado(a) Estadual/Distrital', ${esc(JSON.stringify(dp))}, '${esc(uf)}', '${esc(uf)}')">
+                        <div><strong>${esc(dp[0])}</strong>${dp[2] ? `<br><span style="color:var(--muted); font-size:11px;">${esc(dp[2])}${dp[4] ? ' • ' + fmtCompact(dp[4]) : ''}</span>` : ''}</div>
+                        <strong style="color:var(--accent); white-space:nowrap;">${esc(dp[1])} ›</strong>
+                    </div>`).join('')}
                 </div>
             </details>`;
         }
     } else {
-        html += `<strong>${mun ? `${esc(mun)}/${esc(uf)}` : esc(uf)}:</strong> base local do TSE indisponível neste modo (abra pelo GitHub Pages ou servidor local).<br>`;
+        html += `<strong>${mun ? `${esc(mun)}/${esc(uf)}` : esc(uf)}:</strong> base local do TSE indisponível.<br>`;
     }
 
     html += `<div class="btn-wrap">
@@ -1220,6 +1259,53 @@ async function renderLocalRepBox(uf, mun) {
         ${lk('Contatos locais', `https://www.google.com/search?q=${qBusca}`)}
     </div>`;
     box.innerHTML = html;
+    renderHubQuickCity(uf, mun, tse, org, cnpjMun, munId);
+}
+
+function renderHubQuickCity(uf, mun, tse, org, cnpjMun, munId) {
+    const card = $('hubQuickCityCard');
+    if (!card || !uf) { if (card) card.style.display = 'none'; return; }
+    card.style.display = 'block';
+    $('hubQuickCityTitle').textContent = `⚡ Consulta Rápida — ${mun ? mun + '/' + uf : uf}`;
+    const munData = mun && tse ? tse.mun?.[normMunKey(mun)] : null;
+    const govAtual = tse ? (tse.gov26 || tse.gov) : null;
+    let lines = [];
+    if (munData?.p) lines.push(`<strong>Prefeito(a):</strong> ${esc(munData.p[0])} (${esc(munData.p[1])}) • <strong>${munData.v?.length || 0}</strong> vereadores`);
+    if (govAtual) lines.push(`<strong>Governador(a):</strong> ${esc(govAtual[0])} (${esc(govAtual[1])})`);
+    if (cnpjMun) lines.push(`<strong>CNPJ Prefeitura:</strong> <code>${esc(cnpjMun)}</code>`);
+    $('hubQuickCityBody').innerHTML = (lines.length ? lines.join('<br>') : 'Selecione sua cidade acima para ver o resumo completo.') +
+        `<div class="btn-wrap" style="margin-top:6px;">
+            ${org.tce ? lk(`TCE-${uf}`, org.tce) : ''}
+            ${org.mp ? lk(`MP-${uf}`, org.mp) : ''}
+            ${org.al ? lk(`Assembleia ${uf}`, org.al) : ''}
+            ${munId ? lk('Verbas CGU', `https://portaldatransparencia.gov.br/localidades/${munId}`) : ''}
+        </div>`;
+}
+
+function openLocalEleito(cargo, rec, local, uf) {
+    if (!rec) return;
+    modalSeq++;
+    const [nome, partido, ocup, edu, bens] = rec;
+    const org = (orgaosUfCache || {})[uf] || {};
+    $('modalTitle').textContent = nome || 'Eleito(a)';
+    $('modalSub').textContent = `${cargo} • ${partido || 'S/P'} • ${local}`;
+    $('modalBody').innerHTML = `
+        <div class="metrics">
+            <div class="metric-box"><div class="metric-label">Partido</div><div class="metric-value">${esc(partido || 'S/P')}</div></div>
+            <div class="metric-box"><div class="metric-label">Patrimônio (TSE)</div><div class="metric-value">${bens ? fmtCompact(bens) : 'Não declarado'}</div><div class="metric-note">${bens ? fmtBRL(bens) : ''}</div></div>
+            <div class="metric-box"><div class="metric-label">Ocupação (TSE)</div><div class="metric-value" style="font-size:13px;">${esc(ocup || 'N/I')}</div></div>
+            <div class="metric-box"><div class="metric-label">Escolaridade</div><div class="metric-value" style="font-size:13px;">${esc(edu || 'N/I')}</div></div>
+        </div>
+        <div class="insight">Dados oficiais da candidatura declarada ao TSE. Use os canais abaixo para acompanhar projetos, contratos, votações ou protocolar cobrança formal:</div>
+        <div class="btn-wrap">
+            <button onclick="closeModal(); openModule('politica'); switchTab('cobrar', document.querySelectorAll('#nav-politica .nav-btn')[2]);">📣 Cobrar via LAI / Ouvidoria</button>
+            ${org.tce ? lk(`Fiscalizar no TCE-${uf}`, org.tce) : ''}
+            ${org.mp ? lk(`Denunciar no MP-${uf}`, org.mp) : ''}
+            ${org.al ? lk(`Assembleia ${uf}`, org.al) : ''}
+            ${lk('Buscar atuação/notícias', `https://www.google.com/search?q=${encodeURIComponent(`${nome} ${cargo} ${local}`)}`)}
+        </div>
+    `;
+    $('appModal').classList.add('open');
 }
 
 async function renderPartidos() {
@@ -1364,19 +1450,80 @@ function openDeputado(id) {
     loadDepGastos(id);
 }
 
-async function loadDepGastos(id) {
+const MESES_PT = ['', 'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+
+async function loadDepGastos(id, anoSel, mesSel) {
     const seq = ++modalSeq;
     ['stG', 'stP'].forEach(x => $(x)?.classList.toggle('active', x === 'stG'));
-    $('depMBody').innerHTML = 'Consultando cota parlamentar na Câmara...';
+    const curYear = new Date().getFullYear();
+    const ano = Number(anoSel) || curYear;
+    const mes = Number(mesSel) || 0;
+
+    const filterHtml = `
+        <div class="btn-row" style="margin-bottom:8px;">
+            <select id="depAnoSel" style="margin:0; flex:0.45;" onchange="loadDepGastos(${id}, this.value, $('depMesSel').value)">
+                ${[curYear, curYear - 1, curYear - 2].map(y => `<option value="${y}" ${y === ano ? 'selected' : ''}>${y}</option>`).join('')}
+            </select>
+            <select id="depMesSel" style="margin:0; flex:1;" onchange="loadDepGastos(${id}, $('depAnoSel').value, this.value)">
+                <option value="0" ${mes === 0 ? 'selected' : ''}>Todos os meses (resumo mensal)</option>
+                ${MESES_PT.slice(1).map((m, idx) => `<option value="${idx + 1}" ${mes === idx + 1 ? 'selected' : ''}>${m}</option>`).join('')}
+            </select>
+        </div>
+        <div id="depGastosContent">Consultando cota parlamentar (${mes ? MESES_PT[mes] + '/' : ''}${ano})...</div>
+    `;
+    $('depMBody').innerHTML = filterHtml;
+
     try {
-        const res = await fetch(`https://dadosabertos.camara.leg.br/api/v2/deputados/${id}/despesas?itens=60&ordem=DESC&ordenarPor=dataDocumento`);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const j = await res.json();
-        if (seq !== modalSeq) return;
-        const list = j.dados || [];
-        if (!list.length) { $('depMBody').innerHTML = '<div class="subtitle">Nenhuma despesa recente encontrada.</div>'; return; }
+        let list = [];
+        const baseQ = `https://dadosabertos.camara.leg.br/api/v2/deputados/${id}/despesas?ano=${ano}${mes ? `&mes=${mes}` : ''}&itens=100&ordem=DESC&ordenarPor=mes`;
+        // Busca até 3 páginas (300 lançamentos) quando for visão anual para somar todos os meses com precisão
+        const maxPages = mes ? 2 : 4;
+        for (let pg = 1; pg <= maxPages; pg++) {
+            const res = await fetch(`${baseQ}&pagina=${pg}`);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const j = await res.json();
+            if (seq !== modalSeq) return;
+            const d = j.dados || [];
+            list.push(...d);
+            if (d.length < 100) break;
+        }
+
+        const box = $('depGastosContent');
+        if (!list.length) {
+            box.innerHTML = `<div class="subtitle">Nenhuma despesa registrada em ${mes ? MESES_PT[mes] + '/' : ''}${ano}. Tente outro mês ou ano acima.</div>`;
+            return;
+        }
 
         const total = list.reduce((a, x) => a + (Number(x.valorLiquido) || 0), 0);
+
+        // Agrupamento por mês (quando visão anual)
+        let mensalHtml = '';
+        if (!mes) {
+            const porMes = {};
+            list.forEach(e => {
+                const m = Number(e.mes) || 0;
+                if (!m) return;
+                porMes[m] = (porMes[m] || 0) + (Number(e.valorLiquido) || 0);
+            });
+            const mesesOrd = Object.entries(porMes).sort((a, b) => Number(b[0]) - Number(a[0]));
+            const maxVal = Math.max(...mesesOrd.map(([, v]) => v), 1);
+            mensalHtml = `
+                <div class="insight">
+                    <strong>Total em ${ano} (${list.length} notas):</strong> ${fmtBRL(total)}
+                    <div class="subtitle" style="margin:4px 0 6px 0;">Toque em um mês para ver as notas fiscais daquele mês:</div>
+                    ${mesesOrd.map(([m, val]) => {
+                        const pct = Math.max(3, Math.round((val / maxVal) * 100));
+                        return `<div class="month-row" onclick="loadDepGastos(${id}, ${ano}, ${m})">
+                            <div style="display:flex; justify-content:space-between; gap:8px; font-size:12px;">
+                                <strong>${MESES_PT[Number(m)]}/${ano}</strong><strong>${fmtBRL(val)} ›</strong>
+                            </div>
+                            <div class="cat-bar-bg"><div class="cat-bar-fill" style="width:${pct}%"></div></div>
+                        </div>`;
+                    }).join('')}
+                </div>
+            `;
+        }
+
         const porCat = {};
         list.forEach(e => {
             const k = e.tipoDespesa || 'Outros';
@@ -1384,9 +1531,9 @@ async function loadDepGastos(id) {
         });
         const topCats = Object.entries(porCat).sort((a, b) => b[1] - a[1]);
 
-        const resumoHtml = `
+        const catHtml = `
             <div class="insight">
-                <strong>Resumo dos últimos ${list.length} lançamentos:</strong> ${fmtBRL(total)}
+                <strong>${mes ? `Total em ${MESES_PT[mes]}/${ano} (${list.length} notas):` : 'Principais categorias no ano:'}</strong> ${mes ? fmtBRL(total) : ''}
                 ${topCats.slice(0, 5).map(([cat, val]) => {
                     const pct = total > 0 ? Math.max(2, Math.round((val / total) * 100)) : 0;
                     return `<div style="margin-top:6px;">
@@ -1399,7 +1546,7 @@ async function loadDepGastos(id) {
             </div>
         `;
 
-        const itensHtml = list.slice(0, 20).map(e => {
+        const itensHtml = mes ? ('<h3>Notas de ' + MESES_PT[mes] + '/' + ano + '</h3>' + list.map(e => {
             const docUrl = safeUrl(e.urlDocumento);
             return `<div class="expense-row">
                 <div>
@@ -1409,12 +1556,12 @@ async function loadDepGastos(id) {
                 </div>
                 <div style="font-weight:700; white-space:nowrap">${fmtBRL(e.valorLiquido)}</div>
             </div>`;
-        }).join('');
+        }).join('')) : '';
 
-        $('depMBody').innerHTML = resumoHtml + '<h3>Últimos 20 lançamentos</h3>' + itensHtml;
+        box.innerHTML = mensalHtml + catHtml + itensHtml;
     } catch (e) {
         if (seq !== modalSeq) return;
-        $('depMBody').innerHTML = '<div class="subtitle">Erro ao consultar a Câmara.</div>';
+        $('depMBody').innerHTML = filterHtml + '<div class="subtitle">Erro ao consultar a Câmara.</div>';
     }
 }
 
@@ -1589,15 +1736,32 @@ function ultimoIBGE(obj) {
 async function fetchSiopsSaude(munId) {
     const mun6 = String(munId || '').slice(0, 6);
     if (mun6.length !== 6) return null;
+    const parseNum = s => {
+        const n = parseFloat(String(s || '').replace(/[^\d,.-]/g, '').replace(',', '.'));
+        return Number.isFinite(n) ? n : null;
+    };
     for (const ano of [2025, 2024]) {
         try {
             const r = await fetch(`https://siops-consulta-publica-api.saude.gov.br/v1/indicador/municipal/${mun6}/${ano}/2`);
             if (!r.ok) continue;
             const arr = await r.json();
-            const ind = (arr || []).find(x => String(x.numero_indicador) === '3.2');
-            if (ind && ind.indicador_calculado) {
-                const num = parseFloat(String(ind.indicador_calculado).replace(/[^\d,.-]/g, '').replace(',', '.'));
-                if (Number.isFinite(num)) return { ano: String(ano), val: num, aplicado: Number(ind.numerador) || null };
+            const get = num => (arr || []).find(x => String(x.numero_indicador) === num);
+            const i32 = get('3.2');
+            if (i32 && i32.indicador_calculado) {
+                const val = parseNum(i32.indicador_calculado);
+                if (val !== null) {
+                    return {
+                        ano: String(ano),
+                        val,
+                        aplicado: Number(i32.numerador) || null,
+                        perCapita: parseNum(get('2.1')?.indicador_calculado),
+                        pessoal: parseNum(get('2.2')?.indicador_calculado),
+                        remedios: parseNum(get('2.3')?.indicador_calculado),
+                        terceiros: parseNum(get('2.4')?.indicador_calculado),
+                        invest: parseNum(get('2.5')?.indicador_calculado),
+                        transf: parseNum(get('3.1')?.indicador_calculado)
+                    };
+                }
             }
         } catch (_) {}
     }
@@ -1609,14 +1773,17 @@ async function fetchSiopeEduc(uf, munId) {
     if (!uf || mun6.length !== 6) return null;
     for (const ano of [2025, 2024]) {
         try {
-            const url = `https://www.fnde.gov.br/olinda-ide/servico/DADOS_ABERTOS_SIOPE/versao/v1/odata/Indicadores_Siope(Ano_Consulta=${ano},Num_Peri=6,Sig_UF='${encodeURIComponent(uf)}')?$filter=COD_MUNI%20eq%20${mun6}%20and%20COD_EXIB%20eq%20'1.1'&$format=json`;
+            const url = `https://www.fnde.gov.br/olinda-ide/servico/DADOS_ABERTOS_SIOPE/versao/v1/odata/Indicadores_Siope(Ano_Consulta=${ano},Num_Peri=6,Sig_UF='${encodeURIComponent(uf)}')?$filter=COD_MUNI%20eq%20${mun6}%20and%20(COD_EXIB%20eq%20'1.1'%20or%20COD_EXIB%20eq%20'1.2')&$format=json`;
             const r = await fetch(url);
             if (!r.ok) continue;
             const j = await r.json();
-            const row = (j?.value || [])[0];
-            if (row && row.VAL_INDI != null) {
-                const num = parseFloat(String(row.VAL_INDI).replace(',', '.'));
-                if (Number.isFinite(num)) return { ano: String(ano), val: num };
+            const rows = j?.value || [];
+            const r11 = rows.find(x => x.COD_EXIB === '1.1');
+            const r12 = rows.find(x => x.COD_EXIB === '1.2');
+            if (r11 && r11.VAL_INDI != null) {
+                const num = parseFloat(String(r11.VAL_INDI).replace(',', '.'));
+                const fundeb = r12 && r12.VAL_INDI != null ? parseFloat(String(r12.VAL_INDI).replace(',', '.')) : null;
+                if (Number.isFinite(num)) return { ano: String(ano), val: num, fundeb: Number.isFinite(fundeb) ? fundeb : null };
             }
         } catch (_) {}
     }
@@ -1702,12 +1869,20 @@ async function loadCityDiagnosis(uf, mun) {
         if (saude) {
             const ok = saude.val >= 15;
             resumoCob.push(`Saúde aplicada (SIOPS ${saude.ano}): ${saude.val.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% (piso 15%)`);
-            insights.push(`<div class="insight ${ok ? 'ok' : 'alert'}"><strong>Piso Constitucional de Saúde (SIOPS ${esc(saude.ano)}):</strong> <strong>${saude.val.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%</strong> aplicado${saude.aplicado ? ` (${fmtCompact(saude.aplicado)})` : ''} — mínimo legal de 15% (LC 141/2012).</div>`);
+            const detS = [
+                saude.perCapita != null ? `Gasto/hab: <strong>${fmtBRL(saude.perCapita)}</strong>` : '',
+                saude.pessoal != null ? `Pessoal: <strong>${saude.pessoal.toFixed(1)}%</strong>` : '',
+                saude.remedios != null ? `Remédios: <strong>${saude.remedios.toFixed(1)}%</strong>` : '',
+                saude.terceiros != null ? `Terceirizados PJ: <strong>${saude.terceiros.toFixed(1)}%</strong>` : '',
+                saude.invest != null ? `Investimentos: <strong>${saude.invest.toFixed(1)}%</strong>` : ''
+            ].filter(Boolean).join(' • ');
+            insights.push(`<div class="insight ${ok ? 'ok' : 'alert'}"><strong>Raio-X Saúde (SIOPS ${esc(saude.ano)}):</strong> <strong>${saude.val.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%</strong> aplicado${saude.aplicado ? ` (${fmtCompact(saude.aplicado)})` : ''} — piso legal 15%.${detS ? '<br>' + detS : ''}</div>`);
         }
         if (educ) {
             const ok = educ.val >= 25;
             resumoCob.push(`Educação aplicada (SIOPE ${educ.ano}): ${educ.val.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% (piso 25%)`);
-            insights.push(`<div class="insight ${ok ? 'ok' : 'alert'}"><strong>Piso Constitucional de Educação (SIOPE ${esc(educ.ano)}):</strong> <strong>${educ.val.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%</strong> aplicado — mínimo legal de 25% (Art. 212 CF).</div>`);
+            const fTxt = educ.fundeb != null ? `<br>FUNDEB na remuneração dos professores: <strong>${educ.fundeb.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%</strong> (piso legal 70% — ${educ.fundeb >= 70 ? 'cumprindo' : 'ABAIXO!'}).` : '';
+            insights.push(`<div class="insight ${ok ? 'ok' : 'alert'}"><strong>Raio-X Educação (SIOPE ${esc(educ.ano)}):</strong> <strong>${educ.val.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%</strong> aplicado em MDE — piso legal 25%.${fTxt}</div>`);
         }
 
         let orcPerCapita = '--', pcVal = null;
@@ -1759,7 +1934,16 @@ async function loadCityDiagnosis(uf, mun) {
         };
         renderMetas();
 
+        const chips = [];
+        if (saude) chips.push(`<span class="sem-chip ${saude.val >= 15 ? 'ok' : 'alert'}">${saude.val >= 15 ? '🟢' : '🔴'} Saúde ${saude.val.toFixed(1)}%</span>`);
+        if (educ) chips.push(`<span class="sem-chip ${educ.val >= 25 ? 'ok' : 'alert'}">${educ.val >= 25 ? '🟢' : '🔴'} Educação ${educ.val.toFixed(1)}%</span>`);
+        if (educ?.fundeb != null) chips.push(`<span class="sem-chip ${educ.fundeb >= 70 ? 'ok' : 'alert'}">${educ.fundeb >= 70 ? '🟢' : '🔴'} FUNDEB ${educ.fundeb.toFixed(1)}%</span>`);
+        if (agua != null) chips.push(`<span class="sem-chip ${agua >= 95 ? 'ok' : agua >= 80 ? 'warn' : 'alert'}">${agua >= 95 ? '🟢' : agua >= 80 ? '🟡' : '🔴'} Água ${agua.toFixed(0)}%</span>`);
+        if (esgPct) chips.push(`<span class="sem-chip ${esgPct.val >= 85 ? 'ok' : esgPct.val >= 60 ? 'warn' : 'alert'}">${esgPct.val >= 85 ? '🟢' : esgPct.val >= 60 ? '🟡' : '🔴'} Esgoto ${esgPct.val.toFixed(0)}%</span>`);
+        if (saldo != null) chips.push(`<span class="sem-chip ${saldo >= 0 ? 'ok' : 'alert'}">${saldo >= 0 ? '🟢 Superávit' : '🔴 Déficit'}</span>`);
+
         box.innerHTML = `
+            ${chips.length ? `<div class="semaforo-row">${chips.join('')}</div>` : ''}
             <div class="metrics">
                 <div class="metric-box"><div class="metric-label">População (${esc(popAno)})</div><div class="metric-value">${pop ? pop.toLocaleString('pt-BR') : '--'}</div></div>
                 <div class="metric-box"><div class="metric-label">Receita / Habitante</div><div class="metric-value">${orcPerCapita}</div><div class="metric-note">${rec ? 'Base ' + esc(rec.ano) : ''}</div></div>
@@ -2225,26 +2409,84 @@ const SEARCH_INDEX = [
     { k: 'critica denuncia publicar mural card imagem instagram whatsapp reclamar cidade', t: 'Publicar crítica regional (Mural + Card PNG)', d: 'Estruture fatos e gere imagem/texto para divulgar', go: () => openModule('mural') }
 ];
 
+let dynamicSearchActions = [];
+
 function renderGlobalSearch() {
     const q = ($('globalSearch').value || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
     const box = $('globalSearchResults');
     if (!q) { box.style.display = 'none'; box.innerHTML = ''; return; }
     const termos = q.split(/\s+/).filter(Boolean);
-    const matches = SEARCH_INDEX.filter(item => {
-        const hay = (item.k + ' ' + item.t + ' ' + item.d).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-        return termos.every(t => hay.includes(t));
+    const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const hit = hay => termos.every(t => norm(hay).includes(t));
+
+    dynamicSearchActions = [];
+    const results = [];
+
+    // 1. Buscar políticos (Prefeito, Vereadores, Governador, Dep. Estaduais, Dep. Federais, Senadores)
+    const uf = $('gUf').value, mun = $('gMun').value;
+    const tse = uf ? tseCache[uf] : null;
+    if (tse) {
+        const md = mun ? tse.mun?.[normMunKey(mun)] : null;
+        if (md?.p && hit(md.p[0] + ' ' + md.p[1] + ' prefeito')) {
+            const idx = dynamicSearchActions.push(() => openLocalEleito('Prefeito(a)', md.p, `${mun}/${uf}`, uf)) - 1;
+            results.push({ t: `👤 ${md.p[0]} (${md.p[1]})`, d: `Prefeito(a) de ${mun}/${uf} — abrir Raio-X TSE`, dyn: idx });
+        }
+        (md?.v || []).forEach(v => {
+            if (results.length < 6 && hit(v[0] + ' ' + v[1] + ' vereador')) {
+                const idx = dynamicSearchActions.push(() => openLocalEleito('Vereador(a)', v, `${mun}/${uf}`, uf)) - 1;
+                results.push({ t: `👤 ${v[0]} (${v[1]})`, d: `Vereador(a) de ${mun}/${uf} — abrir Raio-X TSE`, dyn: idx });
+            }
+        });
+        const gov = tse.gov26 || tse.gov;
+        if (gov && hit(gov[0] + ' ' + gov[1] + ' governador')) {
+            const idx = dynamicSearchActions.push(() => openLocalEleito('Governador(a)', gov, uf, uf)) - 1;
+            results.push({ t: `👤 ${gov[0]} (${gov[1]})`, d: `Governador(a) de ${uf} — abrir Raio-X TSE`, dyn: idx });
+        }
+        (tse.depEst26 || tse.depEst || []).forEach(dp => {
+            if (results.length < 6 && hit(dp[0] + ' ' + dp[1] + ' deputado estadual')) {
+                const idx = dynamicSearchActions.push(() => openLocalEleito('Deputado(a) Estadual', dp, uf, uf)) - 1;
+                results.push({ t: `👤 ${dp[0]} (${dp[1]})`, d: `Dep. Estadual de ${uf} — abrir Raio-X TSE`, dyn: idx });
+            }
+        });
+    }
+    allDeps.forEach(d => {
+        if (results.length < 7 && hit(d.nome + ' ' + d.siglaPartido + ' ' + d.siglaUf)) {
+            const idx = dynamicSearchActions.push(() => openDeputado(Number(d.id))) - 1;
+            results.push({ t: `🏛️ ${d.nome} (${d.siglaPartido}-${d.siglaUf})`, d: 'Dep. Federal — ver Gastos por Mês e Projetos', dyn: idx });
+        }
     });
+    allSens.forEach((s, si) => {
+        if (results.length < 8 && hit(s.NomeParlamentar + ' ' + s.SiglaPartidoParlamentar + ' ' + s.UfParlamentar)) {
+            const idx = dynamicSearchActions.push(() => openSenador(si)) - 1;
+            results.push({ t: `🏛️ ${s.NomeParlamentar} (${s.SiglaPartidoParlamentar}-${s.UfParlamentar})`, d: 'Senador(a) — ver perfil, gastos e e-mail', dyn: idx });
+        }
+    });
+
+    // 2. Buscar temas e problemas
+    SEARCH_INDEX.forEach((item, ii) => {
+        if (results.length < 8 && hit(item.k + ' ' + item.t + ' ' + item.d)) {
+            results.push({ t: item.t, d: item.d, idx: ii });
+        }
+    });
+
     box.style.display = 'block';
-    if (!matches.length) {
+    if (!results.length) {
         box.innerHTML = `<div class="subtitle" style="margin:0;">Nenhum atalho exato. Tente abrir <strong>Direitos</strong>, <strong>Política</strong> ou registrar no <strong>Mural de Críticas</strong>.</div>`;
         return;
     }
-    box.innerHTML = matches.slice(0, 5).map((m, i) => `
-        <div class="search-result-item" onclick="execGlobalSearch(${SEARCH_INDEX.indexOf(m)})">
+    box.innerHTML = results.slice(0, 7).map(m => `
+        <div class="search-result-item" onclick="${m.dyn != null ? `execDynSearch(${m.dyn})` : `execGlobalSearch(${m.idx})`}">
             <strong style="font-size:13px; color:var(--accent);">${esc(m.t)} ›</strong>
             <div class="metric-note" style="margin-top:2px;">${esc(m.d)}</div>
         </div>
     `).join('');
+}
+
+function execDynSearch(idx) {
+    const fn = dynamicSearchActions[idx];
+    $('globalSearch').value = '';
+    $('globalSearchResults').style.display = 'none';
+    if (fn) fn();
 }
 
 function execGlobalSearch(idx) {
