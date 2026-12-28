@@ -1374,22 +1374,25 @@ async function renderLocalRepBox(uf, mun) {
             html += `<div style="margin-bottom:8px;">
                 <strong>🏙️ Prefeitura de ${esc(mun)}/${esc(uf)} (TSE 2024):</strong>
                 ${cnpjMun ? `<br><span style="color:var(--muted); font-size:11px;">CNPJ oficial (Tesouro): <code>${esc(cnpjMun)}</code></span>` : ''}
-                ${p ? `<div class="person-item" style="padding:7px 0;" onclick="openLocalEleito('Prefeito(a)', ${esc(JSON.stringify(p))}, '${esc(mun)}/${esc(uf)}', '${esc(uf)}')">
+                ${p ? `<div class="person-item" style="padding:7px 0;" onclick="openLocalEleito('Prefeito(a)', ${esc(JSON.stringify(p))}, '${esc(mun)}/${esc(uf)}', '${esc(uf)}', 2024)">
                     <div class="avatar-wrap"><div class="avatar-fallback">${esc(initials(p[0]))}</div></div>
                     <div class="person-info">
                         <div class="person-name">${esc(p[0])}</div>
-                        <div class="person-meta">Prefeito(a) • ${esc(p[1])}${p[4] ? ' • Patrimônio: ' + fmtCompact(p[4]) : ''}</div>
+                        <div class="person-meta">Prefeito(a) • ${esc(p[1])}${p[5] ? ' • ' + Number(p[5]).toLocaleString('pt-BR') + ' votos' : ''}${p[4] ? ' • ' + fmtCompact(p[4]) : ''}</div>
                     </div>
                     <span style="color:var(--accent); font-size:12px; font-weight:700;">Raio-X ›</span>
                 </div>` : ''}
-                ${vp ? `<div style="font-size:12px; color:var(--muted); margin-top:2px;">Vice: <a href="#" class="inline-link" onclick="event.preventDefault(); openLocalEleito('Vice-Prefeito(a)', ${esc(JSON.stringify(vp))}, '${esc(mun)}/${esc(uf)}', '${esc(uf)}')">${esc(vp[0])} (${esc(vp[1])})</a></div>` : ''}
+                ${vp ? `<div style="font-size:12px; color:var(--muted); margin-top:2px;">Vice: <a href="#" class="inline-link" onclick="event.preventDefault(); openLocalEleito('Vice-Prefeito(a)', ${esc(JSON.stringify(vp))}, '${esc(mun)}/${esc(uf)}', '${esc(uf)}', 2024)">${esc(vp[0])} (${esc(vp[1])})</a></div>` : ''}
             </div>`;
             if (munData.v?.length) {
                 html += `<details style="margin-bottom:8px;">
-                    <summary>Vereadores eleitos de ${esc(mun)} (${munData.v.length}) — toque p/ Raio-X</summary>
+                    <summary>Vereadores eleitos de ${esc(mun)} (${munData.v.length}) — ordem por votos</summary>
                     <div class="body">
-                        ${munData.v.map(v => `<div class="expense-row" style="cursor:pointer;" onclick="openLocalEleito('Vereador(a)', ${esc(JSON.stringify(v))}, '${esc(mun)}/${esc(uf)}', '${esc(uf)}')">
-                            <div><strong>${esc(v[0])}</strong>${v[2] ? `<br><span style="color:var(--muted); font-size:11px;">${esc(v[2])}${v[4] ? ' • ' + fmtCompact(v[4]) : ''}</span>` : ''}</div>
+                        ${munData.v.map((v, vi) => `<div class="expense-row" style="cursor:pointer;" onclick="openLocalEleito('Vereador(a)', ${esc(JSON.stringify(v))}, '${esc(mun)}/${esc(uf)}', '${esc(uf)}', 2024)">
+                            <div>
+                                <strong>${vi + 1}º ${esc(v[0])}</strong>${v[7] ? ' <span class="badge" style="font-size:9px; padding:1px 5px;">Reeleito</span>' : ''}
+                                <br><span style="color:var(--muted); font-size:11px;">${v[5] ? Number(v[5]).toLocaleString('pt-BR') + ' votos • ' : ''}${v[4] ? fmtCompact(v[4]) + ' • ' : ''}${esc(v[2] || '')}</span>
+                            </div>
                             <strong style="color:var(--accent); white-space:nowrap;">${esc(v[1])} ›</strong>
                         </div>`).join('')}
                     </div>
@@ -1402,12 +1405,13 @@ async function renderLocalRepBox(uf, mun) {
         const govAtual = tse.gov26 || tse.gov;
         const viceAtual = tse.gov26 ? tse.vice26 : tse.vice;
         const depAtual = tse.depEst26?.length ? tse.depEst26 : tse.depEst;
+        const anoEle = tse.gov26 ? 2026 : 2022;
         const anoGov = tse.gov26 ? 'TSE 2026 — mandato 2027–2030' : 'TSE 2022';
 
         if (govAtual) {
             html += `<div style="margin-bottom:8px;">
                 <strong>🏛️ Governo de ${esc(uf)} (${anoGov}):</strong>
-                <div class="person-item" style="padding:7px 0;" onclick="openLocalEleito('Governador(a)', ${esc(JSON.stringify(govAtual))}, '${esc(uf)}', '${esc(uf)}')">
+                <div class="person-item" style="padding:7px 0;" onclick="openLocalEleito('Governador(a)', ${esc(JSON.stringify(govAtual))}, '${esc(uf)}', '${esc(uf)}', ${anoEle})">
                     <div class="avatar-wrap"><div class="avatar-fallback">${esc(initials(govAtual[0]))}</div></div>
                     <div class="person-info">
                         <div class="person-name">${esc(govAtual[0])}</div>
@@ -1415,15 +1419,15 @@ async function renderLocalRepBox(uf, mun) {
                     </div>
                     <span style="color:var(--accent); font-size:12px; font-weight:700;">Raio-X ›</span>
                 </div>
-                ${viceAtual ? `<div style="font-size:12px; color:var(--muted); margin-top:2px;">Vice: <a href="#" class="inline-link" onclick="event.preventDefault(); openLocalEleito('Vice-Governador(a)', ${esc(JSON.stringify(viceAtual))}, '${esc(uf)}', '${esc(uf)}')">${esc(viceAtual[0])} (${esc(viceAtual[1])})</a></div>` : ''}
+                ${viceAtual ? `<div style="font-size:12px; color:var(--muted); margin-top:2px;">Vice: <a href="#" class="inline-link" onclick="event.preventDefault(); openLocalEleito('Vice-Governador(a)', ${esc(JSON.stringify(viceAtual))}, '${esc(uf)}', '${esc(uf)}', ${anoEle})">${esc(viceAtual[0])} (${esc(viceAtual[1])})</a></div>` : ''}
             </div>`;
         }
         if (depAtual?.length) {
             html += `<details style="margin-bottom:8px;">
-                <summary>Deputados Estaduais/Distritais de ${esc(uf)} (${depAtual.length} — ${tse.depEst26?.length ? '2026' : '2022'})</summary>
+                <summary>Deputados Estaduais/Distritais de ${esc(uf)} (${depAtual.length} — ${anoEle})</summary>
                 <div class="body">
-                    ${depAtual.map(dp => `<div class="expense-row" style="cursor:pointer;" onclick="openLocalEleito('Deputado(a) Estadual/Distrital', ${esc(JSON.stringify(dp))}, '${esc(uf)}', '${esc(uf)}')">
-                        <div><strong>${esc(dp[0])}</strong>${dp[2] ? `<br><span style="color:var(--muted); font-size:11px;">${esc(dp[2])}${dp[4] ? ' • ' + fmtCompact(dp[4]) : ''}</span>` : ''}</div>
+                    ${depAtual.map(dp => `<div class="expense-row" style="cursor:pointer;" onclick="openLocalEleito('Deputado(a) Estadual/Distrital', ${esc(JSON.stringify(dp))}, '${esc(uf)}', '${esc(uf)}', ${anoEle})">
+                        <div><strong>${esc(dp[0])}</strong>${dp[7] ? ' <span class="badge" style="font-size:9px; padding:1px 5px;">Reeleito</span>' : ''}${dp[2] ? `<br><span style="color:var(--muted); font-size:11px;">${esc(dp[2])}${dp[4] ? ' • ' + fmtCompact(dp[4]) : ''}</span>` : ''}</div>
                         <strong style="color:var(--accent); white-space:nowrap;">${esc(dp[1])} ›</strong>
                     </div>`).join('')}
                 </div>
@@ -1510,27 +1514,45 @@ function renderHubQuickCity(uf, mun, tse, org, cnpjMun, munId) {
         </div>`;
 }
 
-function openLocalEleito(cargo, rec, local, uf) {
+function socialLabel(u) {
+    const s = String(u || '').toLowerCase();
+    if (s.includes('instagram.com')) return '📸 Instagram oficial';
+    if (s.includes('facebook.com') || s.includes('fb.com')) return '📘 Facebook oficial';
+    if (s.includes('youtube.com') || s.includes('youtu.be')) return '▶️ YouTube oficial';
+    if (s.includes('twitter.com') || s.includes('x.com')) return '𝕏 X / Twitter';
+    if (s.includes('tiktok.com')) return '🎵 TikTok oficial';
+    return '🌐 Site / Rede oficial';
+}
+
+function openLocalEleito(cargo, rec, local, uf, anoEle) {
     if (!rec) return;
     modalSeq++;
-    const [nome, partido, ocup, edu, bens] = rec;
-    const org = (orgaosUfCache || {})[uf] || {};
+    const [nome, partido, ocup, edu, bens, votos, nr, reeleito, sq, sgUe, redes] = rec;
+    const ano = Number(anoEle) || (cargo.includes('Prefeito') || cargo.includes('Vereador') ? 2024 : 2026);
+    const cdDiv = ano === 2024 ? '2045202024' : '2045202026';
+    const tsePerfilUrl = (sq && sgUe)
+        ? `https://divulgacandcontas.tse.jus.br/divulga/#/candidato/${ano}/${cdDiv}/${encodeURIComponent(sgUe)}/${encodeURIComponent(sq)}`
+        : '';
+    const redesHtml = (Array.isArray(redes) ? redes : []).map(u => lk(socialLabel(u), u)).join('');
+
     $('modalTitle').textContent = nome || 'Eleito(a)';
-    $('modalSub').textContent = `${cargo} • ${partido || 'S/P'} • ${local}`;
+    $('modalSub').textContent = `${cargo} • ${partido || 'S/P'}${nr ? ' • Nº ' + nr : ''} • ${local}${reeleito ? ' • Reeleito(a)' : ''}`;
     $('modalBody').innerHTML = `
         <div class="metrics">
-            <div class="metric-box"><div class="metric-label">Partido</div><div class="metric-value">${esc(partido || 'S/P')}</div></div>
+            <div class="metric-box"><div class="metric-label">Partido / Nº Urna</div><div class="metric-value">${esc(partido || 'S/P')}${nr ? ' · ' + esc(nr) : ''}</div><div class="metric-note">${reeleito ? 'Reeleito(a)' : 'Novo mandato / Eleito(a)'}</div></div>
             <div class="metric-box"><div class="metric-label">Patrimônio (TSE)</div><div class="metric-value">${bens ? fmtCompact(bens) : 'Não declarado'}</div><div class="metric-note">${bens ? fmtBRL(bens) : ''}</div></div>
+            ${votos ? `<div class="metric-box"><div class="metric-label">Votos Recebidos</div><div class="metric-value">${Number(votos).toLocaleString('pt-BR')}</div><div class="metric-note">Eleição ${ano}</div></div>` : ''}
             <div class="metric-box"><div class="metric-label">Ocupação (TSE)</div><div class="metric-value" style="font-size:13px;">${esc(ocup || 'N/I')}</div></div>
             <div class="metric-box"><div class="metric-label">Escolaridade</div><div class="metric-value" style="font-size:13px;">${esc(edu || 'N/I')}</div></div>
         </div>
-        <div class="insight">Dados oficiais da candidatura declarada ao TSE. Use os canais abaixo para acompanhar projetos, contratos, votações ou protocolar cobrança formal:</div>
+        <h3>Links diretos do perfil (sem precisar procurar)</h3>
+        <div class="btn-wrap" style="margin-bottom:10px;">
+            ${tsePerfilUrl ? lk('📄 Perfil exato no TSE (Bens, Doadores e Contas)', tsePerfilUrl) : ''}
+            ${redesHtml}
+        </div>
         <div class="btn-wrap">
             <button onclick="closeModal(); openModule('politica'); switchTab('cobrar', document.querySelectorAll('#nav-politica .nav-btn')[2]);">📣 Cobrar via LAI / Ouvidoria</button>
-            ${org.tce ? lk(`Fiscalizar no TCE-${uf}`, org.tce) : ''}
-            ${org.mp ? lk(`Denunciar no MP-${uf}`, org.mp) : ''}
-            ${org.al ? lk(`Assembleia ${uf}`, org.al) : ''}
-            ${lk('Buscar atuação/notícias', `https://www.google.com/search?q=${encodeURIComponent(`${nome} ${cargo} ${local}`)}`)}
+            ${lk('🔍 Processos / Atuação (Google)', `https://www.google.com/search?q=${encodeURIComponent(`"${nome}" ${cargo} ${local}`)}`)}
         </div>
     `;
     $('appModal').classList.add('open');
@@ -1655,8 +1677,14 @@ function openSenador(i) {
     const c = x.CodigoParlamentar;
     $('modalTitle').textContent = x.NomeParlamentar || 'Senador(a)';
     $('modalSub').textContent = `Senador(a) • ${x.SiglaPartidoParlamentar || 'S/P'}-${x.UfParlamentar || ''}` + (x.EmailParlamentar ? ` • ${x.EmailParlamentar}` : '');
+    const perfUrl = c ? `https://www25.senado.leg.br/web/senadores/senador/-/perfil/${encodeURIComponent(c)}` : (x.UrlPaginaParlamentar || 'https://www25.senado.leg.br/web/senadores');
     $('modalBody').innerHTML = `
-        <div class="btn-wrap" style="margin-bottom:10px;">${lk('Perfil, projetos e votações', x.UrlPaginaParlamentar || 'https://www25.senado.leg.br/web/senadores')}${c ? lk('Gastos e gabinete', `https://www6g.senado.leg.br/transparencia/sen/${encodeURIComponent(c)}/`) : ''}</div>
+        <div class="btn-wrap" style="margin-bottom:10px;">
+            ${lk('📄 Perfil exato no Senado', perfUrl)}
+            ${c ? lk('💰 Gastos e Gabinete (CEAPS)', `https://www6g.senado.leg.br/transparencia/sen/${encodeURIComponent(c)}/`) : ''}
+            ${c ? lk('📜 Projetos (Matérias)', `${perfUrl}/materias`) : ''}
+            ${c ? lk('🗳️ Votações do Senador', `${perfUrl}/votacoes`) : ''}
+        </div>
         <h3>Comissões em exercício (Senado ao vivo)</h3>
         <div id="senComBox" class="subtitle">Consultando comissões...</div>
     `;
@@ -1694,7 +1722,12 @@ function openDeputado(id) {
             <button class="subtab-btn" id="stO" onclick="loadDepOrgaos(${id})">Comissões</button>
         </div>
         <div id="depMBody">Carregando...</div>
-        <div class="btn-wrap" style="margin-top:8px;">${lk('Página oficial na Câmara', `https://www.camara.leg.br/deputados/${id}`)}</div>
+        <h3>Links diretos do perfil (Câmara)</h3>
+        <div class="btn-wrap" style="margin-top:6px;">
+            ${lk('📄 Perfil oficial na Câmara', `https://www.camara.leg.br/deputados/${id}`)}
+            ${lk('👥 Verba de Gabinete e Equipe', `https://www.camara.leg.br/deputados/${id}/verba-gabinete`)}
+            ${lk('📘 Biografia', `https://www.camara.leg.br/deputados/${id}/biografia`)}
+        </div>
     `;
     btnContato(d.nome, d.email);
     $('appModal').classList.add('open');

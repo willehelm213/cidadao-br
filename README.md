@@ -49,6 +49,16 @@ Portal de cidadania 100% client-side (sem servidor pago e sem chave de API) para
 
 ## Changelog
 
+### v12 — Super Raio-X de Vereadores & Links Diretos para o Perfil Exato (Zero Navegação)
+- **Mais dados de Vereadores, Prefeitos, Governadores e Dep. Estaduais (`data/eleitos/<UF>.json` — 11,79 MB):**
+  - **Votos exatos recebidos** (`votacao_candidato_munzona_2024`) com **Vereadores ordenados do mais votado para o menos votado**.
+  - **Número na urna**, **status de Reeleição** (`badge Reeleito`), **Patrimônio Declarado**, **Ocupação** e **Escolaridade**.
+  - **Redes Sociais Oficiais diretas** (`rede_social_candidato` 2024/2026): botões 1-clique para **Instagram, Facebook, YouTube, TikTok, X e Site oficial** de cada vereador, prefeito, governador e deputado estadual.
+- **Links externos diretos para o perfil exato (sem precisar navegar/buscar):**
+  - **TSE (Vereadores/Prefeitos/Governadores/Dep. Estaduais):** link direto para `divulgacandcontas.tse.jus.br/divulga/#/candidato/<ano>/<eleicao>/<sgUe>/<sqCandidato>` (abre já na ficha exata com bens detalhados, doadores, despesas e certidões).
+  - **Deputados Federais:** links diretos para `/deputados/{id}`, `/verba-gabinete` (equipe e salários de gabinete) e `/biografia`.
+  - **Senadores:** links diretos para `/perfil/{cod}`, `/materias`, `/votacoes` e `/transparencia/sen/{cod}/`.
+
 ### v11 — Manual do Jogo Político (3 Esferas + Tradutor sem Juridiquês)
 - **🎮 Entenda o Jogo Político (`Política → Temas`):** guia interativo em 4 abas (**Municipal**, **Estadual**, **União** e **Tradutor & Debates**) migrado e estruturado a partir das notas de *Política e Geopolítica*:
   - Detalhamento de cada cargo (onde fica, como entra, o que faz, merdas mais comuns e como cobrar).
