@@ -23,6 +23,7 @@ Portal de cidadania 100% client-side (sem servidor pago e sem chave de API) para
 | `data/eleitos/<UF>.json` | Base oficial do TSE com **5.568 municípios** (Prefeitos, Vices e **58.174 Vereadores** de 2024) + **27 Governadores, Vices e Deputados Estaduais/Distritais** (2022 e **2026 — mandato 2027–2030**) |
 | `data/siconfi-entes.json` | **5.598 CNPJs oficiais** das Prefeituras e Governos Estaduais (Tesouro Nacional / SICONFI) |
 | `data/partidos-tse.json` | **30 partidos políticos registrados** no TSE (sigla, número oficial e nome completo) |
+| `data/ies-uf.json` | **Universidades Públicas (Federais/Estaduais) e Institutos Federais (IFs)** das 27 UFs com site oficial e atalho de cobrança |
 | `data/orgaos-uf.json` | Links oficiais auditados de Governo, Assembleia Legislativa, TCE, MP Estadual e Defensoria Pública das 27 UFs |
 
 ---
@@ -47,6 +48,13 @@ Portal de cidadania 100% client-side (sem servidor pago e sem chave de API) para
 ---
 
 ## Changelog
+
+### v9 — Votações Nominais ao Vivo, Comissões, Raio-X da Câmara Municipal, Calculadoras & Universidades
+- **🗳️ Últimas Votações do Plenário da Câmara (ao vivo):** consulta as votações recentes e mostra **como votou cada Deputado Federal do seu estado** (`🟢 Sim`, `🔴 Não`, `🟡 Abstenção/Obstrução`) + placar geral do Brasil.
+- **🏛️ Comissões ao vivo (Deputados e Senadores):** nova aba **Comissões** no Raio-X de Deputados Federais (`/orgaos`) e carregamento automático de **Comissões em exercício** no Raio-X de Senadores (`legis.senado.leg.br`).
+- **🏛️ Raio-X da Câmara Municipal (TSE 2024):** novo card no Diagnóstico mostrando **cadeiras por partido** (destacando o partido do Prefeito), patrimônio médio dos vereadores e **Top 5 maiores patrimônios** da Câmara Municipal.
+- **🧮 Calculadoras Cidadãs (100% offline):** novo módulo com **Rescisão CLT** (saldo, aviso prévio proporcional, férias + 1/3, 13º, FGTS + multa 40%), **Imposto & Comparador Salarial** (vs. subsídio parlamentar) e **Detector de Prejuízo com SVA** (com botão direto para contestação na Anatel).
+- **🎓 Universidades Públicas & IFs por Estado (`data/ies-uf.json`):** o módulo Educação agora lista automaticamente as Universidades Federais, Estaduais e Institutos Federais da sua UF com site oficial e botão **Cobrar** pré-preenchido.
 
 ### v8 — Gastos por Mês, Raio-X de Eleitos (Patrimônio TSE), Semáforo & Consulta Rápida
 - **Gastos de Deputados Federais por Mês:** seletor de **Ano (`2026`/`2025`/`2024`) + Mês (`Jan..Dez` ou visão anual agrupada por mês)** com gráfico mensal clicável — toque no mês para ver todas as notas fiscais daquele mês.
