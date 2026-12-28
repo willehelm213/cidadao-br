@@ -1,0 +1,136 @@
+```yaml
+name: CI — Qualidade, Dados e Segurança
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate-app:
+    name: Validar HTML, JS embutido e JSONs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validar sintaxe do JS dentro de index.html
+        run: |
+          node -e '
+            const fs = require("fs");
+            const html = fs.readFileSync("index.html", "utf8");
+            const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
+            if (!scripts.length) {
+              console.error("Nenhum bloco <script> encontrado em index.html");
+              process.exit(1);
+            }
+            scripts.forEach((m, i) => {
+              try {
+                new Function(m[1]);
+                console.log(`Bloco <script> #${i + 1}: sintaxe válida.`);
+              } catch (err) {
+                console.error(`Erro de sintaxe no bloco <script> #${i + 1}:`, err.message);
+                process.exit(1);
+              }
+            });
+          '
+
+      - name: Validar estrutura básica do HTML e âncoras de módulos
+        run: |
+          node -e '
+            const fs = require("fs");
+            const html = fs.readFileSync("index.html", "utf8");
+            const requiredIds = [
+              "mod-home", "mod-politica", "mod-direitos", "mod-convivencia",
+              "mod-educacao", "mod-cuidados", "mod-mural", "mod-calc", "mod-protocolos"
+            ];
+            for (const id of requiredIds) {
+              if (!html.includes(`id="${id}"`)) {
+                console.error(`Módulo obrigatório ausente: ${id}`);
+                process.exit(1);
+              }
+            }
+            console.log("Todos os módulos obrigatórios estão presentes.");
+          '
+
+      - name: Validar integridade de todos os JSONs em data/
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            let count = 0;
+            function walk(dir) {
+              for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                const full = path.join(dir, entry.name);
+                if (entry.isDirectory()) walk(full);
+                else if (entry.name.endsWith(".json")) {
+                  try {
+                    JSON.parse(fs.readFileSync(full, "utf8"));
+                    count++;
+                  } catch (err) {
+                    console.error(`JSON inválido: ${full} -> ${err.message}`);
+                    process.exit(1);
+                  }
+                }
+              }
+            }
+            if (fs.existsSync("data")) walk("data");
+            console.log(`${count} arquivo(s) JSON validado(s) com sucesso.`);
+          '
+
+      - name: Verificar padrões inseguros e regressões básicas
+        run: |
+          node -e '
+            const fs = require("fs");
+            const html = fs.readFileSync("index.html", "utf8");
+            const forbidden = [
+              { re: /\beval\s*\(/g, msg: "Uso proibido de eval()" },
+              { re: /document\.write\s*\(/g, msg: "Uso proibido de document.write()" },
+              { re: /target="_blank"(?!\s+rel="noopener noreferrer")/g, msg: "Link target=_blank sem rel=\"noopener noreferrer\"" }
+            ];
+            let failed = false;
+            for (const rule of forbidden) {
+              const hits = html.match(rule.re);
+              if (hits) {
+                console.error(`${rule.msg} (${hits.length} ocorrência(s))`);
+                failed = true;
+              }
+            }
+            if (failed) process.exit(1);
+            console.log("Checagem estática de segurança OK.");
+          '
+
+  editorconfig-check:
+    name: Validar EditorConfig
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Checar formatação básica (.editorconfig)
+        uses: editorconfig-checker/action-editorconfig-checker@v3
+        with:
+          args: "-exclude data/"
+
+  secret-scan:
+    name: Scan de Segredos (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Rodar Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
