@@ -20,8 +20,10 @@ Portal de cidadania 100% client-side (sem servidor pago e sem chave de API) para
 | Caminho | Descrição |
 | --- | --- |
 | `index.html` | App completo do Portal de Cidadania (Menu Inicial + 6 módulos) |
-| `data/eleitos/<UF>.json` | Base oficial do TSE com **5.568 municípios** (Prefeitos, Vices e **58.174 Vereadores** de 2024) + **27 Governadores, Vices e Deputados Estaduais/Distritais** (2022) — 1,90 MB total |
-| `data/orgaos-uf.json` | Links oficiais diretos de Governo, Assembleia Legislativa, TCE, MP Estadual e Defensoria Pública das 27 UFs |
+| `data/eleitos/<UF>.json` | Base oficial do TSE com **5.568 municípios** (Prefeitos, Vices e **58.174 Vereadores** de 2024) + **27 Governadores, Vices e Deputados Estaduais/Distritais** (2022 e **2026 — mandato 2027–2030**) |
+| `data/siconfi-entes.json` | **5.598 CNPJs oficiais** das Prefeituras e Governos Estaduais (Tesouro Nacional / SICONFI) |
+| `data/partidos-tse.json` | **30 partidos políticos registrados** no TSE (sigla, número oficial e nome completo) |
+| `data/orgaos-uf.json` | Links oficiais auditados de Governo, Assembleia Legislativa, TCE, MP Estadual e Defensoria Pública das 27 UFs |
 
 ---
 
@@ -45,6 +47,13 @@ Portal de cidadania 100% client-side (sem servidor pago e sem chave de API) para
 ---
 
 ## Changelog
+
+### v7.4 — Auditoria de Links + Explosão de Dados Oficiais
+- **Links quebrados corrigidos (auditoria de 170 URLs):** MPT (`mpt.mp.br/pgt/servicos/servico-denuncie`), TCE-MT (`tce.mt.gov.br`), TCE-RS (`tcers.tc.br`), Governo AC (`www.ac.gov.br`) e Defensorias de AC, GO e PB.
+- **Eleitos de 2026 (TSE 2026 — mandato 2027–2030):** Governadores, Vices e Deputados Estaduais/Distritais eleitos em 2026 adicionados para todos os 27 estados em `data/eleitos/<UF>.json`.
+- **5.598 CNPJs oficiais (Tesouro Nacional / SICONFI):** adicionados em `data/siconfi-entes.json` e exibidos no card da Prefeitura.
+- **30 Partidos do TSE (`data/partidos-tse.json`):** número oficial e nome completo exibidos na lista de bancadas.
+- **8 novos indicadores ao vivo no Diagnóstico da Cidade (IBGE):** População estimada (2026), **Água tratada — rede geral (Censo 2022)** (preenchendo a meta de 99%), **IDEB Anos Iniciais e Finais (2025)**, **Salário Médio Formal + Empregos Formais** e **Mortalidade Infantil**, além de comparador lado a lado expandido com Saúde (SIOPS) e Educação (SIOPE).
 
 ### v7.3
 - **Correção para uso via `.zip` (`file://`):** `getTseUf()` e `getOrgaosUf()` agora usam fallback automático para `https://willehelm213.github.io/cidadao-br/data/` quando abertos direto por duplo clique (`file://`), evitando bloqueio de CORS local do navegador.

@@ -1085,6 +1085,8 @@ async function onMunChange() {
 // ==================== 4. ABA REPRESENTANTES ====================
 const tseCache = {};
 let orgaosUfCache = null;
+let siconfiCache = null;
+let partidosTseCache = null;
 
 function normMunKey(s) {
     return String(s || '')
@@ -1118,6 +1120,25 @@ async function getOrgaosUf() {
     return orgaosUfCache || {};
 }
 
+async function getSiconfiEntes() {
+    if (siconfiCache) return siconfiCache;
+    const j = await fetchLocalOrGhJson('siconfi-entes.json');
+    if (j) siconfiCache = j;
+    return siconfiCache || {};
+}
+
+async function getPartidosTse() {
+    if (partidosTseCache) return partidosTseCache;
+    const j = await fetchLocalOrGhJson('partidos-tse.json');
+    if (j) partidosTseCache = j;
+    return partidosTseCache || {};
+}
+
+function fmtCnpj(c) {
+    const d = String(c || '').replace(/\D/g, '').padStart(14, '0');
+    return d.length === 14 ? d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5') : String(c || '');
+}
+
 async function getTseUf(uf) {
     if (!uf) return null;
     if (tseCache[uf]) return tseCache[uf];
@@ -1136,9 +1157,10 @@ async function renderLocalRepBox(uf, mun) {
     const qBusca = encodeURIComponent(mun ? `prefeito vereadores ${mun} ${uf}` : `governador deputados estaduais ${uf}`);
     box.innerHTML = 'Carregando eleitos do TSE (base local) e órgãos oficiais...';
 
-    const [tse, orgaosAll] = await Promise.all([getTseUf(uf), getOrgaosUf()]);
+    const [tse, orgaosAll, siconfiAll] = await Promise.all([getTseUf(uf), getOrgaosUf(), getSiconfiEntes()]);
     if ($('gUf').value !== uf || $('gMun').value !== mun) return;
     const org = orgaosAll[uf] || {};
+    const cnpjMun = munId && siconfiAll[String(munId)] ? fmtCnpj(siconfiAll[String(munId)][0]) : '';
 
     let html = '';
     if (tse) {
@@ -1149,6 +1171,7 @@ async function renderLocalRepBox(uf, mun) {
             html += `<div style="margin-bottom:8px;">
                 <strong>🏙️ Prefeitura de ${esc(mun)}/${esc(uf)} (TSE 2024):</strong><br>
                 Prefeito(a): ${p}${vp}
+                ${cnpjMun ? `<br><span style="color:var(--muted)">CNPJ oficial (Tesouro): <code>${esc(cnpjMun)}</code></span>` : ''}
             </div>`;
             if (munData.v?.length) {
                 html += `<details style="margin-bottom:8px;">
@@ -1162,18 +1185,23 @@ async function renderLocalRepBox(uf, mun) {
             html += `<div style="margin-bottom:8px;"><strong>${esc(mun)}/${esc(uf)}:</strong> dados municipais não encontrados na base TSE (consulte o link do TSE abaixo).</div>`;
         }
 
-        if (tse.gov) {
-            const vgov = tse.vice ? ` • Vice: ${esc(tse.vice[0])} (${esc(tse.vice[1])})` : '';
+        const govAtual = tse.gov26 || tse.gov;
+        const viceAtual = tse.gov26 ? tse.vice26 : tse.vice;
+        const depAtual = tse.depEst26?.length ? tse.depEst26 : tse.depEst;
+        const anoGov = tse.gov26 ? 'TSE 2026 — mandato 2027–2030' : 'TSE 2022';
+
+        if (govAtual) {
+            const vgov = viceAtual ? ` • Vice: ${esc(viceAtual[0])} (${esc(viceAtual[1])})` : '';
             html += `<div style="margin-bottom:8px;">
-                <strong>🏛️ Governo de ${esc(uf)} (TSE 2022):</strong><br>
-                Governador(a): <strong>${esc(tse.gov[0])}</strong> (${esc(tse.gov[1])})${vgov}
+                <strong>🏛️ Governo de ${esc(uf)} (${anoGov}):</strong><br>
+                Governador(a): <strong>${esc(govAtual[0])}</strong> (${esc(govAtual[1])})${vgov}
             </div>`;
         }
-        if (tse.depEst?.length) {
+        if (depAtual?.length) {
             html += `<details style="margin-bottom:8px;">
-                <summary>Deputados Estaduais/Distritais de ${esc(uf)} (${tse.depEst.length})</summary>
+                <summary>Deputados Estaduais/Distritais de ${esc(uf)} (${depAtual.length} — ${tse.depEst26?.length ? '2026' : '2022'})</summary>
                 <div class="body">
-                    ${tse.depEst.map(([n, pt]) => `<div class="expense-row"><span>${esc(n)}</span><strong>${esc(pt)}</strong></div>`).join('')}
+                    ${depAtual.map(([n, pt]) => `<div class="expense-row"><span>${esc(n)}</span><strong>${esc(pt)}</strong></div>`).join('')}
                 </div>
             </details>`;
         }
@@ -1194,13 +1222,18 @@ async function renderLocalRepBox(uf, mun) {
     box.innerHTML = html;
 }
 
-function renderPartidos() {
+async function renderPartidos() {
     const n = {};
     allDeps.forEach(d => { const p = d.siglaPartido || 'S/P'; (n[p] ??= [0, 0])[0]++; });
     allSens.forEach(x => { const p = x.SiglaPartidoParlamentar || 'S/P'; (n[p] ??= [0, 0])[1]++; });
+    const ptse = await getPartidosTse();
     const L = Object.entries(n).sort((a, b) => (b[1][0] + b[1][1]) - (a[1][0] + a[1][1]));
     $('partBox').innerHTML = L.length
-        ? L.map(([p, [d, s]]) => `<div class="expense-row"><strong>${esc(p)}</strong><span>${d} dep. • ${s} sen.</span></div>`).join('')
+        ? L.map(([p, [d, s]]) => {
+            const info = ptse[p] || ptse[p.toUpperCase()];
+            const extra = info ? `<br><span style="color:var(--muted); font-size:11px;">Nº ${esc(info[0])} • ${esc(info[1])}</span>` : '';
+            return `<div class="expense-row"><div><strong>${esc(p)}</strong>${extra}</div><span style="white-space:nowrap">${d} dep. • ${s} sen.</span></div>`;
+        }).join('')
         : 'Listas indisponíveis.';
 }
 
@@ -1217,7 +1250,7 @@ function ibgeSlug(mun) {
 function renderMetas() {
     const uf = $('gUf').value, mun = $('gMun').value, v = cityDiag;
     const M = [
-        ['Água tratada', '99% até 2033', 'Lei 14.026/2020', 'Previne doenças de veiculação hídrica.', ''],
+        ['Água tratada', '99% até 2033', 'Lei 14.026/2020', 'Previne doenças de veiculação hídrica.', v.agua != null ? `${v.agua.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% com ligação à rede geral (IBGE Censo 2022)` : ''],
         ['Esgoto coletado e tratado', '90% até 2033', 'Lei 14.026/2020', 'Protege saúde e rios. A lei não exige 100%.', v.esg != null ? `${v.esg}% de esgotamento “adequado” (IBGE ${v.esgAno}). Critério diferente do da lei: só referência.` : ''],
         ['Escola, 6 a 14 anos', '100%', 'Constituição, art. 208', 'O ensino é obrigatório.', v.esc != null ? `${v.esc}% (IBGE ${v.escAno})` : ''],
         ['Saúde (gasto mínimo)', 'Município 15%, Estado 12%', 'LC 141/2012', 'Garante financiamento mínimo do SUS. Base: impostos e transferências.', v.saudePct != null ? `${v.saudePct.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% aplicado (SIOPS ${v.saudeAno}) — ${v.saudePct >= 15 ? 'acima do piso' : 'ABAIXO DO PISO!'}` : ''],
@@ -1591,34 +1624,50 @@ async function fetchSiopeEduc(uf, munId) {
 }
 
 async function fetchCityData(munId, uf = '') {
-    const [popRes, indRes, saudeRes, educRes] = await Promise.allSettled([
+    const indIds = '47001|60045|29749|29751|60030|29171|78187|78192|30279|29765|29763|60036';
+    const [popRes, indRes, aguaRes, saudeRes, educRes] = await Promise.allSettled([
         fetch(`https://servicodados.ibge.gov.br/api/v3/agregados/4714/periodos/2022/variaveis/93?localidades=N6[${munId}]`),
-        fetch(`https://servicodados.ibge.gov.br/api/v1/pesquisas/indicadores/47001|60045|29749|29751|60030/resultados/${munId}`),
+        fetch(`https://servicodados.ibge.gov.br/api/v1/pesquisas/indicadores/${indIds}/resultados/${munId}`),
+        fetch(`https://servicodados.ibge.gov.br/api/v3/agregados/6803/periodos/2022/variaveis/1000381?localidades=N6[${munId}]&classificacao=1821[72144]`),
         fetchSiopsSaude(munId),
         uf ? fetchSiopeEduc(uf, munId) : Promise.resolve(null)
     ]);
 
-    let pop = 0, rec = null, desp = null, pib = null, escPct = null, esgPct = null;
+    let pop = 0, popAno = '2022', rec = null, desp = null, pib = null, escPct = null, esgPct = null;
+    let idebIni = null, idebFin = null, mortInf = null, salMed = null, ocup = null, ocupPct = null, agua = null;
+
     if (popRes.status === 'fulfilled' && popRes.value.ok) {
         const j = await popRes.value.json();
         const rawPop = j?.[0]?.resultados?.[0]?.series?.[0]?.serie?.['2022'];
         pop = Number.isFinite(Number(rawPop)) ? parseInt(rawPop, 10) : 0;
+    }
+    if (aguaRes.status === 'fulfilled' && aguaRes.value.ok) {
+        const j = await aguaRes.value.json();
+        const rawAg = j?.[0]?.resultados?.[0]?.series?.[0]?.serie?.['2022'];
+        if (Number.isFinite(Number(rawAg))) agua = Number(rawAg);
     }
     if (indRes.status === 'fulfilled' && indRes.value.ok) {
         const arr = await indRes.value.json();
         (arr || []).forEach(it => {
             const u = ultimoIBGE(it.res?.[0]?.res);
             if (!u) return;
+            if (it.id === 29171 && u.val > 0) { pop = Math.round(u.val); popAno = u.ano; }
             if (it.id === 29749) rec = u;
             if (it.id === 29751) desp = u;
             if (it.id === 47001) pib = u;
             if (it.id === 60045) escPct = u;
             if (it.id === 60030) esgPct = u;
+            if (it.id === 78187) idebIni = u;
+            if (it.id === 78192) idebFin = u;
+            if (it.id === 30279) mortInf = u;
+            if (it.id === 29765) salMed = u;
+            if (it.id === 29763) ocup = u;
+            if (it.id === 60036) ocupPct = u;
         });
     }
     const saude = saudeRes.status === 'fulfilled' ? saudeRes.value : null;
     const educ = educRes.status === 'fulfilled' ? educRes.value : null;
-    return { pop, rec, desp, pib, escPct, esgPct, saude, educ };
+    return { pop, popAno, rec, desp, pib, escPct, esgPct, agua, idebIni, idebFin, mortInf, salMed, ocup, ocupPct, saude, educ };
 }
 
 async function loadCityDiagnosis(uf, mun) {
@@ -1643,10 +1692,12 @@ async function loadCityDiagnosis(uf, mun) {
         const d = await fetchCityData(munId, uf);
         if (seq !== diagSeq) return;
 
-        const { pop, rec, desp, pib, escPct, esgPct, saude, educ } = d;
+        const { pop, popAno, rec, desp, pib, escPct, esgPct, agua, idebIni, idebFin, mortInf, salMed, ocup, ocupPct, saude, educ } = d;
         const insights = [];
         const resumoCob = [];
-        if (pop) resumoCob.push(`População: ${pop.toLocaleString('pt-BR')} hab. (IBGE 2022)`);
+        if (pop) resumoCob.push(`População (${popAno}): ${pop.toLocaleString('pt-BR')} hab. (IBGE)`);
+        if (agua != null) resumoCob.push(`Água rede geral (2022): ${agua.toFixed(1)}%`);
+        if (idebIni || idebFin) resumoCob.push(`IDEB: ${idebIni ? idebIni.val : '--'} (iniciais) / ${idebFin ? idebFin.val : '--'} (finais)`);
 
         if (saude) {
             const ok = saude.val >= 15;
@@ -1696,9 +1747,11 @@ async function loadCityDiagnosis(uf, mun) {
         }
 
         cityDiag = {
-            nome: `${mun}/${uf}`, pop, pcVal, rec, desp, pib,
+            nome: `${mun}/${uf}`, pop, popAno, pcVal, rec, desp, pib,
             esg: esgPct?.val, esgAno: esgPct?.ano,
+            agua,
             esc: escPct?.val, escAno: escPct?.ano,
+            idebIni, idebFin, mortInf, salMed, ocup, ocupPct,
             saudePct: saude?.val, saudeAno: saude?.ano,
             educPct: educ?.val, educAno: educ?.ano,
             saldo, saldoAno,
@@ -1708,10 +1761,14 @@ async function loadCityDiagnosis(uf, mun) {
 
         box.innerHTML = `
             <div class="metrics">
-                <div class="metric-box"><div class="metric-label">População (2022)</div><div class="metric-value">${pop ? pop.toLocaleString('pt-BR') : '--'}</div></div>
+                <div class="metric-box"><div class="metric-label">População (${esc(popAno)})</div><div class="metric-value">${pop ? pop.toLocaleString('pt-BR') : '--'}</div></div>
                 <div class="metric-box"><div class="metric-label">Receita / Habitante</div><div class="metric-value">${orcPerCapita}</div><div class="metric-note">${rec ? 'Base ' + esc(rec.ano) : ''}</div></div>
                 <div class="metric-box"><div class="metric-label">PIB per capita</div><div class="metric-value">${pib ? fmtBRL(pib.val) : '--'}</div><div class="metric-note">${pib ? esc(pib.ano) : ''}</div></div>
-                <div class="metric-box"><div class="metric-label">Esgoto Adequado</div><div class="metric-value">${esgPct ? esgPct.val + '%' : '--'}</div><div class="metric-note">${esgPct ? esc(esgPct.ano) : ''}</div></div>
+                <div class="metric-box"><div class="metric-label">Salário Médio Formal</div><div class="metric-value">${salMed ? salMed.val.toLocaleString('pt-BR') + ' SM' : '--'}</div><div class="metric-note">${ocup ? ocup.val.toLocaleString('pt-BR') + ' empregos' : (ocupPct ? ocupPct.val + '% ocup.' : '')}</div></div>
+                <div class="metric-box"><div class="metric-label">Água (Rede Geral)</div><div class="metric-value">${agua != null ? agua.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%' : '--'}</div><div class="metric-note">Meta 99% (Censo 2022)</div></div>
+                <div class="metric-box"><div class="metric-label">Esgoto Adequado</div><div class="metric-value">${esgPct ? esgPct.val + '%' : '--'}</div><div class="metric-note">${esgPct ? 'Meta 90% (' + esc(esgPct.ano) + ')' : ''}</div></div>
+                <div class="metric-box"><div class="metric-label">IDEB (Inic. / Finais)</div><div class="metric-value">${idebIni ? idebIni.val : '--'} / ${idebFin ? idebFin.val : '--'}</div><div class="metric-note">${idebIni ? esc(idebIni.ano) : ''}</div></div>
+                <div class="metric-box"><div class="metric-label">Mortalidade Infantil</div><div class="metric-value">${mortInf ? mortInf.val.toLocaleString('pt-BR') : '--'}</div><div class="metric-note">${mortInf ? 'por mil nasc. (' + esc(mortInf.ano) + ')' : ''}</div></div>
             </div>
             ${insights.join('')}
         `;
@@ -1747,7 +1804,7 @@ async function runCityCompare() {
     const seq = ++cmpSeq;
     $('cmpBox').innerHTML = 'Carregando dados para comparação...';
     try {
-        const d2 = await fetchCityData(cmpMunMap[mun2]);
+        const d2 = await fetchCityData(cmpMunMap[mun2], uf2);
         if (seq !== cmpSeq) return;
         const pc2 = (d2.rec && d2.pop) ? fmtBRL(d2.rec.val / d2.pop) : '--';
         const pc1 = cityDiag.pcVal ? fmtBRL(cityDiag.pcVal) : '--';
@@ -1760,8 +1817,12 @@ async function runCityCompare() {
                     <tr><td>População</td><td>${cityDiag.pop ? cityDiag.pop.toLocaleString('pt-BR') : '--'}</td><td>${d2.pop ? d2.pop.toLocaleString('pt-BR') : '--'}</td></tr>
                     <tr><td>Receita/hab</td><td>${pc1}</td><td>${pc2}</td></tr>
                     <tr><td>PIB per capita</td><td>${cityDiag.pib ? fmtBRL(cityDiag.pib.val) : '--'}</td><td>${d2.pib ? fmtBRL(d2.pib.val) : '--'}</td></tr>
+                    <tr><td>Salário médio</td><td>${cityDiag.salMed ? cityDiag.salMed.val + ' SM' : '--'}</td><td>${d2.salMed ? d2.salMed.val + ' SM' : '--'}</td></tr>
+                    <tr><td>Água (rede geral)</td><td>${cityDiag.agua != null ? cityDiag.agua.toFixed(1) + '%' : '--'}</td><td>${d2.agua != null ? d2.agua.toFixed(1) + '%' : '--'}</td></tr>
                     <tr><td>Esgoto adequado</td><td>${cityDiag.esg != null ? cityDiag.esg + '%' : '--'}</td><td>${d2.esgPct ? d2.esgPct.val + '%' : '--'}</td></tr>
-                    <tr><td>Escola (6-14a)</td><td>${cityDiag.esc != null ? cityDiag.esc + '%' : '--'}</td><td>${d2.escPct ? d2.escPct.val + '%' : '--'}</td></tr>
+                    <tr><td>IDEB (Inic/Fin)</td><td>${cityDiag.idebIni ? cityDiag.idebIni.val : '--'} / ${cityDiag.idebFin ? cityDiag.idebFin.val : '--'}</td><td>${d2.idebIni ? d2.idebIni.val : '--'} / ${d2.idebFin ? d2.idebFin.val : '--'}</td></tr>
+                    <tr><td>Saúde (SIOPS)</td><td>${cityDiag.saudePct != null ? cityDiag.saudePct.toFixed(1) + '%' : '--'}</td><td>${d2.saude ? d2.saude.val.toFixed(1) + '%' : '--'}</td></tr>
+                    <tr><td>Educação (SIOPE)</td><td>${cityDiag.educPct != null ? cityDiag.educPct.toFixed(1) + '%' : '--'}</td><td>${d2.educ ? d2.educ.val.toFixed(1) + '%' : '--'}</td></tr>
                 </tbody>
             </table>
         `;
@@ -2245,7 +2306,7 @@ const DIR_MODELS = {
     clt: {
         nome: 'Demanda Trabalhista (CLT / MPT)',
         base: 'CLT (arts. 459, 477 §6º) e Constituição Federal (art. 7º).',
-        canais: [['Denúncia no MPT', 'https://peticionamento.prt.mpt.mp.br/denuncia'], ['Carteira de Trabalho Digital', 'https://www.gov.br/pt-br/servicos/obter-a-carteira-de-trabalho']],
+        canais: [['Denúncia no MPT', 'https://mpt.mp.br/pgt/servicos/servico-denuncie'], ['Carteira de Trabalho Digital', 'https://www.gov.br/pt-br/servicos/obter-a-carteira-de-trabalho']],
         tpl: (alvo, prot, local) => `Relato formal de irregularidade trabalhista — ${local}\n\nEmpregador/Empresa: ${alvo || '[Nome da Empresa]'}\nFato observado (salário/verbas rescisórias/FGTS/condições de trabalho): (descreva datas, valores e provas)\n${prot ? `Protocolo/registro anterior: ${prot}\n` : ''}\nSolicito providências de fiscalização e garantia dos direitos previstos na CLT.\n\nNome e contato (ou solicitação de sigilo no MPT):`
     },
     sus: {
