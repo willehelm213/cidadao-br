@@ -49,6 +49,14 @@ Portal de cidadania 100% client-side (sem servidor pago e sem chave de API) para
 
 ## Changelog
 
+### v11 — Manual do Jogo Político (3 Esferas + Tradutor sem Juridiquês)
+- **🎮 Entenda o Jogo Político (`Política → Temas`):** guia interativo em 4 abas (**Municipal**, **Estadual**, **União** e **Tradutor & Debates**) migrado e estruturado a partir das notas de *Política e Geopolítica*:
+  - Detalhamento de cada cargo (onde fica, como entra, o que faz, merdas mais comuns e como cobrar).
+  - Realidade dos municípios pequenos (~90% até 65 mil hab. + LC 237/2026) vs. médios vs. capitais.
+  - Os 2 Palcos de Brasília, Teoria dos Jogos no Congresso, autoaumento em cascata (R\$ 46.366,19) e truques de bastidor.
+  - **Tradutor sem juridiquês** (Sanção, Veto, PEC, LC, MP, Emenda Pix, LRF, Fundo Eleitoral), **3 perguntas para desmontar qualquer debate**, **Cobrança Simétrica** e **Como construir liderança real**.
+- Atalho integrado na **Busca Rápida Global** por termos políticos (*veto, PEC, jabuti, Emenda Pix, STF, TCE, debate, liderança*).
+
 ### v10 — Super Upgrade dos Módulos de Cidadania Prática
 - **⚖️ Direitos do Dia a Dia:** +2 categorias (**Polícia & Justiça** — abordagem/art. 244 CPP, Juizado Especial sem advogado até 20 SM, Defensoria; **LGPD & Golpes** — nome sujo +5 anos, exclusão de dados), **Escada de Efetividade de Canais** e +4 modelos prontos no gerador (**Nome sujo indevido**, **Ressarcimento ANEEL**, **Voo/Ônibus ANAC/ANTT** e **Exclusão LGPD**).
 - **🤝 Convivência & Comunidade:** novos guias de **Condomínio/Síndico/Vazamentos** e **Participação Comunitária (Audiências Públicas, Conselhos e Abaixo-Assinado)** + 3 novos modelos (**Vazamento/Obra**, **Pet/Dejetos** e **Abaixo-Assinado de Bairro** pronto para protocolar).

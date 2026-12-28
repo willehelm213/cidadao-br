@@ -459,17 +459,20 @@ Nome, cidade e UF:</textarea>
     <!-- ABA 4: TEMAS -->
     <div id="tab-temas" class="tab-content">
         <div class="card">
-            <h2>Guia Prático do Cidadão</h2>
-            <div class="subtitle">O essencial para saber exatamente quem cobrar e qual lei usar.</div>
+            <h2>🎮 Entenda o Jogo Político (sem enrolação)</h2>
+            <div class="subtitle">Onde fica cada cargo, como entra, o que faz na prática, as merdas mais comuns e como cobrar pelo nome.</div>
+            <div class="pill-row" id="polGuiaPills">
+                <button class="pill-btn active" onclick="setPolGuia('mun', this)">🏙️ Municipal</button>
+                <button class="pill-btn" onclick="setPolGuia('est', this)">🏛️ Estadual</button>
+                <button class="pill-btn" onclick="setPolGuia('uni', this)">🇧🇷 União</button>
+                <button class="pill-btn" onclick="setPolGuia('trad', this)">📖 Tradutor & Debates</button>
+            </div>
+            <div id="polGuiaBox"></div>
+        </div>
 
-            <details open>
-                <summary>Quem faz o quê? (Prefeito, Governador e Presidente)</summary>
-                <div class="body">
-                    <strong>Prefeito e Vereadores (Município):</strong> Postos de saúde (UBS), creches e ensino fundamental, ruas, lixo, transporte urbano, iluminação pública e guarda municipal. Os vereadores fiscalizam o prefeito e aprovam o orçamento da cidade.<br><br>
-                    <strong>Governador e Dep. Estaduais (Estado):</strong> Polícia Militar e Civil, hospitais regionais, ensino médio, rodovias estaduais e saneamento (em muitos estados).<br><br>
-                    <strong>Presidente, Deputados Federais e Senadores (União):</strong> Leis nacionais, SUS (financiamento), universidades federais, Polícia Federal, rodovias federais, juros/economia e defesa.
-                </div>
-            </details>
+        <div class="card">
+            <h2>📘 Leis Essenciais e Referências</h2>
+            <div class="subtitle">As ferramentas legais que obrigam o poder público a te responder.</div>
 
             <details>
                 <summary>Lei de Acesso à Informação (LAI — Lei 12.527/2011)</summary>
@@ -2748,7 +2751,8 @@ const SEARCH_INDEX = [
     { k: 'primeiros socorros engasgo avc queimadura farmacia popular remedio gratis golpe pix', t: 'Primeiros Socorros, Farmácia Popular e Anti-Golpes', d: 'Manobra de Heimlich, regra SAMU, remédios gratuitos e proteção', go: () => openModule('cuidados') },
     { k: 'abaixo assinado condominio sindico vazamento obra audiencia publica', t: 'Condomínio, Audiência Pública e Abaixo-Assinado', d: 'Regras de convivência + gerador de abaixo-assinado pronto', go: () => { openModule('convivencia'); $('convTipo').value = 'abaixo'; montaConvivencia(); } },
     { k: 'estagio bolsa auxilio pnaes meia entrada id jovem diploma', t: 'Estágio (Lei 11.788), Auxílios PNAES, Meia-Entrada e IES', d: 'Direitos do estudante + Universidades Públicas e IFs do seu estado', go: () => openModule('educacao') },
-    { k: 'votacao votacoes plenario camara como votou deputado', t: 'Últimas Votações do Plenário da Câmara', d: 'Veja como os deputados do seu estado votaram (Sim/Não)', go: () => { openModule('politica'); switchTab('rep', document.querySelectorAll('#nav-politica .nav-btn')[0]); loadVotacoesCamara($('btnLoadVot')); setTimeout(() => $('votacoesBox')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100); } }
+    { k: 'votacao votacoes plenario camara como votou deputado', t: 'Últimas Votações do Plenário da Câmara', d: 'Veja como os deputados do seu estado votaram (Sim/Não)', go: () => { openModule('politica'); switchTab('rep', document.querySelectorAll('#nav-politica .nav-btn')[0]); loadVotacoesCamara($('btnLoadVot')); setTimeout(() => $('votacoesBox')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100); } },
+    { k: 'veto pec mp jabuti emenda pix lrf stf tce comissionado plano diretor debate lideranca lc 237 como funciona politica', t: 'Entenda o Jogo Político (Cargos, Merdas Comuns e Tradutor)', d: 'Municipal, Estadual, União, Tradutor sem juridiquês e leitura de debates', go: () => { openModule('politica'); switchTab('temas', document.querySelectorAll('#nav-politica .nav-btn')[3]); setPolGuia('trad', document.querySelectorAll('#polGuiaPills .pill-btn')[3]); } }
 ];
 
 let dynamicSearchActions = [];
@@ -3455,7 +3459,63 @@ function importarMural(input) {
     r.readAsText(file);
 }
 
+// --- GUIA INTERATIVO DO JOGO POLÍTICO (TAB TEMAS — v11) ---
+const POL_GUIA = {
+    mun: [
+        ['Prefeito e Vice-Prefeito (Executivo da Cidade)',
+         '<strong>Onde fica:</strong> Prefeitura (Paço Municipal).<br><strong>Como entra:</strong> Eleição direta a cada 4 anos (2º turno só em cidades com +200 mil eleitores; até 1 reeleição seguida).<br><strong>O que faz:</strong> Comanda todo o orçamento municipal, licitações, asfalto, ônibus urbano, lixo, iluminação, creches/ensino fundamental, UBS/UPA, alvarás e IPTU.<br><strong>Merdas comuns:</strong> "Emergência fabricada" para dispensar licitação; aditivo infinito em obra; cabide de comissionados para comprar a Câmara; maquiagem/show pré-eleição; canetada no Plano Diretor para valorizar terreno de aliado.<br><strong>Como cobrar:</strong> Portal da Transparência da Prefeitura (5 maiores contratos + folha), e-SIC/LAI, denúncia documentada ao MPE e TCE.'],
+        ['Vereadores (Câmara Municipal)',
+         '<strong>Onde fica:</strong> Câmara Municipal.<br><strong>Como entra:</strong> Eleição proporcional a cada 4 anos (em cidades pequenas/médias, 1% a 2% dos votos já elegem; sem limite de reeleição).<br><strong>O que faz:</strong> Vota leis locais e o orçamento — e sua <strong>função principal é fiscalizar o Prefeito</strong> (CPI, contas do TCE, cassação).<br><strong>Merdas comuns:</strong> Virar "despachante" do Prefeito em troca de 10–30 cargos comissionados; votar autoaumento salarial em sessão relâmpago; criar leis inúteis (nome de rua) enquanto engaveta CPI.<br><strong>Como cobrar:</strong> Assistir às sessões (YouTube/presencial), conferir voto pelo nome e expor print na base eleitoral dele.'],
+        ['Secretários e Cargos Comissionados (sem concurso)',
+         '<strong>Como entra:</strong> Livre nomeação do Prefeito (muitos indicados por vereadores).<br><strong>O que faz:</strong> Tocam compras reais de remédios, merenda, lixo e asfalto, assinando termos de referência e liquidações.<br><strong>Merdas comuns:</strong> Direcionar edital para empresa combinada; atestar entrega que não existiu; manter funcionários fantasmas.<br><strong>Como cobrar:</strong> Pedir via LAI quem assinou o contrato/liquidação e encaminhar nome + documento ao MPE e TCE.<br><br><em>Nota: Não existe Judiciário Municipal — juízes, promotores e defensores pertencem ao Estado.</em>'],
+        ['Cidades Pequenas vs. Médias vs. Grandes (~90% são pequenas)',
+         '• <strong>Pequenas (até 65 mil hab. — ~90% do Brasil, +5 mil cidades, ~74 mi de pessoas):</strong> sobrevivem de FPM e emendas; a Prefeitura costuma ser o maior empregador (dependência política forte). Pela <strong>LC 237/2026</strong>, o Congresso dispensou cidades de até 65 mil hab. de comprovar regularidade fiscal/prestação anterior para receber transferências voluntárias/emendas (TCE/TCU seguem existindo, mas caiu a trava automática).<br><br>• <strong>Médias / Polos (65k–300k, ex.: Rondonópolis):</strong> receita própria + ICMS/IPVA altos, orçamentos de centenas de milhões a R$ 1+ bi, contratos pesados de lixo, asfalto, saúde e transporte.<br><br>• <strong>Grandes / Capitais (+300k):</strong> orçamentos bilionários, 2º turno obrigatório, mas burocracia gigante e cartelização de serviços.'],
+        ['As 6 "merdas" clássicas no Municipal (radar rápido)',
+         '1. <strong>Aditivo infinito:</strong> ganha barato e dobra o valor da obra depois.<br>2. <strong>Emergência fabricada:</strong> deixa faltar remédio/caminhão de propósito para contratar sem licitação.<br>3. <strong>Cabide de comissionados:</strong> 10–30 cargos por vereador da base para matar fiscalização.<br>4. <strong>Autoaumento salarial:</strong> reajuste próprio em votação relâmpago.<br>5. <strong>Maquiagem pré-eleição:</strong> asfalto "casca de ovo" e show caro em ano eleitoral.<br>6. <strong>Canetada no Plano Diretor:</strong> transforma área rural barata de aliado em loteamento urbano.']
+    ],
+    est: [
+        ['Governador e Vice-Governador',
+         '<strong>O que faz:</strong> Comanda PM, Polícia Civil e Bombeiros, Ensino Médio, hospitais regionais, presídios, estradas estaduais e arrecada ICMS/IPVA (obrigado a repassar 25% do ICMS e 50% do IPVA aos municípios).<br><strong>Merdas comuns:</strong> Bilhões em isenção opaca de ICMS para grupos amigos; terceirizar hospitais para OSs sem controle; fatiar obras de estradas; comprar a Assembleia com emendas e cargos.<br><strong>Como cobrar:</strong> Portal da Transparência do Estado, TCE, LAI estadual e MPE (ou MPF se houver verba federal).'],
+        ['Deputados Estaduais (Assembleia Legislativa)',
+         '<strong>O que faz:</strong> Leis estaduais, orçamento do Estado, emendas para o interior, fiscalizam o Governador e <strong>indicam parte dos conselheiros do TCE</strong>.<br><strong>Merdas comuns:</strong> Virar base submissa em troca de emendas/secretarias; criar auxílios/verbas indenizatórias; indicar ex-deputados aliados para vagas vitalícias no TCE.<br><strong>Como cobrar:</strong> Acompanhar votações nominais e gastos na Assembleia e cobrar os deputados votados na sua cidade.'],
+        ['Conselheiros do TCE (Tribunal de Contas do Estado)',
+         '<strong>Como entra:</strong> Maioria por <strong>indicação política</strong> (Governador e Assembleia — vitalício até 75 anos).<br><strong>O que faz:</strong> Auditam contas do Governador e de <strong>todos os Prefeitos</strong>; podem suspender licitações, multar e rejeitar contas (Ficha Limpa). <em>Não prendem — enviam indícios de crime ao MPE.</em><br><strong>Merdas comuns:</strong> Pegar leve com aliados que os indicaram, aprovar contas "com ressalvas" infinitas ou atrasar julgamento.<br><strong>Como cobrar:</strong> Ouvidoria e painéis do TCE + pressão via MPE/imprensa.'],
+        ['Juízes/TJ, Promotores (MPE) e Defensoria Pública',
+         '• <strong>Juízes/TJ:</strong> 1ª instância (concurso); no TJ, 20% entram pelo Quinto Constitucional (indicação política). Abusos/lentidão → <strong>CNJ</strong>.<br>• <strong>Promotores (MPE / GAECO):</strong> Concurso, independentes do Governador/Prefeito; investigam corrupção, firmam TACs e denunciam à Justiça. Omissão/abuso → <strong>CNMP</strong>.<br>• <strong>Defensoria Pública:</strong> Advogados gratuitos para baixa renda (saúde, família, criminal, consumidor).']
+    ],
+    uni: [
+        ['Presidente, Ministros e os 2 Palcos de Brasília',
+         '<strong>O que faz:</strong> Orçamento federal, PF, Receita, INSS, Bolsa Família, Universidades Federais, BRs, bancos públicos e indicações para STF/STJ/PGR/BC.<br><strong>Os 2 palcos reais:</strong> <em>Palco 1 (Plenário/Redes)</em> = gritos e cortes de 30s que raramente mudam voto. <em>Palco 2 (Bastidores, ter–qui)</em> = quem manda de verdade são os <strong>Presidentes da Câmara e Senado</strong> (controlam a pauta), <strong>Colégio de Líderes</strong>, <strong>Relatores</strong> e o <strong>Centrão</strong> (bloco pivô que troca votos por cargos e emendas).'],
+        ['Deputados Federais (513) e Senadores (81)',
+         '• <strong>Deputados (4 anos):</strong> Leis nacionais, orçamento, bilhões em emendas e abertura de impeachment. Merdas: autoaumento salarial (R$ 46.366,19), fundo eleitoral bilionário, "jabutis", votação simbólica/madrugada.<br>• <strong>Senadores (3 por UF — mandato de 8 anos):</strong> Revisam leis, sabatinam indicados (STF, PGR, BC) e julgam impeachment de Presidente e Ministros do STF. Como são só 3 por estado, pressão concentrada pesa muito.'],
+        ['STF (11 Ministros), Cortes Superiores e Controle (PF, MPF, CGU, TCU)',
+         '• <strong>STF:</strong> Indicados pelo Presidente + sabatina no Senado (até 75 anos). Guardiões da Constituição; críticas comuns: ativismo judicial, decisões monocráticas travando leis e pedidos de vista longos. O freio formal sobre o STF é o <strong>Senado Federal</strong>.<br>• <strong>PF / MPF / CGU / TCU:</strong> Servidores concursados, mas a cúpula (PGR, Diretor da PF, Ministro da CGU e Ministros do TCU) tem forte indicação política. Denúncias: Ouvidoria MPF, Fala.BR (CGU) e Ouvidoria TCU.'],
+        ['Teoria dos Jogos no Congresso (incentivos reais)',
+         '• <strong>Presidente/Base:</strong> quer aprovação, entrega e reeleição.<br>• <strong>Oposição:</strong> quer enfraquecer o governo e gerar cortes de rede.<br>• <strong>Centrão/Fisiológicos:</strong> maximizam cargos e emendas.<br>• <strong>Dilema do Prisioneiro:</strong> reformas difíceis custam voto no curto prazo; sabotar permite culpar o adversário.<br>• <strong>Benefício concentrado vs. custo espalhado:</strong> grandes setores financiam ambos os lados; direita e esquerda brigam na TV mas votam juntas em fundo eleitoral, emendas e blindagens.']
+    ],
+    trad: [
+        ['Tradutor sem juridiquês (Sanção, Veto, PEC, LC, MP, Emenda Pix)',
+         '• <strong>Sanção vs. Veto:</strong> Congresso aprova → Presidente assina (sanciona) ou barra (veta). Maioria absoluta no Congresso <strong>derruba o veto</strong> e vira lei mesmo contra o Presidente.<br>• <strong>Lei Ordinária / LC / PEC / MP:</strong> <em>Ordinária</em> = maioria simples. <em>LC</em> = maioria absoluta (ex.: LRF). <em>PEC</em> = muda a Constituição (3/5 em 2 turnos nas 2 Casas). <em>MP</em> = decreto imediato do Presidente válido por até 120 dias.<br>• <strong>Emenda Pix:</strong> dinheiro federal que parlamentar manda direto para prefeitura sem convênio detalhado prévio.<br>• <strong>LRF:</strong> o "limite do cartão" dos governos (receita vs. despesa e teto de folha).<br>• <strong>Fundo Eleitoral (pós-2015):</strong> após o STF proibir doação empresarial, o poder concentrou nos caciques que distribuem o FEFC.'],
+        ['A Tradução Brutal: 3 perguntas para ler qualquer debate',
+         '95% de qualquer discurso político complexo se desmonta com 3 perguntas objetivas:<br><br><strong>1. De onde sai o dinheiro?</strong> (imposto novo, corte em outra área ou dívida/inflação)<br><strong>2. Para quem vai o dinheiro ou o poder?</strong> (qual grupo, empresa ou cargo lucra)<br><strong>3. Quem paga o pato se der errado?</strong> (sem punição, o abuso vira regra)'],
+        ['Cobrança Simétrica vs. "Passar Pano" Tribal',
+         'Defender um lado político cegamente é cair em viés intragrupo + <em>sunk cost</em> emocional. Todos os espectros erram e devem ser medidos por <strong>métricas objetivas</strong> (saúde, educação, saneamento, segurança, contas públicas e poder de compra) — nunca por torcida.<br><br><strong>Armadilhas comuns nas redes:</strong> culpar o Presidente por escola estadual (competência do Governador) ou aceitar transferência de culpa na inflação de alimentos (que depende de safra, câmbio, frete, juros e impostos).'],
+        ['Como construir liderança real (de onde você está)',
+         '<strong>1. Vire o "tradutor" da realidade:</strong> quem traduz lei, contrato e orçamento em português simples, com dados e sem histeria, ganha autoridade natural rápido.<br><strong>2. Comece no seu raio de alavanca:</strong> bairro, escola/universidade, trabalho e cidade — quase ninguém fiscaliza com método.<br><strong>3. Independência financeira primeiro:</strong> quem entra na política precisando de cargo ou favor vira refém de cacique no primeiro mês; autonomia permite dizer "não".']
+    ]
+};
+
+function setPolGuia(tab, btn) {
+    document.querySelectorAll('#polGuiaPills .pill-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    const items = POL_GUIA[tab] || [];
+    $('polGuiaBox').innerHTML = items.map(([t, b], i) =>
+        `<details ${i === 0 ? 'open' : ''}><summary>${esc(t)}</summary><div class="body">${b}</div></details>`
+    ).join('');
+}
+
 // Inicialização dos novos módulos do Portal
+setPolGuia('mun', document.querySelector('#polGuiaPills .pill-btn'));
 setDirCat('consumidor', document.querySelector('#dirPills .pill-btn'));
 montaDireito();
 montaConvivencia();
