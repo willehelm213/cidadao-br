@@ -83,6 +83,7 @@ function loadAppSandbox() {
     JSON,
     Promise,
     URL,
+    URLSearchParams,
     AbortController,
     encodeURIComponent,
     decodeURIComponent,
@@ -103,6 +104,7 @@ function loadAppSandbox() {
     navigator: { clipboard: { writeText: async () => {} } },
     location: {
       protocol: 'https:',
+      search: '',
       hash: '#home',
       href: 'https://willehelm213.github.io/cidadao-br/'
     },
@@ -128,7 +130,7 @@ function loadAppSandbox() {
   // Evita disparo assíncrono de init() durante testes unitários puros
   const code =
     scriptMatch[1].replace(/\binit\(\);\s*$/, '') +
-    '\n;globalThis.__exports = { esc, safeUrl, toHttps, normMunKey, ibgeSlug, fmtCnpj, particionarLotes, calcClt, calcParc, calcInss2026, calcIrrf2026, calcLiq, normVoteGroup, majorityVoteForUf };';
+    '\n;globalThis.__exports = { esc, safeUrl, toHttps, normMunKey, ibgeSlug, fmtCnpj, particionarLotes, calcClt, calcParc, calcInss2026, calcIrrf2026, calcLiq, normVoteGroup, normSenadoVote, majorityVoteForUf, buildCityShareUrl };';
   vm.createContext(sandbox);
   vm.runInContext(code, sandbox);
   return { api: sandbox.__exports, getEl };
@@ -224,6 +226,21 @@ test('Comparador de Votações e Base LRF SICONFI: normalização de votos e int
   const rgf = JSON.parse(fs.readFileSync(rgfPath, 'utf8'));
   assert.ok(Array.isArray(rgf['5107602']), 'Rondonópolis (5107602) deve estar presente na base LRF');
   assert.equal(typeof rgf['5107602'][0], 'number');
+  assert.ok(Array.isArray(rgf['UF:MT']), 'Governo de MT (UF:MT) deve estar presente na base LRF');
+});
+
+test('Senado Federal e Deep-Links de Cidade (v17): normSenadoVote() e buildCityShareUrl()', () => {
+  assert.equal(api.normSenadoVote('Sim').grp, 'Sim');
+  assert.equal(api.normSenadoVote('Não').grp, 'Não');
+  assert.equal(api.normSenadoVote('P-OD').grp, 'Obstrução');
+  assert.equal(api.normSenadoVote('AP', 'Atividade parlamentar').grp, '');
+  assert.equal(api.normSenadoVote('AP', 'Atividade parlamentar').raw, 'Atividade parlamentar');
+
+  getEl('gUf').value = 'MT';
+  getEl('gMun').value = 'Rondonópolis';
+  const shareUrl = api.buildCityShareUrl('politica', 'diag');
+  assert.ok(shareUrl.includes('uf=MT'));
+  assert.ok(shareUrl.includes('tab=diag#politica'));
 });
 
 test('Integridade do DOM, Acessibilidade WCAG e ausência de padrões inseguros', () => {

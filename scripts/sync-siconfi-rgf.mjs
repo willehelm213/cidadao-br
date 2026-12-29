@@ -59,6 +59,17 @@ async function fetchJson(url, retries = 3) {
 }
 
 const out = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : {};
+delete out['UF:null'];
+delete out['UF:undefined'];
+delete out['UF:BR'];
+delete out['UF:'];
+
+const UF_BY_CODE = {
+  '11': 'RO', '12': 'AC', '13': 'AM', '14': 'RR', '15': 'PA', '16': 'AP', '17': 'TO',
+  '21': 'MA', '22': 'PI', '23': 'CE', '24': 'RN', '25': 'PB', '26': 'PE', '27': 'AL',
+  '28': 'SE', '29': 'BA', '31': 'MG', '32': 'ES', '33': 'RJ', '35': 'SP',
+  '41': 'PR', '42': 'SC', '43': 'RS', '50': 'MS', '51': 'MT', '52': 'GO', '53': 'DF'
+};
 
 const entesJson = await fetchJson('https://apidatalake.tesouro.gov.br/ords/siconfi/tt/entes', 2);
 let targets = [];
@@ -66,6 +77,10 @@ let targets = [];
 if (entesJson && Array.isArray(entesJson.items) && entesJson.items.length >= 5500) {
   targets = entesJson.items
     .filter((e) => e.esfera === 'M' || e.esfera === 'E' || e.esfera === 'D')
+    .map((e) => ({
+      ...e,
+      uf: UF_BY_CODE[String(e.cod_ibge).slice(0, 2)] || e.uf || ''
+    }))
     .sort((a, b) => {
       // Prioriza: 1) Estados/DF, 2) Capitais e MT, 3) Maior população
       const aSt = a.esfera !== 'M' ? 1 : 0;
@@ -81,12 +96,6 @@ if (entesJson && Array.isArray(entesJson.items) && entesJson.items.length >= 550
     });
 } else if (fs.existsSync(ENTES_LOCAL)) {
   const localMap = JSON.parse(fs.readFileSync(ENTES_LOCAL, 'utf8'));
-  const UF_BY_CODE = {
-    '11': 'RO', '12': 'AC', '13': 'AM', '14': 'RR', '15': 'PA', '16': 'AP', '17': 'TO',
-    '21': 'MA', '22': 'PI', '23': 'CE', '24': 'RN', '25': 'PB', '26': 'PE', '27': 'AL',
-    '28': 'SE', '29': 'BA', '31': 'MG', '32': 'ES', '33': 'RJ', '35': 'SP',
-    '41': 'PR', '42': 'SC', '43': 'RS', '50': 'MS', '51': 'MT', '52': 'GO', '53': 'DF'
-  };
   targets = Object.keys(localMap)
     .filter((k) => k.length === 7 || k.length === 2)
     .map((k) => ({

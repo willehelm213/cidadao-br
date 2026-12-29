@@ -5,6 +5,13 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 
 ## [Unreleased]
 
+## [v17] — 2026-12-29
+### Adicionado
+- **Votações Nominais e Comparador do Senado Federal (ao vivo):** seletor de Casa (`🏛️ Câmara` / `🏛️ Senado`) tanto nas **Últimas Votações do Plenário** quanto no **Comparador de Votos & Alinhamento**, permitindo comparar quaisquer dois dos 81 Senadores ou medir alinhamento com a bancada estadual, com links diretos para as matérias votadas (`senado.leg.br`).
+- **Nova aba `Votos` no Raio-X do Senador:** exibe a presença e os votos nominais recentes (`🟢 Sim`, `🔴 Não`, `🟡 Obstrução`, `⚪ Licença/Ausência`) ao abrir qualquer Senador(a), ao lado da aba de Comissões.
+- **Deep-Links Compartilháveis por Cidade e Módulo (`?uf=MT&mun=...`):** suporte a parâmetros de URL na inicialização + botão **`🔗 Link`** no Diagnóstico e links diretos nos resumos do WhatsApp para abrir o app já posicionado na cidade e aba exatas.
+- **Folha LRF dos 27 Governos Estaduais + Expansão Nacional SICONFI (`data/siconfi-rgf.json`):** corrigido mapeamento de UF dos entes estaduais no `scripts/sync-siconfi-rgf.mjs`, integrando o percentual da RCL com pessoal dos Estados (teto LRF 49%) em Representantes e no Diagnóstico (+1.100 entes sincronizados).
+
 ## [v16] — 2026-12-28
 ### Adicionado
 - **Comparador de Votos & Alinhamento Parlamentar (Câmara ao vivo):** compare dois Deputados Federais lado a lado nas últimas votações nominais do Plenário ou meça o percentual de alinhamento de um parlamentar com a **Maioria da Bancada do Estado**, com resumo compartilhável no WhatsApp.

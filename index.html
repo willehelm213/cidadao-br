@@ -333,21 +333,29 @@
         </div>
 
         <div class="card">
-            <h2>🗳️ Últimas Votações do Plenário (Câmara)</h2>
-            <div class="subtitle">Toque em qualquer votação para ver como cada deputado do seu estado votou (Sim, Não, Abstenção ou Obstrução).</div>
+            <h2>🗳️ Últimas Votações do Plenário</h2>
+            <div class="subtitle">Toque em qualquer votação para ler o projeto votado e ver como cada parlamentar do seu estado votou.</div>
+            <div class="pill-row" id="votCasaPills">
+                <button class="pill-btn active" onclick="setVotCasa('camara', this)">🏛️ Câmara (Deputados)</button>
+                <button class="pill-btn" onclick="setVotCasa('senado', this)">🏛️ Senado (Senadores)</button>
+            </div>
             <div id="votacoesBox" class="subtitle">Toque abaixo para consultar as votações recentes ao vivo.</div>
-            <button class="outline" id="btnLoadVot" onclick="loadVotacoesCamara(this)">Carregar votações recentes ao vivo</button>
+            <button class="outline" id="btnLoadVot" onclick="loadVotacoesAtivas(this)">Carregar votações recentes ao vivo</button>
         </div>
 
         <div class="card">
-            <h2>⚖️ Comparador de Votos & Alinhamento (Câmara)</h2>
-            <div class="subtitle">Compare dois Deputados Federais lado a lado nas últimas votações nominais do Plenário — ou meça o alinhamento de um parlamentar com a maioria da bancada do estado.</div>
-            <select id="cmpDepEscopo" onchange="populateVoteComparatorSelects()" aria-label="Escopo de deputados no comparador">
-                <option value="uf">Deputados do meu estado (UF)</option>
-                <option value="br">Todos os Deputados em exercício (Brasil)</option>
+            <h2>⚖️ Comparador de Votos & Alinhamento</h2>
+            <div class="subtitle">Compare dois parlamentares (Deputados Federais ou Senadores) lado a lado nas últimas votações nominais — ou meça o alinhamento com a maioria da bancada do estado.</div>
+            <div class="pill-row" id="cmpCasaPills">
+                <button class="pill-btn active" onclick="setCmpCasa('camara', this)">🏛️ Câmara (513 Dep.)</button>
+                <button class="pill-btn" onclick="setCmpCasa('senado', this)">🏛️ Senado (81 Sen.)</button>
+            </div>
+            <select id="cmpDepEscopo" onchange="populateVoteComparatorSelects()" aria-label="Escopo de parlamentares no comparador">
+                <option value="uf">Parlamentares do meu estado (UF)</option>
+                <option value="br">Todos em exercício (Brasil)</option>
             </select>
-            <select id="cmpDepA" aria-label="Primeiro deputado para comparar"><option value="">Selecione o(a) 1º Deputado(a)</option></select>
-            <select id="cmpDepB" aria-label="Segundo deputado ou bancada para comparar"><option value="__uf__">🏛️ Maioria da Bancada do Estado (UF)</option></select>
+            <select id="cmpDepA" aria-label="Primeiro parlamentar para comparar"><option value="">Selecione o(a) 1º Parlamentar</option></select>
+            <select id="cmpDepB" aria-label="Segundo parlamentar ou bancada para comparar"><option value="__uf__">🏛️ Maioria da Bancada do Estado (UF)</option></select>
             <button class="outline" id="btnRunVoteCmp" onclick="runVoteComparison(this)">Comparar votos nominais ao vivo</button>
             <div id="voteCmpBox" class="subtitle" style="margin-top:8px;">Escolha um parlamentar acima e toque em "Comparar votos nominais ao vivo".</div>
         </div>
@@ -1356,10 +1364,25 @@ async function init() {
         $('cmpUf').add(new Option(x, x));
     });
 
-    const savedUf = lsGet('cid_uf', '');
+    const qParams = new URLSearchParams(location.search || '');
+    const qUf = (qParams.get('uf') || '').toUpperCase().trim();
+    const qMun = (qParams.get('mun') || '').trim();
+    const qTab = (qParams.get('tab') || '').toLowerCase().trim();
+    const qMod = (qParams.get('mod') || (location.hash || '').replace(/^#/, '') || '').toLowerCase().trim();
+
+    const savedUf = (qUf && siglas.includes(qUf)) ? qUf : lsGet('cid_uf', '');
     if (savedUf) {
+        if (qUf === savedUf) lsSet('cid_uf', qUf);
         $('gUf').value = savedUf;
-        await onUfChange(true);
+        await onUfChange(true, qMun);
+    }
+
+    if (qMod && MOD_TITLES[qMod] && qMod !== 'home') {
+        openModule(qMod, true);
+        if (qMod === 'politica' && ['rep', 'diag', 'cobrar', 'temas'].includes(qTab)) {
+            const tabIdx = { rep: 0, diag: 1, cobrar: 2, temas: 3 }[qTab];
+            switchTab(qTab, document.querySelectorAll('#nav-politica .nav-btn')[tabIdx]);
+        }
     }
 
     await Promise.allSettled([carregarCamara(), carregarSenado(), loadEcon()]);
@@ -1440,7 +1463,7 @@ $('gUf').onchange = () => {
 };
 $('gMun').onchange = () => { lsSet('cid_mun', $('gMun').value); onMunChange(); };
 
-async function onUfChange(restoring) {
+async function onUfChange(restoring, deepLinkMun = '') {
     const uf = $('gUf').value, seq = ++ufSeq;
     $('gMun').length = 1;
     munMap = {};
@@ -1453,7 +1476,13 @@ async function onUfChange(restoring) {
             if (seq !== ufSeq) return;
             list.forEach(m => { munMap[m.nome] = m.id; $('gMun').add(new Option(m.nome, m.nome)); });
             setApiHealth('ibge', 'ok', `${list.length} municípios de ${uf}`);
-            if (restoring) {
+            if (deepLinkMun) {
+                const match = Object.keys(munMap).find(m => normMunKey(m) === normMunKey(deepLinkMun));
+                if (match) {
+                    $('gMun').value = match;
+                    lsSet('cid_mun', match);
+                }
+            } else if (restoring) {
                 const savedMun = lsGet('cid_mun', '');
                 if (savedMun && munMap[savedMun]) $('gMun').value = savedMun;
             }
@@ -1614,10 +1643,11 @@ async function renderLocalRepBox(uf, mun) {
     const munId = munMap[mun] || '';
     box.innerHTML = 'Carregando eleitos do TSE (base local) e canais diretos...';
 
-    const [tse, orgaosAll, siconfiAll] = await Promise.all([getTseUf(uf), getOrgaosUf(), getSiconfiEntes()]);
+    const [tse, orgaosAll, siconfiAll, rgfAll] = await Promise.all([getTseUf(uf), getOrgaosUf(), getSiconfiEntes(), getSiconfiRgf()]);
     if ($('gUf').value !== uf || $('gMun').value !== mun) return;
     const org = orgaosAll[uf] || {};
     const cnpjMun = munId && siconfiAll[String(munId)] ? fmtCnpj(siconfiAll[String(munId)][0]) : '';
+    const rgfUfRow = rgfAll[`UF:${uf}`];
 
     let html = '';
     if (tse) {
@@ -1665,8 +1695,11 @@ async function renderLocalRepBox(uf, mun) {
         const anoGov = tse.gov26 ? 'TSE 2026 — mandato 2027–2030' : 'TSE 2022';
 
         if (govAtual) {
+            const stFolhaHtml = Array.isArray(rgfUfRow)
+                ? `<br><span style="color:var(--muted); font-size:11px;">Folha Executivo Estadual (SICONFI ${esc(rgfUfRow[2])}): <strong>${Number(rgfUfRow[0]).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% da RCL</strong> (teto LRF 49%)</span>`
+                : '';
             html += `<div style="margin-bottom:8px;">
-                <strong>🏛️ Governo de ${esc(uf)} (${anoGov}):</strong>
+                <strong>🏛️ Governo de ${esc(uf)} (${anoGov}):</strong>${stFolhaHtml}
                 <div class="person-item" style="padding:7px 0;" data-act="${regAction(() => openLocalEleito('Governador(a)', govAtual, uf, uf, anoEle))}">
                     <div class="avatar-wrap"><div class="avatar-fallback">${esc(initials(govAtual[0]))}</div></div>
                     <div class="person-info">
@@ -1959,27 +1992,35 @@ function btnContato(nome, email) {
 
 function openSenador(i) {
     const x = allSens[i]; if (!x) return;
-    const seq = ++modalSeq;
     const c = x.CodigoParlamentar;
     $('modalTitle').textContent = x.NomeParlamentar || 'Senador(a)';
     $('modalSub').textContent = `Senador(a) • ${x.SiglaPartidoParlamentar || 'S/P'}-${x.UfParlamentar || ''}` + (x.EmailParlamentar ? ` • ${x.EmailParlamentar}` : '');
     const perfUrl = c ? `https://www25.senado.leg.br/web/senadores/senador/-/perfil/${encodeURIComponent(c)}` : (x.UrlPaginaParlamentar || 'https://www25.senado.leg.br/web/senadores');
     $('modalBody').innerHTML = `
-        <div class="btn-wrap" style="margin-bottom:10px;">
+        <div class="subtabs">
+            <button class="subtab-btn active" id="stSenV" onclick="loadSenVotos('${esc(c || '')}')">Votos</button>
+            <button class="subtab-btn" id="stSenC" onclick="loadSenComissoes('${esc(c || '')}')">Comissões</button>
+        </div>
+        <div id="senMBody">Carregando...</div>
+        <h3>Links diretos do perfil (Senado)</h3>
+        <div class="btn-wrap" style="margin-top:6px;">
             ${lk('📄 Perfil exato no Senado', perfUrl)}
             ${c ? lk('💰 Gastos e Gabinete (CEAPS)', `https://www6g.senado.leg.br/transparencia/sen/${encodeURIComponent(c)}/`) : ''}
             ${c ? lk('📜 Projetos (Matérias)', `${perfUrl}/materias`) : ''}
-            ${c ? lk('🗳️ Votações do Senador', `${perfUrl}/votacoes`) : ''}
+            ${c ? lk('🗳️ Histórico de Votações', `${perfUrl}/votacoes`) : ''}
         </div>
-        <h3>Comissões em exercício (Senado ao vivo)</h3>
-        <div id="senComBox" class="subtitle">Consultando comissões...</div>
     `;
     btnContato(x.NomeParlamentar, x.EmailParlamentar);
     openModalUI();
-    if (c) loadSenComissoes(c, seq);
+    if (c) loadSenVotos(String(c));
+    else $('senMBody').innerHTML = '<div class="subtitle">Código parlamentar indisponível.</div>';
 }
 
-async function loadSenComissoes(cod, seq) {
+async function loadSenComissoes(cod) {
+    const seq = ++modalSeq;
+    ['stSenV', 'stSenC'].forEach(x => $(x)?.classList.toggle('active', x === 'stSenC'));
+    $('senMBody').innerHTML = 'Consultando comissões em exercício no Senado...';
+    if (!cod) { $('senMBody').innerHTML = '<div class="subtitle">Código indisponível.</div>'; return; }
     try {
         const r = await fetch(`https://legis.senado.leg.br/dadosabertos/senador/${encodeURIComponent(cod)}/comissoes.json`);
         if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -1987,12 +2028,48 @@ async function loadSenComissoes(cod, seq) {
         if (seq !== modalSeq) return;
         const raw = j?.MembroComissaoParlamentar?.Parlamentar?.MembroComissoes?.Comissao || [];
         const arr = (Array.isArray(raw) ? raw : [raw]).filter(x => !x.DataFim);
-        $('senComBox').innerHTML = arr.length
+        $('senMBody').innerHTML = arr.length
             ? arr.slice(0, 15).map(cm => `<div class="list-item"><strong>${esc(cm.IdentificacaoComissao?.SiglaComissao || '')}</strong> — ${esc(cm.IdentificacaoComissao?.NomeComissao || '')}<br><span style="color:var(--muted); font-size:11px;">${esc(cm.DescricaoParticipacao || 'Membro')}</span></div>`).join('')
             : '<div class="subtitle">Nenhuma comissão ativa listada.</div>';
     } catch (_) {
         if (seq !== modalSeq) return;
-        $('senComBox').innerHTML = '<div class="subtitle">Não foi possível carregar as comissões do Senado agora.</div>';
+        $('senMBody').innerHTML = '<div class="subtitle">Não foi possível carregar as comissões do Senado agora.</div>';
+    }
+}
+
+async function loadSenVotos(cod) {
+    const seq = ++modalSeq;
+    ['stSenV', 'stSenC'].forEach(x => $(x)?.classList.toggle('active', x === 'stSenV'));
+    $('senMBody').innerHTML = 'Consultando últimas votações nominais do Plenário do Senado...';
+    if (!cod) { $('senMBody').innerHTML = '<div class="subtitle">Código indisponível.</div>'; return; }
+    try {
+        const nominais = await getRecentSenadoVotes();
+        if (seq !== modalSeq) return;
+        if (!nominais.length) {
+            $('senMBody').innerHTML = '<div class="subtitle">Nenhuma votação nominal recente retornada pelo Senado no momento.</div>';
+            return;
+        }
+        const sCod = String(cod);
+        let presencas = 0;
+        nominais.forEach(v => { if (v.byDep.has(sCod)) presencas++; });
+        $('senMBody').innerHTML = `
+            <div class="insight"><strong>Participação recente no Senado:</strong> registrou voto nominal em <strong>${presencas} de ${nominais.length}</strong> pautas abertas recentes. Toque em qualquer votação para abrir a matéria completa.</div>
+            ${nominais.map((v, idx) => {
+                const voto = v.byDep.get(sCod) || '';
+                const rawInfo = v.rawBySen.get(sCod);
+                const ausLabel = (!voto && rawInfo?.raw) ? `⚪ ${esc(rawInfo.raw)}` : '';
+                return `<div class="expense-row" style="cursor:pointer; align-items:center;" data-act="${regAction(() => openVotacaoSenado(idx))}">
+                    <div style="flex:1; min-width:0;">
+                        <strong>${esc(v.dt)}</strong>${v.materia ? ` • <strong>${esc(v.materia)}</strong>` : ''}<br>
+                        <span style="color:var(--muted)">${esc(v.desc.slice(0, 120))}${v.desc.length > 120 ? '...' : ''}</span>
+                    </div>
+                    <div style="flex-shrink:0;">${voto ? renderVoteChip(voto) : (ausLabel ? `<span class="sem-chip">${ausLabel}</span>` : renderVoteChip(''))}</div>
+                </div>`;
+            }).join('')}
+        `;
+    } catch (_) {
+        if (seq !== modalSeq) return;
+        $('senMBody').innerHTML = '<div class="subtitle">Erro ao consultar votos nominais no Senado.</div>';
     }
 }
 
@@ -2041,6 +2118,75 @@ async function loadDepOrgaos(id) {
         if (seq !== modalSeq) return;
         $('depMBody').innerHTML = '<div class="subtitle">Erro ao consultar comissões.</div>';
     }
+}
+
+let votCasaMode = 'camara';
+function setVotCasa(mode, btn) {
+    votCasaMode = mode === 'senado' ? 'senado' : 'camara';
+    document.querySelectorAll('#votCasaPills .pill-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    loadVotacoesAtivas($('btnLoadVot'));
+}
+
+function loadVotacoesAtivas(btn) {
+    return votCasaMode === 'senado' ? loadVotacoesSenado(btn) : loadVotacoesCamara(btn);
+}
+
+async function loadVotacoesSenado(btn) {
+    if (btn) { btn.disabled = true; btn.textContent = 'Consultando Senado...'; }
+    const box = $('votacoesBox');
+    try {
+        const list = await getRecentSenadoVotes();
+        if (!list.length) { box.innerHTML = 'Nenhuma votação nominal recente encontrada no Senado.'; return; }
+        box.innerHTML = list.map((v, idx) => {
+            const resBadge = v.resultado === 'A' ? '<span class="sem-chip ok" style="font-size:10px; padding:2px 6px;">Aprovado</span>'
+                : v.resultado === 'R' ? '<span class="sem-chip alert" style="font-size:10px; padding:2px 6px;">Rejeitado</span>' : '';
+            return `<div class="list-item" style="cursor:pointer;" data-act="${regAction(() => openVotacaoSenado(idx))}">
+                <strong>${esc(v.dt)}</strong> • SENADO${v.materia ? ` • <strong>${esc(v.materia)}</strong>` : ''} ${resBadge}<br>
+                <span>${esc(v.desc.slice(0, 140))}${v.desc.length > 140 ? '...' : ''}</span><br>
+                <span style="color:var(--accent); font-size:11px; font-weight:700;">Ver votos dos 3 senadores do meu estado ›</span>
+            </div>`;
+        }).join('');
+    } catch (_) {
+        box.innerHTML = 'Não foi possível consultar as votações do Senado agora.';
+    } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Atualizar votações'; }
+    }
+}
+
+function openVotacaoSenado(idx) {
+    const v = senadoVotesCache?.[idx];
+    if (!v) return;
+    modalSeq++;
+    const uf = $('gUf').value;
+    $('modalTitle').textContent = `${v.materia || 'Votação no Senado'} (${v.dt})`;
+    $('modalSub').textContent = v.desc;
+    const matUrl = v.codMateria ? `https://www25.senado.leg.br/web/atividade/materias/-/materia/${encodeURIComponent(v.codMateria)}` : '';
+    const tot = {};
+    v.byDep.forEach(grp => { tot[grp] = (tot[grp] || 0) + 1; });
+    const resumoBr = Object.entries(tot).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<strong>${esc(k)}:</strong> ${n}`).join(' • ');
+    const resTxt = v.resultado === 'A' ? '🟢 Aprovado' : v.resultado === 'R' ? '🔴 Rejeitado' : 'Registrado';
+
+    const allRows = [...v.rawBySen.values()];
+    const doUf = uf ? allRows.filter(x => x.uf === uf) : allRows;
+
+    $('modalBody').innerHTML = `
+        ${matUrl ? `<div class="insight"><strong>📜 Matéria votada: ${esc(v.materia || 'Senado Federal')}</strong> (${resTxt})
+            <div class="btn-wrap" style="margin-top:6px;">
+                ${lk('Ler matéria oficial no Senado', matUrl)}
+                ${lk('Entender no Google', `https://www.google.com/search?q=${encodeURIComponent(`${v.materia || v.desc.slice(0, 60)} senado federal o que e`)}`)}
+            </div>
+        </div>` : ''}
+        <div class="insight"><strong>Placar Senado (${v.byDep.size} votos nominais):</strong><br>${resumoBr || 'Sem votos nominais'}</div>
+        <h3>${uf ? `Como votaram os Senadores de ${esc(uf)} (${doUf.length})` : `Senadores listados (${doUf.length})`}</h3>
+        ${doUf.length ? doUf.map(s => `
+            <div class="expense-row">
+                <div><strong>${esc(s.nome)}</strong><br><span style="color:var(--muted)">${esc(s.partido)}-${esc(s.uf)}</span></div>
+                <div>${s.grp ? renderVoteChip(s.grp) : `<span class="sem-chip">⚪ ${esc(s.raw || 'Ausente')}</span>`}</div>
+            </div>
+        `).join('') : '<div class="subtitle">Nenhum senador deste estado listado nesta sessão.</div>'}
+    `;
+    openModalUI();
 }
 
 async function loadVotacoesCamara(btn) {
@@ -2135,7 +2281,102 @@ async function openVotacaoVotos(id, desc, dt) {
 
 let nominalVotesCache = null;
 let nominalVotesPromise = null;
+let senadoVotesCache = null;
+let senadoVotesPromise = null;
+let cmpCasaMode = 'camara';
 let voteCmpSeq = 0;
+
+function normSenadoVote(voto, descVoto = '') {
+    const s = String(voto || '').toUpperCase().trim();
+    if (!s) return { grp: '', raw: '' };
+    if (s === 'SIM') return { grp: 'Sim', raw: 'Sim' };
+    if (s === 'NÃO' || s === 'NAO') return { grp: 'Não', raw: 'Não' };
+    if (s.includes('OBSTRU') || s === 'P-OD') return { grp: 'Obstrução', raw: 'Obstrução' };
+    if (s.includes('ABSTEN')) return { grp: 'Abstenção', raw: 'Abstenção' };
+    if (s.includes('PRESIDENTE') || s.includes('ART. 51') || s.includes('ART 51')) return { grp: 'Art. 17', raw: 'Presidente' };
+    if (s === 'P-NRV') return { grp: '', raw: 'Presente (não votou)' };
+    return { grp: '', raw: descVoto || voto };
+}
+
+async function getRecentSenadoVotes(force = false) {
+    if (!force && senadoVotesCache) return senadoVotesCache;
+    if (!force && senadoVotesPromise) return senadoVotesPromise;
+    senadoVotesPromise = (async () => {
+        const fmtYmd = d => d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+        const collected = [];
+        for (const win of [[0, 60], [61, 150]]) {
+            const end = new Date(Date.now() - win[0] * 864e5);
+            const start = new Date(Date.now() - win[1] * 864e5);
+            const r = await fetch(`https://legis.senado.leg.br/dadosabertos/plenario/lista/votacao/${fmtYmd(start)}/${fmtYmd(end)}.json`, {
+                headers: { Accept: 'application/json' }
+            });
+            if (!r.ok) continue;
+            const j = await r.json();
+            const rawVots = j?.ListaVotacoes?.Votacoes?.Votacao || [];
+            const arr = Array.isArray(rawVots) ? rawVots : (rawVots ? [rawVots] : []);
+            collected.push(...arr);
+            const openOnes = collected.filter(v => v && v.Secreta !== 'S' && v.Votos?.VotoParlamentar);
+            if (openOnes.length >= 8) break;
+        }
+        const parsed = [];
+        const seen = new Set();
+        for (const v of collected.reverse()) {
+            const key = String(v?.CodigoSessaoVotacao || v?.CodigoVotacaoSve || '');
+            if (!key || seen.has(key) || v.Secreta === 'S') continue;
+            const rawParls = v.Votos?.VotoParlamentar;
+            const parls = Array.isArray(rawParls) ? rawParls : (rawParls ? [rawParls] : []);
+            if (!parls.length) continue;
+            seen.add(key);
+
+            const byDep = new Map();
+            const rawBySen = new Map();
+            const byUf = {};
+            for (const p of parls) {
+                const cod = String(p.CodigoParlamentar || '').trim();
+                const uf = String(p.SiglaUF || '').trim();
+                const { grp, raw } = normSenadoVote(p.Voto, p.DescricaoVoto);
+                if (!cod) continue;
+                rawBySen.set(cod, { nome: p.NomeParlamentar || '', partido: p.SiglaPartido || 'S/P', uf, grp, raw });
+                if (grp) byDep.set(cod, grp);
+                if (uf && (grp === 'Sim' || grp === 'Não' || grp === 'Obstrução')) {
+                    (byUf[uf] ??= {})[grp] = (byUf[uf][grp] || 0) + 1;
+                }
+            }
+            if (!byDep.size) continue;
+            const dt = String(v.DataSessao || '').split('-').reverse().join('/');
+            const materia = v.DescricaoIdentificacaoMateria || (v.SiglaMateria ? `${v.SiglaMateria} ${v.NumeroMateria || ''}/${v.AnoMateria || ''}` : '');
+            const desc = v.DescricaoVotacao || materia || 'Votação nominal no Senado';
+            parsed.push({
+                id: key,
+                dt,
+                materia,
+                codMateria: v.CodigoMateria || '',
+                resultado: v.Resultado || '',
+                desc,
+                totalVotos: byDep.size,
+                byDep,
+                rawBySen,
+                byUf
+            });
+            if (parsed.length >= 12) break;
+        }
+        if (parsed.length) senadoVotesCache = parsed;
+        return parsed;
+    })();
+    try {
+        return await senadoVotesPromise;
+    } finally {
+        senadoVotesPromise = null;
+    }
+}
+
+function setCmpCasa(mode, btn) {
+    cmpCasaMode = mode === 'senado' ? 'senado' : 'camara';
+    document.querySelectorAll('#cmpCasaPills .pill-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    populateVoteComparatorSelects();
+    $('voteCmpBox').innerHTML = `Escolha um(a) ${cmpCasaMode === 'senado' ? 'Senador(a)' : 'Deputado(a)'} acima e toque em "Comparar votos nominais ao vivo".`;
+}
 
 function normVoteGroup(tv) {
     const s = String(tv || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
@@ -2236,26 +2477,31 @@ function populateVoteComparatorSelects() {
     if (!selA || !selB) return;
     const prevA = selA.value, prevB = selB.value || '__uf__';
     const uf = $('gUf')?.value || '';
-    const pool = (escopo === 'uf' && uf)
-        ? allDeps.filter(d => d.siglaUf === uf)
-        : allDeps;
+    const isSen = cmpCasaMode === 'senado';
+    const cargoLbl = isSen ? 'Senador(a)' : 'Deputado(a)';
+    const pool = isSen
+        ? ((escopo === 'uf' && uf) ? allSens.filter(s => s.UfParlamentar === uf) : allSens)
+            .map(s => ({ id: String(s.CodigoParlamentar || ''), nome: s.NomeParlamentar || '', partido: s.SiglaPartidoParlamentar || 'S/P', uf: s.UfParlamentar || '' }))
+            .filter(s => s.id)
+        : ((escopo === 'uf' && uf) ? allDeps.filter(d => d.siglaUf === uf) : allDeps)
+            .map(d => ({ id: String(d.id), nome: d.nome || '', partido: d.siglaPartido || 'S/P', uf: d.siglaUf || '' }));
 
     selA.length = 0;
     selB.length = 0;
     if (!pool.length) {
-        selA.add(new Option(escopo === 'uf' && !uf ? 'Selecione seu Estado (UF) no topo primeiro' : 'Aguardando lista da Câmara...', ''));
+        selA.add(new Option(escopo === 'uf' && !uf ? 'Selecione seu Estado (UF) no topo primeiro' : `Aguardando lista (${isSen ? 'Senado' : 'Câmara'})...`, ''));
         selB.add(new Option('🏛️ Maioria da Bancada do Estado (UF)', '__uf__'));
         return;
     }
-    selA.add(new Option(`Escolha o(a) 1º Deputado(a) (${escopo === 'uf' && uf ? uf : 'Brasil'})`, ''));
-    selB.add(new Option(`🏛️ Maioria da Bancada do Estado (${uf || 'UF do 1º Dep.'})`, '__uf__'));
-    pool.forEach(d => {
-        const lbl = `${d.nome} (${d.siglaPartido || 'S/P'}-${d.siglaUf})`;
-        selA.add(new Option(lbl, String(d.id)));
-        selB.add(new Option(lbl, String(d.id)));
+    selA.add(new Option(`Escolha o(a) 1º ${cargoLbl} (${escopo === 'uf' && uf ? uf : 'Brasil'})`, ''));
+    selB.add(new Option(`🏛️ Maioria da Bancada do Estado (${uf || 'UF do 1º'})`, '__uf__'));
+    pool.forEach(p => {
+        const lbl = `${p.nome} (${p.partido}-${p.uf})`;
+        selA.add(new Option(lbl, p.id));
+        selB.add(new Option(lbl, p.id));
     });
     if (prevA && [...selA.options].some(o => o.value === prevA)) selA.value = prevA;
-    else if (pool[0]) selA.value = String(pool[0].id);
+    else if (pool[0]) selA.value = pool[0].id;
 
     if (prevB && [...selB.options].some(o => o.value === prevB)) selB.value = prevB;
     else selB.value = '__uf__';
@@ -2270,30 +2516,40 @@ function majorityVoteForUf(byUfObj) {
 }
 
 async function runVoteComparison(btn) {
-    const idA = Number($('cmpDepA')?.value || 0);
+    const isSen = cmpCasaMode === 'senado';
+    const rawIdA = ($('cmpDepA')?.value || '').trim();
     const valB = $('cmpDepB')?.value || '__uf__';
     const box = $('voteCmpBox');
-    if (!idA) {
-        box.innerHTML = '<div class="insight warn">Selecione pelo menos o(a) <strong>1º Deputado(a)</strong> para comparar.</div>';
+    if (!rawIdA) {
+        box.innerHTML = `<div class="insight warn">Selecione pelo menos o(a) <strong>1º ${isSen ? 'Senador(a)' : 'Deputado(a)'}</strong> para comparar.</div>`;
         return;
     }
-    const depA = allDeps.find(d => Number(d.id) === idA);
+    const findParl = idStr => {
+        if (isSen) {
+            const s = allSens.find(x => String(x.CodigoParlamentar) === String(idStr));
+            return s ? { key: String(s.CodigoParlamentar), nome: s.NomeParlamentar, siglaPartido: s.SiglaPartidoParlamentar, siglaUf: s.UfParlamentar } : null;
+        }
+        const d = allDeps.find(x => String(x.id) === String(idStr));
+        return d ? { key: Number(d.id), nome: d.nome, siglaPartido: d.siglaPartido, siglaUf: d.siglaUf } : null;
+    };
+    const depA = findParl(rawIdA);
     if (!depA) return;
     const isBench = valB === '__uf__';
-    const depB = !isBench ? allDeps.find(d => Number(d.id) === Number(valB)) : null;
-    if (!isBench && (!depB || depB.id === depA.id)) {
-        box.innerHTML = '<div class="insight warn">Escolha um <strong>2º Deputado(a) diferente</strong> ou compare com a <strong>Maioria da Bancada do Estado</strong>.</div>';
+    const depB = !isBench ? findParl(valB) : null;
+    if (!isBench && (!depB || String(depB.key) === String(depA.key))) {
+        box.innerHTML = `<div class="insight warn">Escolha um(a) <strong>2º ${isSen ? 'Senador(a)' : 'Deputado(a)'} diferente</strong> ou compare com a <strong>Maioria da Bancada do Estado</strong>.</div>`;
         return;
     }
 
     const seq = ++voteCmpSeq;
+    const casaNome = isSen ? 'Senado' : 'Câmara';
     if (btn) { btn.disabled = true; btn.textContent = 'Cruzando votos nominais...'; }
-    box.innerHTML = 'Buscando últimas votações nominais do Plenário da Câmara...';
+    box.innerHTML = `Buscando últimas votações nominais do Plenário (${casaNome})...`;
     try {
-        const nominais = await getRecentNominalVotes();
+        const nominais = isSen ? await getRecentSenadoVotes() : await getRecentNominalVotes();
         if (seq !== voteCmpSeq) return;
         if (!nominais.length) {
-            box.innerHTML = '<div class="subtitle">Nenhuma votação nominal recente disponível na API da Câmara agora.</div>';
+            box.innerHTML = `<div class="subtitle">Nenhuma votação nominal recente disponível na API (${casaNome}) agora.</div>`;
             return;
         }
         const targetUf = $('gUf').value || depA.siglaUf;
@@ -2301,9 +2557,9 @@ async function runVoteComparison(btn) {
         const labelB = isBench ? `Maioria ${targetUf}` : `${depB.nome} (${depB.siglaPartido || 'S/P'}-${depB.siglaUf})`;
 
         let ambosVotaram = 0, iguais = 0, presA = 0, presB = 0;
-        const rowsHtml = nominais.map(v => {
-            const vA = v.byDep.get(idA) || '';
-            const vB = isBench ? majorityVoteForUf(v.byUf[targetUf]) : (v.byDep.get(Number(depB.id)) || '');
+        const rowsHtml = nominais.map((v, idx) => {
+            const vA = v.byDep.get(depA.key) || '';
+            const vB = isBench ? majorityVoteForUf(v.byUf[targetUf]) : (v.byDep.get(depB.key) || '');
             if (vA) presA++;
             if (vB && vB !== 'Empate') presB++;
             let rel = '⚪ Sem par';
@@ -2312,8 +2568,10 @@ async function runVoteComparison(btn) {
                 if (vA === vB) { iguais++; rel = '🟰 Igual'; }
                 else rel = '⚡ Divergiu';
             }
-            return `<tr style="cursor:pointer;" data-act="${regAction(() => openVotacaoVotos(v.id, v.desc.slice(0, 140), v.dt))}">
-                <td><strong>${esc(v.dt)}</strong><br><span style="color:var(--muted); font-size:11px;">${esc(v.desc.slice(0, 78))}${v.desc.length > 78 ? '...' : ''}</span></td>
+            const openFn = isSen ? () => openVotacaoSenado(idx) : () => openVotacaoVotos(v.id, v.desc.slice(0, 140), v.dt);
+            const pautaTit = v.materia ? `${v.dt} • ${v.materia}` : v.dt;
+            return `<tr style="cursor:pointer;" data-act="${regAction(openFn)}">
+                <td><strong>${esc(pautaTit)}</strong><br><span style="color:var(--muted); font-size:11px;">${esc(v.desc.slice(0, 78))}${v.desc.length > 78 ? '...' : ''}</span></td>
                 <td>${renderVoteChip(vA)}</td>
                 <td>${vB === 'Empate' ? '<span class="sem-chip warn">⚖️ Empate</span>' : renderVoteChip(vB)}<br><span style="font-size:10px; color:var(--muted);">${rel}</span></td>
             </tr>`;
@@ -2321,11 +2579,11 @@ async function runVoteComparison(btn) {
 
         const pct = ambosVotaram > 0 ? Math.round((iguais / ambosVotaram) * 100) : null;
         const cls = pct == null ? '' : (pct >= 70 ? 'ok' : pct >= 40 ? 'warn' : 'alert');
-        const resumoWa = `⚖️ *COMPARATIVO DE VOTOS NA CÂMARA — CIDADÃO BR*\n• ${labelA}\n• vs. ${labelB}\n📊 Alinhamento: *${pct != null ? pct + '%' : 'S/D'}* (${iguais}/${ambosVotaram} votações iguais em ${nominais.length} sessões nominais recentes)\n• Presença nominal: ${depA.nome} (${presA}/${nominais.length})${!isBench ? ` | ${depB.nome} (${presB}/${nominais.length})` : ''}\n\nConfira ao vivo: https://willehelm213.github.io/cidadao-br/`;
+        const resumoWa = `⚖️ *COMPARATIVO DE VOTOS (${casaNome.toUpperCase()}) — CIDADÃO BR*\n• ${labelA}\n• vs. ${labelB}\n📊 Alinhamento: *${pct != null ? pct + '%' : 'S/D'}* (${iguais}/${ambosVotaram} votações iguais em ${nominais.length} sessões nominais recentes)\n• Presença nominal: ${depA.nome} (${presA}/${nominais.length})${!isBench ? ` | ${depB.nome} (${presB}/${nominais.length})` : ''}\n\nConfira ao vivo: ${buildCityShareUrl('politica', 'rep')}`;
 
         box.innerHTML = `
             <div class="insight ${cls}">
-                <strong>${pct != null ? `${pct}% de alinhamento` : 'Sem interseção de votos nominais'}</strong> entre <strong>${esc(labelA)}</strong> e <strong>${esc(labelB)}</strong>.<br>
+                <strong>${pct != null ? `${pct}% de alinhamento` : 'Sem interseção de votos nominais'}</strong> entre <strong>${esc(labelA)}</strong> e <strong>${esc(labelB)}</strong> (${esc(casaNome)}).<br>
                 Votaram igual em <strong>${iguais} de ${ambosVotaram}</strong> pautas com registro simultâneo (presença nominal de ${esc(depA.nome)}: <strong>${presA}/${nominais.length}</strong>${!isBench ? ` • ${esc(depB.nome)}: <strong>${presB}/${nominais.length}</strong>` : ''}).
                 <div class="btn-wrap">
                     <button class="wa" data-act="${regAction(() => waTexto(resumoWa))}">📲 Compartilhar no WhatsApp</button>
@@ -2340,7 +2598,7 @@ async function runVoteComparison(btn) {
         `;
     } catch (_) {
         if (seq !== voteCmpSeq) return;
-        box.innerHTML = '<div class="subtitle">Não foi possível consultar os votos nominais da Câmara agora.</div>';
+        box.innerHTML = `<div class="subtitle">Não foi possível consultar os votos nominais (${esc(casaNome)}) agora.</div>`;
     } finally {
         if (btn) { btn.disabled = false; btn.textContent = 'Atualizar comparativo'; }
     }
@@ -2913,7 +3171,8 @@ async function loadCityDiagnosis(uf, mun) {
             <div class="btn-row" style="margin-bottom:10px;">
                 <button onclick="baixarCardCidade()">🖼️ Card PNG</button>
                 <button class="wa" onclick="compartilharDiagWa()">📲 WhatsApp</button>
-                <button class="outline" style="flex:0.6;" onclick="window.print()">🖨️ PDF</button>
+                <button class="outline" style="flex:0.65;" onclick="copiarLinkCidade()">🔗 Link</button>
+                <button class="outline" style="flex:0.55;" onclick="window.print()">🖨️ PDF</button>
             </div>
             ${insights.join('')}
         `;
@@ -2923,6 +3182,25 @@ async function loadCityDiagnosis(uf, mun) {
         if (seq !== diagSeq) return;
         box.innerHTML = '<div class="subtitle">Não foi possível carregar os dados do IBGE para esta cidade.</div>';
     }
+}
+
+function buildCityShareUrl(mod = 'politica', tab = 'diag') {
+    const base = 'https://willehelm213.github.io/cidadao-br/';
+    const uf = $('gUf')?.value || '';
+    const mun = $('gMun')?.value || '';
+    const params = new URLSearchParams();
+    if (uf) params.set('uf', uf);
+    if (mun) params.set('mun', mun);
+    if (mod === 'politica' && tab) params.set('tab', tab);
+    const qs = params.toString();
+    const hash = mod && mod !== 'home' ? '#' + mod : '';
+    return base + (qs ? '?' + qs : '') + hash;
+}
+
+async function copiarLinkCidade() {
+    const url = buildCityShareUrl('politica', 'diag');
+    const ok = await copiar(url);
+    showToast(ok ? '🔗 Link direto da cidade copiado!' : 'Link: ' + url);
 }
 
 function textoResumoCidade() {
@@ -2942,7 +3220,7 @@ function textoResumoCidade() {
         v.rgfPct != null ? `💼 Folha LRF (SICONFI ${v.rgfPer}): ${v.rgfPct.toFixed(1)}% da RCL (teto 54%)` : '',
         v.agua != null || v.esg != null ? `🚰 Água: ${v.agua != null ? v.agua.toFixed(1) + '%' : '--'} • Esgoto: ${v.esg != null ? v.esg + '%' : '--'}` : '',
         v.idebIni || v.idebFin ? `📘 IDEB: ${v.idebIni ? v.idebIni.val : '--'} (inic.) / ${v.idebFin ? v.idebFin.val : '--'} (finais)` : '',
-        `\nFontes: IBGE · SIOPS · SIOPE · SICONFI · TSE\nConsulte sua cidade: https://willehelm213.github.io/cidadao-br/`
+        `\nFontes: IBGE · SIOPS · SIOPE · SICONFI · TSE\nRaio-X direto desta cidade: ${buildCityShareUrl('politica', 'diag')}`
     ];
     return L.filter(Boolean).join('\n');
 }
@@ -3459,7 +3737,7 @@ function baixarIcs(i) {
 function exportarTudo() {
     const payload = {
         app: 'Cidadão BR Backup Completo',
-        versao: 16,
+        versao: 17,
         exportadoEm: new Date().toISOString(),
         uf: lsGet('cid_uf', ''),
         mun: lsGet('cid_mun', ''),
@@ -3557,13 +3835,13 @@ const SEARCH_INDEX = [
     { k: 'critica denuncia publicar mural card imagem instagram whatsapp reclamar cidade', t: 'Publicar crítica regional (Mural + Card PNG)', d: 'Estruture fatos e gere imagem/texto para divulgar', go: () => openModule('mural') },
     { k: 'calculadora rescisao clt fgts demissao imposto salario sva prejuizo luz energia kwh parcelado juros', t: 'Calculadoras Cidadãs (Salário Líquido, CLT, Imposto, SVA, Luz e Parcelado)', d: '6 calculadoras 100% offline para o seu bolso', go: () => openModule('calc') },
     { k: 'salario liquido clt inss irrf desconto folha vale alimentacao transporte proposta emprego', t: 'Calculadora de Salário Líquido CLT 2026 (INSS + IRRF + Vale)', d: 'Veja quanto cai limpo na conta, isenção IR até R$ 5 mil e pacote com benefícios', go: () => { openModule('calc'); setCalcTab('liq', document.querySelectorAll('#calcPills .pill-btn')[1]); } },
-    { k: 'comparar deputados alinhamento bancada votos divergencia plenario', t: 'Comparador de Votos & Alinhamento de Deputados', d: 'Compare dois deputados ou meça alinhamento com a bancada do seu estado', go: () => { openModule('politica'); switchTab('rep', document.querySelectorAll('#nav-politica .nav-btn')[0]); setTimeout(() => $('cmpDepA')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100); } },
+    { k: 'comparar deputados senadores alinhamento bancada votos divergencia plenario senado camara', t: 'Comparador de Votos & Alinhamento (Câmara e Senado)', d: 'Compare deputados ou senadores lado a lado ou com a bancada do seu estado', go: () => { openModule('politica'); switchTab('rep', document.querySelectorAll('#nav-politica .nav-btn')[0]); setTimeout(() => $('cmpDepA')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100); } },
     { k: 'folha pessoal lrf 54 rcl cargos comissionados cabide emprego prefeitura siconfi', t: 'Folha de Pessoal (LRF 54%) e Cobrança de Comissionados', d: 'Veja o gasto com pessoal da prefeitura e gere pedido LAI sobre comissionados', go: () => cobrarTemaRapido('f') },
     { k: 'policia abordagem revista juizado pequenas causas advogado defensoria lgpd nome sujo serasa spc', t: 'Polícia, Juizado sem Advogado, Nome Sujo e LGPD', d: 'Direitos em abordagem, Pequenas Causas (até 20 SM) e modelos prontos', go: () => { openModule('direitos'); setDirCat('justica', document.querySelectorAll('#dirPills .pill-btn')[4]); } },
     { k: 'primeiros socorros engasgo avc queimadura farmacia popular remedio gratis golpe pix', t: 'Primeiros Socorros, Farmácia Popular e Anti-Golpes', d: 'Manobra de Heimlich, regra SAMU, remédios gratuitos e proteção', go: () => openModule('cuidados') },
     { k: 'abaixo assinado condominio sindico vazamento obra audiencia publica', t: 'Condomínio, Audiência Pública e Abaixo-Assinado', d: 'Regras de convivência + gerador de abaixo-assinado pronto', go: () => { openModule('convivencia'); $('convTipo').value = 'abaixo'; montaConvivencia(); } },
     { k: 'estagio bolsa auxilio pnaes meia entrada id jovem diploma', t: 'Estágio (Lei 11.788), Auxílios PNAES, Meia-Entrada e IES', d: 'Direitos do estudante + Universidades Públicas e IFs do seu estado', go: () => openModule('educacao') },
-    { k: 'votacao votacoes plenario camara como votou deputado', t: 'Últimas Votações do Plenário da Câmara', d: 'Veja como os deputados do seu estado votaram (Sim/Não)', go: () => { openModule('politica'); switchTab('rep', document.querySelectorAll('#nav-politica .nav-btn')[0]); loadVotacoesCamara($('btnLoadVot')); setTimeout(() => $('votacoesBox')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100); } },
+    { k: 'votacao votacoes plenario camara senado como votou deputado senador', t: 'Últimas Votações do Plenário (Câmara e Senado)', d: 'Veja como os deputados e senadores do seu estado votaram (Sim/Não)', go: () => { openModule('politica'); switchTab('rep', document.querySelectorAll('#nav-politica .nav-btn')[0]); loadVotacoesAtivas($('btnLoadVot')); setTimeout(() => $('votacoesBox')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100); } },
     { k: 'veto pec mp jabuti emenda pix lrf stf tce comissionado plano diretor debate lideranca lc 237 como funciona politica', t: 'Entenda o Jogo Político (Cargos, Merdas Comuns e Tradutor)', d: 'Municipal, Estadual, União, Tradutor sem juridiquês e leitura de debates', go: () => { openModule('politica'); switchTab('temas', document.querySelectorAll('#nav-politica .nav-btn')[3]); setPolGuia('trad', document.querySelectorAll('#polGuiaPills .pill-btn')[3]); } }
 ];
 
