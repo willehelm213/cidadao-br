@@ -48,7 +48,8 @@ const apiHealth = {
     ibge:   { nome: 'IBGE (Localidades/Censo)', status: 'carregando', detalhe: 'Consultando...' },
     bcb:    { nome: 'Banco Central (SGS)', status: 'carregando', detalhe: 'Consultando...' },
     siops:  { nome: 'SIOPS (Min. da Saúde — 15%)', status: 'ok', detalhe: 'Consultado ao escolher cidade' },
-    siope:  { nome: 'SIOPE (FNDE Educação — 25%)', status: 'ok', detalhe: 'Consultado ao escolher cidade' }
+    siope:  { nome: 'SIOPE (FNDE Educação — 25%)', status: 'ok', detalhe: 'Consultado ao escolher cidade' },
+    transferegov: { nome: 'TransfereGov (Emendas Pix / Contas)', status: 'ok', detalhe: 'Consultado ao escolher cidade' }
 };
 
 let toastTimer = null;
@@ -76,6 +77,7 @@ function saveSignature() {
     montaCobranca();
     montaDireito();
     montaEducacao();
+    if (typeof montaAuditoriaCampo === 'function') montaAuditoriaCampo();
 }
 
 function updateOnboardHint() {
@@ -101,7 +103,8 @@ const MOD_TITLES = {
     cuidados: '🏥 Cuidados',
     mural: '📢 Mural Público',
     calc: '🧮 Calculadoras',
-    protocolos: '📋 Meus Protocolos'
+    protocolos: '📋 Meus Protocolos',
+    auditoria: '🔎 Inconsistências'
 };
 let currentModule = 'home';
 let suppressHistory = false;
@@ -175,6 +178,7 @@ function openModule(mod, fromPop = false) {
     if (currentModule === 'mural') renderMural();
     if (currentModule === 'calc') { calcClt(); calcLiq(); calcImp(); calcSva(); calcLuz(); calcParc(); }
     if (currentModule === 'protocolos') renderMinhasCob();
+    if (currentModule === 'auditoria') { renderFieldChecklist(); montaAuditoriaCampo(); runContractVerifier(); renderCityAuditPanel(); }
 
     if (!fromPop && !suppressHistory) {
         const targetHash = currentModule === 'home' ? '#home' : '#' + currentModule;
@@ -302,6 +306,7 @@ async function init() {
     montaCobranca();
     montaDireito();
     montaEducacao();
+    if (typeof montaAuditoriaCampo === 'function') montaAuditoriaCampo();
 
     let siglas = UFS;
     try {
@@ -454,6 +459,7 @@ async function onMunChange() {
     const uf = $('gUf').value, mun = $('gMun').value;
     renderLocalRepBox(uf, mun);
     await loadCityDiagnosis(uf, mun);
+    await runCityInconsistencyAudit(uf, mun);
     montaCobranca();
     montaDireito();
     montaConvivencia();

@@ -52,11 +52,17 @@
         </div>
 
         <div class="hub-grid">
+            <button class="hub-card" onclick="openModule('auditoria')">
+                <span class="hub-icon">🔎</span>
+                <span class="hub-title">Inconsistências</span>
+                <span class="hub-desc">Cruze verbas × entregas reais, audite Emendas Pix, obras, escolas, UBS e contratos.</span>
+                <span class="hub-tag" id="hubAuditTag">7 APIs · Auditoria</span>
+            </button>
             <button class="hub-card" onclick="openModule('politica')">
                 <span class="hub-icon">🏛️</span>
                 <span class="hub-title">Política & Poder</span>
                 <span class="hub-desc">Prefeito, Vereadores, Congresso, diagnóstico da cidade e cobrança LAI.</span>
-                <span class="hub-tag">6 APIs + Base TSE</span>
+                <span class="hub-tag">7 APIs + Base TSE</span>
             </button>
             <button class="hub-card" onclick="openModule('direitos')">
                 <span class="hub-icon">⚖️</span>
@@ -88,19 +94,16 @@
                 <span class="hub-desc">Estruture críticas regionais e gere card PNG ou texto pronto para publicar.</span>
                 <span class="hub-tag" id="hubMuralTag">Público · Card PNG</span>
             </button>
-        </div>
-
-        <div class="hub-grid">
             <button class="hub-card" onclick="openModule('calc')">
                 <span class="hub-icon">🧮</span>
                 <span class="hub-title">Calculadoras</span>
                 <span class="hub-desc">Salário Líquido CLT, Rescisão, Imposto, SVA, Luz e Juros de Parcela.</span>
                 <span class="hub-tag">6 offline</span>
             </button>
-            <button class="hub-card" onclick="openModule('protocolos')">
+            <button class="hub-card" style="grid-column: span 2;" onclick="openModule('protocolos')">
                 <span class="hub-icon">📋</span>
-                <span class="hub-title">Meus Protocolos</span>
-                <span class="hub-desc" id="hubProtSummary">Acompanhe seus prazos de LAI, Ouvidoria, Anatel e Procon.</span>
+                <span class="hub-title">Meus Protocolos e Prazos Legais</span>
+                <span class="hub-desc" id="hubProtSummary">Acompanhe seus prazos de LAI (20d), Ouvidoria, TCE, Anatel e Procon com alerta de vencimento e agenda (.ics).</span>
                 <span class="hub-tag" id="hubProtTag">Prazos & .ics</span>
             </button>
         </div>
@@ -202,6 +205,7 @@
             <h2>Diagnóstico da sua Cidade <span class="badge" id="diagCityBadge">--</span></h2>
             <div class="subtitle">Cruzamento automático da API do IBGE e metas para comparar.</div>
             <div id="cityDiagBox" class="insight">Selecione seu estado e cidade no topo para calcular orçamento per capita, pisos constitucionais e déficits.</div>
+            <div id="diagAuditCallout" style="display:none; margin-top:8px;"></div>
 
             <details id="cmpDetails" style="margin-top:10px; display:none;">
                 <summary>Comparar com outra cidade</summary>
@@ -822,6 +826,73 @@ Nome, cidade e UF:</textarea>
                 <button class="outline" onclick="$('impFile').click()">📂 Importar Backup</button>
                 <input type="file" id="impFile" accept="application/json,.json" style="display:none;" onchange="importarCobs(this)">
             </div>
+        </div>
+    </div>
+
+    <!-- ==================== MÓDULO 9: RADAR DE INCONSISTÊNCIAS PÚBLICAS ==================== -->
+    <div id="mod-auditoria" class="module-view">
+        <div class="card">
+            <h2>🔎 Cruzamento Oficial da Cidade <span class="badge" id="auditCityBadge">--</span></h2>
+            <div class="subtitle">
+                Cruza automaticamente <strong>7 bases oficiais</strong> (IBGE, SIOPS Saúde, SIOPE Educação, SICONFI Folha LRF e <strong>TransfereGov Emendas Pix</strong>) para revelar onde o discurso oficial não bate com a entrega real.
+            </div>
+            <div class="pill-row" id="auditFilterRow">
+                <button class="pill-btn active" onclick="setAuditFilter('todas', this)">Todas</button>
+                <button class="pill-btn" onclick="setAuditFilter('infra', this)">🏗️ Infra & Emendas</button>
+                <button class="pill-btn" onclick="setAuditFilter('educ', this)">🎓 Educação</button>
+                <button class="pill-btn" onclick="setAuditFilter('saude', this)">🏥 Saúde</button>
+                <button class="pill-btn" onclick="setAuditFilter('fiscal', this)">💰 Caixa & Folha</button>
+            </div>
+            <div id="cityAuditBox" class="insight">Selecione seu <strong>Estado (UF)</strong> e <strong>Cidade</strong> no topo para rodar a varredura automática de inconsistências.</div>
+            <div id="emendasPixBox" style="margin-top:8px;"></div>
+        </div>
+
+        <div class="card">
+            <h2>🕵️ Auditoria de Campo (Rua, Escola, Posto ou Órgão)</h2>
+            <div class="subtitle">
+                Viu algo errado no dia a dia? Escolha a área e marque os sinais observados: o app identifica as leis violadas, onde checar o contrato/escala e monta o pedido oficial de investigação.
+            </div>
+            <div class="pill-row" id="fieldSectorPills">
+                <button class="pill-btn active" onclick="setFieldSector('obras', this)">🏗️ Obras & Rua</button>
+                <button class="pill-btn" onclick="setFieldSector('educ', this)">🎓 Educação</button>
+                <button class="pill-btn" onclick="setFieldSector('saude', this)">🏥 Saúde / UBS</button>
+                <button class="pill-btn" onclick="setFieldSector('transp', this)">🚌 Ônibus & Luz</button>
+                <button class="pill-btn" onclick="setFieldSector('contratos', this)">📑 Contratos & Pessoal</button>
+                <button class="pill-btn" onclick="setFieldSector('agua', this)">🌳 Água & Lixo</button>
+            </div>
+            <div id="fieldFlagsBox" style="margin-bottom:8px;"></div>
+            <input type="text" id="fieldLocal" placeholder="Onde acontece? (ex: Obra da Av. Lions, Escola X, UBS Centro, Linha 10...)" oninput="montaAuditoriaCampo()">
+            <input type="text" id="fieldDetalhe" placeholder="Detalhe opcional (nº da placa/contrato, desde quando, empresa, horário...)" oninput="montaAuditoriaCampo()">
+            <div id="fieldDiagBox"></div>
+            <textarea id="fieldTxt" rows="9" aria-label="Dossiê de auditoria cidadã"></textarea>
+            <div class="btn-row">
+                <button id="btnFieldSave" onclick="copiarESalvarAuditoriaCampo()">Copiar e salvar prazo</button>
+                <button class="outline" onclick="levarAuditoriaAoMural()">📢 Mural / PNG</button>
+                <button class="outline" style="flex:0.55;" onclick="imprimirDocumento('Auditoria Cidadã — Cidadão BR', $('fieldTxt').value)">🖨️ PDF</button>
+            </div>
+            <div class="btn-wrap" id="fieldLinksBox"></div>
+        </div>
+
+        <div class="card">
+            <h2>🧮 Verificador de Contratos, Aditivos e Dispensas</h2>
+            <div class="subtitle">
+                Viu uma placa de obra, notícia ou compra sem licitação? Confira na hora se o aditivo ou a dispensa estourou os limites da <strong>Lei 14.133/2021 (Decreto 12.807/2025 — vigência 2026)</strong>.
+            </div>
+            <select id="audContTipo" onchange="runContractVerifier()" aria-label="Tipo de contratação pública">
+                <option value="obra25">Licitação normal — Obra, Serviço ou Compra (limite de aditivo: 25%)</option>
+                <option value="reforma50">Licitação normal — Reforma de Edifício ou Equipamento (limite: 50%)</option>
+                <option value="disp_obra">Dispensa SEM licitação por valor — Obra / Engenharia / Veículos (teto: R$ 130.984,20)</option>
+                <option value="disp_compra">Dispensa SEM licitação por valor — Compras e Outros Serviços (teto: R$ 65.492,11)</option>
+            </select>
+            <div class="btn-row">
+                <input type="number" id="audValOrig" placeholder="Valor original (R$)" value="1000000" aria-label="Valor original do contrato" oninput="runContractVerifier()">
+                <input type="number" id="audValAtual" placeholder="Valor atual / somado (R$)" value="1380000" aria-label="Valor atual com aditivos ou soma no ano" oninput="runContractVerifier()">
+            </div>
+            <div class="btn-row">
+                <input type="number" id="audQtdCont" placeholder="Nº de contratos/notas no ano" value="1" aria-label="Quantidade de contratos similares no mesmo ano" oninput="runContractVerifier()">
+                <input type="text" id="audObjCont" placeholder="Objeto / Empresa (opcional)" aria-label="Objeto ou empresa contratada" oninput="runContractVerifier()">
+            </div>
+            <div id="audContRes"></div>
         </div>
     </div>
 

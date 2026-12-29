@@ -1,5 +1,8 @@
 // ==================== 8. PORTAL DE CIDADANIA (v7): BUSCA, DIREITOS, CONVIVÊNCIA, EDUCAÇÃO, CUIDADOS E MURAL ====================
 const SEARCH_INDEX = [
+    { k: 'inconsistencia auditoria irregularidade obra parada placa superavit falta remedio escola sem professor emenda pix aditivo dispensa licitacao superfaturamento fantasma', t: '🔎 Radar de Inconsistências Públicas (Cidade, Obras, Educação, Saúde e Contratos)', d: 'Cruze 7 APIs oficiais, audite Emendas Pix, inspecione obras/escolas/UBS e cheque limites da Lei 14.133', go: () => openModule('auditoria') },
+    { k: 'emenda pix transferencia especial prestacao de contas plano de trabalho impedido transferegov', t: 'Auditoria ao Vivo de Emendas Pix (TransfereGov)', d: 'Veja quem enviou Emendas Pix para sua prefeitura, se há verba travada ou prazo vencido sem prestação de contas', go: () => { openModule('auditoria'); setAuditFilter('infra', document.querySelectorAll('#auditFilterRow .pill-btn')[1]); } },
+    { k: 'aditivo contrato licitacao dispensa fracionamento 25% 50% lei 14133 sobrepreco obra reforma', t: 'Verificador de Aditivos e Dispensas sem Licitação (Lei 14.133/2021)', d: 'Teste valores de placas de obras e contratos contra os tetos legais de 2026', go: () => { openModule('auditoria'); setTimeout(() => $('audContTipo')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100); } },
     { k: 'internet celular vivo claro tim oi nio sva fatura cobranca anatel plano wi-fi wifi', t: 'Internet / Celular cobrando SVA ou plano caro', d: 'Modelo de contestação na Anatel (1331) e Consumidor.gov.br', go: () => { openModule('direitos'); $('dirModel').value = 'sva'; montaDireito(); } },
     { k: 'cancelar cancelamento multa fidelidade contrato operadora academia', t: 'Cancelamento negado ou multa abusiva', d: 'Direito de cancelamento simples (CDC + Anatel)', go: () => { openModule('direitos'); $('dirModel').value = 'cancel'; montaDireito(); } },
     { k: 'banco pix tarifa golpe cartao emprestimo bacen registrato negativacao serasa', t: 'Problema bancário, tarifa indevida ou golpe', d: 'Reclamação no Banco Central (Meu BC) e MED do Pix', go: () => { openModule('direitos'); $('dirModel').value = 'banco'; montaDireito(); } },
@@ -858,25 +861,3 @@ function setPolGuia(tab, btn) {
         `<details ${i === 0 ? 'open' : ''}><summary>${esc(t)}</summary><div class="body">${b}</div></details>`
     ).join('');
 }
-
-// Inicialização dos novos módulos do Portal
-setPolGuia('mun', document.querySelector('#polGuiaPills .pill-btn'));
-setDirCat('consumidor', document.querySelector('#dirPills .pill-btn'));
-montaDireito();
-montaConvivencia();
-renderEduLinks();
-montaEducacao();
-renderEduChecklist();
-renderCuidadosChecklist();
-renderMural();
-updateOnboardHint();
-const initHash = (location.hash || '').replace(/^#/, '');
-openModule(MOD_TITLES[initHash] ? initHash : 'home', true);
-
-if ('serviceWorker' in navigator && /^https?:$/i.test(location.protocol)) {
-    window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
-}
-
-init();

@@ -131,7 +131,7 @@ function loadAppSandbox() {
   // Evita disparo assíncrono de init() durante testes unitários puros
   const code =
     scriptMatch[1].replace(/\binit\(\);\s*$/, '') +
-    '\n;globalThis.__exports = { esc, safeUrl, toHttps, normMunKey, ibgeSlug, fmtCnpj, cleanEmailAddr, linkLote, buildGmailComposeUrl, particionarLotes, calcClt, calcParc, calcInss2026, calcIrrf2026, calcLiq, normVoteGroup, normSenadoVote, majorityVoteForUf, buildCityShareUrl };';
+    '\n;globalThis.__exports = { esc, safeUrl, toHttps, normMunKey, ibgeSlug, fmtCnpj, cleanEmailAddr, linkLote, buildGmailComposeUrl, particionarLotes, calcClt, calcParc, calcInss2026, calcIrrf2026, calcLiq, normVoteGroup, normSenadoVote, majorityVoteForUf, buildCityShareUrl, detectCityInconsistencies, auditPublicContract, LICIT_LIMITS_2026 };';
   vm.createContext(sandbox);
   vm.runInContext(code, sandbox);
   return { api: sandbox.__exports, getEl };
@@ -280,6 +280,68 @@ test('Senado Federal e Deep-Links de Cidade (v17): normSenadoVote() e buildCityS
   const shareUrl = api.buildCityShareUrl('politica', 'diag');
   assert.ok(shareUrl.includes('uf=MT'));
   assert.ok(shareUrl.includes('tab=diag#politica'));
+});
+
+test('Radar de Inconsistências Públicas (v19): cruzamento de APIs, Emendas Pix e limites da Lei 14.133/2021', () => {
+  // 1. Cruzamento de contradições entre Caixa, Saúde, Educação, Folha e Emendas Pix
+  const diagMock = {
+    nome: 'Rondonópolis/MT',
+    pop: 268155,
+    saldo: 134700000,
+    saldoAno: '2025',
+    esg: 80.0,
+    agua: 97.5,
+    saudePct: 24.21,
+    saudeAno: '2025',
+    saudeRemedios: 1.2,
+    saudeInvest: 1.9,
+    saudeTerceiros: 16.4,
+    educPct: 26.33,
+    educAno: '2025',
+    educFundeb: 82.43,
+    idebIni: { val: 5.2, ano: '2023' },
+    idebFin: { val: 4.6, ano: '2023' },
+    rgfPct: 49.8,
+    rgfPer: '2026Q2'
+  };
+  const emendasMock = {
+    total: 3,
+    valorTotal: 2775000,
+    valorCusteio: 2475000,
+    valorInvest: 300000,
+    vencidasSemRelatorio: [{ codigo: '09032025-086412', parlamentar: 'José Medeiros', total: 1237500, fimExecStr: '18/08/2026' }],
+    impedidas: [{ codigo: '09032025-078600', parlamentar: 'José Medeiros', total: 990000, impedimento: 'Falta de análise conclusiva' }],
+    semContaEspecifica: [{ codigo: '09032023-032938' }],
+    inversaoContabil: [{ codigo: '09032023-032938', parlamentar: 'Rosa Neide', investimento: 300000, objeto: 'Evento Celebra Rondonopolis' }]
+  };
+
+  const achados = api.detectCityInconsistencies(diagMock, emendasMock, { isDf: false });
+  const ids = new Set(achados.map((x) => x.id));
+  assert.ok(ids.has('caixa_vs_saneamento'), 'Deve detectar Superávit × déficit de esgoto');
+  assert.ok(ids.has('saude_papel_vs_ponta'), 'Deve detectar Saúde >= 15% com baixa fatia para remédios/investimento');
+  assert.ok(ids.has('saude_terceirizacao_alta'), 'Deve detectar alta terceirização PJ na Saúde');
+  assert.ok(ids.has('educ_verba_vs_ideb'), 'Deve detectar Educação >= 25% com IDEB abaixo da meta');
+  assert.ok(ids.has('folha_lrf_pressao'), 'Deve detectar Folha LRF em faixa de alerta');
+  assert.ok(ids.has('emenda_pix_sem_relatorio'), 'Deve detectar Emenda Pix vencida sem Relatório de Gestão');
+  assert.ok(ids.has('emenda_pix_impedida'), 'Deve detectar Emenda Pix impedida/travada');
+  assert.ok(ids.has('emenda_pix_evento_investimento'), 'Deve detectar evento festivo classificado como investimento');
+  assert.ok(ids.has('emenda_pix_sem_conta_especifica'), 'Deve detectar recurso fora de conta específica');
+
+  // 2. Verificador matemático da Lei 14.133/2021 + Decreto 12.807/2025
+  assert.equal(api.LICIT_LIMITS_2026.dispObraEng, 130984.20);
+  assert.equal(api.LICIT_LIMITS_2026.dispCompraServ, 65492.11);
+
+  const aditEstouro = api.auditPublicContract('obra25', 1000000, 1380000, 1);
+  assert.equal(aditEstouro.estourou, true);
+  assert.equal(Math.round(aditEstouro.pct), 38);
+  assert.equal(aditEstouro.excesso, 130000);
+
+  const reformaOk = api.auditPublicContract('reforma50', 1000000, 1450000, 1);
+  assert.equal(reformaOk.estourou, false);
+
+  const fracionamento = api.auditPublicContract('disp_compra', 65000, 92000, 3);
+  assert.equal(fracionamento.estourou, true);
+  assert.equal(fracionamento.fracionamento, true);
 });
 
 test('Integridade do DOM, Acessibilidade WCAG e ausência de padrões inseguros', () => {

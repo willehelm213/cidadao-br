@@ -260,6 +260,7 @@ async function loadCityDiagnosis(uf, mun) {
             esc: escPct?.val, escAno: escPct?.ano,
             idebIni, idebFin, mortInf, salMed, ocup, ocupPct,
             saudePct: saude?.val, saudeAno: saude?.ano,
+            saudeRemedios: saude?.remedios, saudeInvest: saude?.invest, saudeTerceiros: saude?.terceiros,
             educPct: educ?.val, educAno: educ?.ano, educFundeb: educ?.fundeb,
             rgfPct: rgf?.pct, rgfDtp: rgf?.dtp, rgfPer: rgf?.per,
             saldo, saldoAno,

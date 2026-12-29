@@ -5,6 +5,14 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 
 ## [Unreleased]
 
+## [v19] — 2026-12-29
+### Adicionado
+- **Módulo 9 — 🔎 Radar de Inconsistências Públicas (`mod-auditoria` / `src/js/07-auditor-inconsistencias.js`):**
+  - **Cruzamento Automático da Cidade (7 APIs oficiais):** cruza IBGE, SIOPS, SIOPE, SICONFI e TransfereGov para apontar contradições reais entre orçamento e entrega na ponta (*Caixa com Superávit × falta de esgoto/água*, *Saúde ≥15% no papel × menos de 4% em remédios ou alta terceirização PJ*, *Educação ≥25% × IDEB abaixo da meta*, *Receita alta por habitante × indicadores vitais baixos* e *pressão de Folha LRF*), com geração em 1 clique do pedido LAI ou representação ao MP/TCE.
+  - **7ª API Oficial `.gov.br` ao Vivo — Auditoria de Emendas Pix (`api.transferegov.gestao.gov.br`):** consulta pelo CNPJ oficial da Prefeitura (`data/siconfi-entes.json`) todos os planos de ação, executores, planos de trabalho e relatórios de gestão, sinalizando **prazos de execução vencidos sem prestação de contas (ADPF 854/STF)**, **emendas impedidas/travadas**, **recursos fora de conta bancária específica**, **investimento abaixo dos 70% constitucionais (Art. 166-A, § 5º CF)** e **possível inversão contábil** (ex.: eventos/festas lançados como despesa de investimento de capital).
+  - **Auditoria de Campo Interativa em 6 Setores:** checklist prático de irregularidades presenciais em *Infraestrutura & Obras*, *Educação & Campus*, *Saúde & UBS*, *Transporte & Iluminação (COSIP)*, *Licitações/Contratos & Comissionados* e *Água, Esgoto & Lixo*, montando automaticamente a fundamentação legal, perguntas obrigatórias da LAI, links diretos (CNES, QEdu, PNCP, CGU, TCE, MP), PDF e envio ao Mural.
+  - **Verificador Matemático de Contratos, Aditivos e Dispensas (100% offline):** confere valores de placas de obras e compras sem licitação contra os tetos legais vigentes da **Lei nº 14.133/2021** atualizados pelo **Decreto nº 12.807/2025 (vigência 2026)** (`25%` obras/compras, `50%` reformas, `R$ 130.984,20` dispensa de obras/engenharia, `R$ 65.492,11` dispensa de compras/serviços e detecção de **fracionamento ilegal de despesa** — art. 75, § 1º).
+
 ## [v18] — 2026-12-29
 ### Adicionado
 - **Arquitetura Modular `src/` com Empacotador Single-File (`scripts/build.mjs`):** separação limpa do código-fonte em `src/shell.html`, `src/styles.css`, `src/body.html` e 6 módulos ordenados em `src/js/01..06`, compilando de forma 100% determinística (zero dependências) para o `index.html` único e verificada automaticamente no CI (`node scripts/build.mjs --check`).

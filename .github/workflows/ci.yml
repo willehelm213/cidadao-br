@@ -53,7 +53,7 @@ jobs:
             const html = fs.readFileSync("index.html", "utf8");
             const requiredIds = [
               "mod-home", "mod-politica", "mod-direitos", "mod-convivencia",
-              "mod-educacao", "mod-cuidados", "mod-mural", "mod-calc", "mod-protocolos"
+              "mod-educacao", "mod-cuidados", "mod-mural", "mod-calc", "mod-protocolos", "mod-auditoria"
             ];
             for (const id of requiredIds) {
               if (!html.includes(`id="${id}"`)) {
