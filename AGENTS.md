@@ -6,7 +6,9 @@ Este arquivo define a arquitetura, regras de modificação, comandos de verifica
 - **Tipo:** Aplicação Web estática 100% *client-side* (Single-File SPA + PWA offline), sem backend e sem segredos em runtime.
 - **Hospedagem:** GitHub Pages (`https://willehelm213.github.io/cidadao-br/`).
 - **Arquivos principais:**
-  - `index.html` — Entrada principal (marcação HTML, CSS em `<style>` com `@media print` e lógica JS em `<script>`).
+  - `src/` (`shell.html`, `styles.css`, `body.html` e `js/01..06`) — Código-fonte modular do aplicativo.
+  - `scripts/build.mjs` — Empacotador determinístico zero-dependências que gera o `index.html` único (validado via `--check`).
+  - `index.html` — Artefato final Single-File distribuído no GitHub Pages e via `.zip` (`file://`).
   - `sw.js` e `manifest.webmanifest` — Service Worker para uso offline real (HTTP/HTTPS) e manifesto PWA.
   - `tests/app.test.mjs` — Suíte de testes automatizados (`node:test` nativo, zero dependências).
   - `scripts/check-links.mjs` — Auditor automatizado de URLs oficiais.
@@ -39,6 +41,12 @@ Este arquivo define a arquitetura, regras de modificação, comandos de verifica
 
 ## 3. Comandos de Validação Local
 ```bash
+# Recompilar index.html a partir de src/ (sempre que editar src/*)
+node scripts/build.mjs
+
+# Verificar sincronização exata entre src/ e index.html
+node scripts/build.mjs --check
+
 # Executar suíte completa de testes unitários, DOM e segurança
 node --test tests/app.test.mjs
 

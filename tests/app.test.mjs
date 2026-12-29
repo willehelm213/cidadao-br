@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { buildSingleFileHtml } from '../scripts/build.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
@@ -130,7 +131,7 @@ function loadAppSandbox() {
   // Evita disparo assíncrono de init() durante testes unitários puros
   const code =
     scriptMatch[1].replace(/\binit\(\);\s*$/, '') +
-    '\n;globalThis.__exports = { esc, safeUrl, toHttps, normMunKey, ibgeSlug, fmtCnpj, particionarLotes, calcClt, calcParc, calcInss2026, calcIrrf2026, calcLiq, normVoteGroup, normSenadoVote, majorityVoteForUf, buildCityShareUrl };';
+    '\n;globalThis.__exports = { esc, safeUrl, toHttps, normMunKey, ibgeSlug, fmtCnpj, cleanEmailAddr, linkLote, buildGmailComposeUrl, particionarLotes, calcClt, calcParc, calcInss2026, calcIrrf2026, calcLiq, normVoteGroup, normSenadoVote, majorityVoteForUf, buildCityShareUrl };';
   vm.createContext(sandbox);
   vm.runInContext(code, sandbox);
   return { api: sandbox.__exports, getEl };
@@ -162,16 +163,40 @@ test('Normalização geográfica e CNPJ: normMunKey(), ibgeSlug() e fmtCnpj()', 
   assert.equal(api.fmtCnpj('03347127000170'), '03.347.127/0001-70');
 });
 
-test('Particionamento de e-mails em lote: respeita limite de 20 destinatários e tamanho de URL mailto', () => {
+test('E-mail Mobile RFC 6068 (individual e lote CCO): vírgulas literais, modo individual em Para e fallback Gmail', () => {
+  assert.equal(api.cleanEmailAddr('  Dep.Teste@Camara.LEG.br '), 'dep.teste@camara.leg.br');
+  assert.equal(api.cleanEmailAddr('invalido-sem-arroba'), '');
+
+  getEl('lEscopo').value = 'uf';
   getEl('lMeuEmail').value = 'cidadao@exemplo.com';
   getEl('lAssunto').value = 'Cobrança';
   getEl('lTxt').value = 'Texto curto';
+
   const emails = Array.from({ length: 45 }, (_, i) => `dep${i + 1}@camara.leg.br`);
   const lotes = api.particionarLotes(emails);
   assert.equal(lotes.length, 3);
   assert.equal(lotes[0].length, 20);
   assert.equal(lotes[1].length, 20);
   assert.equal(lotes[2].length, 5);
+
+  const batchHref = api.linkLote(['dep1@camara.leg.br', 'dep2@senado.leg.br']);
+  assert.ok(
+    batchHref.startsWith('mailto:cidadao@exemplo.com?bcc=dep1@camara.leg.br,dep2@senado.leg.br&'),
+    `Formato RFC 6068 mobile inválido para CCO: ${batchHref}`
+  );
+  assert.ok(!batchHref.includes('%2C'), 'Vírgulas de destinatários CCO não podem ser codificadas como %2C');
+
+  // Modo individual ('um'): destinatário vai direto no campo Para (To:)
+  getEl('lEscopo').value = 'um';
+  const singleHref = api.linkLote(['senador@senado.leg.br']);
+  assert.ok(
+    singleHref.startsWith('mailto:senador@senado.leg.br?cc=cidadao@exemplo.com&subject='),
+    `Modo individual deve preencher Para diretamente: ${singleHref}`
+  );
+
+  const gmailUrl = api.buildGmailComposeUrl(['senador@senado.leg.br']);
+  assert.ok(gmailUrl.startsWith('https://mail.google.com/mail/?'));
+  assert.ok(gmailUrl.includes('to=senador%40senado.leg.br'));
 });
 
 test('Calculadoras Cidadãs: Rescisão CLT e Juros de Parcelamento (Price)', () => {
@@ -227,6 +252,20 @@ test('Comparador de Votações e Base LRF SICONFI: normalização de votos e int
   assert.ok(Array.isArray(rgf['5107602']), 'Rondonópolis (5107602) deve estar presente na base LRF');
   assert.equal(typeof rgf['5107602'][0], 'number');
   assert.ok(Array.isArray(rgf['UF:MT']), 'Governo de MT (UF:MT) deve estar presente na base LRF');
+  assert.ok(Array.isArray(rgf['UF:DF']), 'Governo do DF (UF:DF) deve estar presente na base LRF');
+  assert.ok(Array.isArray(rgf['5300108']), 'Brasília (5300108) deve estar presente na base LRF');
+  const allUfs = ['AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MG', 'MS', 'MT', 'PA', 'PB', 'PE', 'PI', 'PR', 'RJ', 'RN', 'RO', 'RR', 'RS', 'SC', 'SE', 'SP', 'TO'];
+  const missingUfs = allUfs.filter((u) => !Array.isArray(rgf[`UF:${u}`]));
+  assert.deepEqual(missingUfs, [], `Todas as 27 UFs devem ter RGF salvo; ausentes: ${missingUfs.join(', ')}`);
+});
+
+test('Arquitetura modular src/ -> index.html: artefato single-file 100% sincronizado', () => {
+  const built = buildSingleFileHtml();
+  assert.equal(
+    html.replace(/\r\n/g, '\n'),
+    built,
+    'index.html deve corresponder exatamente à saída de scripts/build.mjs'
+  );
 });
 
 test('Senado Federal e Deep-Links de Cidade (v17): normSenadoVote() e buildCityShareUrl()', () => {

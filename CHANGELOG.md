@@ -5,6 +5,16 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 
 ## [Unreleased]
 
+## [v18] — 2026-12-29
+### Adicionado
+- **Arquitetura Modular `src/` com Empacotador Single-File (`scripts/build.mjs`):** separação limpa do código-fonte em `src/shell.html`, `src/styles.css`, `src/body.html` e 6 módulos ordenados em `src/js/01..06`, compilando de forma 100% determinística (zero dependências) para o `index.html` único e verificada automaticamente no CI (`node scripts/build.mjs --check`).
+- **Envio de E-mail Mobile-First (Android & iOS — RFC 6068):** botão `Copiar assunto`, abertura em 1 toque no **Gmail Web** (`mail.google.com`) e compartilhamento nativo no celular (`navigator.share`).
+- **Cobertura 27/27 UFs na Base LRF (`UF:DF` + Brasília `5300108`):** corrigida a extração do Distrito Federal (`co_esfera=E`, `id_ente=53`) no SICONFI, aplicando os limites constitucionais corretos do DF (Alerta 44,1%, Prudencial 46,55% e Teto 49,0%) no Diagnóstico.
+
+### Corrigido
+- **Bug de Destinatários em Lote (CCO) e Individual em Navegadores Mobile (Issue #1):** removida a codificação `%2C` / `%40` que fundia múltiplos e-mails em um único destinatário inválido no Gmail Android / Apple Mail iOS, e corrigido o modo individual (`Só <parlamentar>`) para preencher o campo `Para:` diretamente em vez de `bcc` com destinatário principal vazio.
+- **Varredura Incremental do SICONFI (`scripts/sync-siconfi-rgf.mjs`):** gravação de marcador `null` para municípios já verificados sem RGF homologado (reconsultáveis com `--retry-null`) e agendamento acelerado 2x por semana (`1.500` novos entes por rodada) em `.github/workflows/sync-siconfi.yml`.
+
 ## [v17] — 2026-12-29
 ### Adicionado
 - **Votações Nominais e Comparador do Senado Federal (ao vivo):** seletor de Casa (`🏛️ Câmara` / `🏛️ Senado`) tanto nas **Últimas Votações do Plenário** quanto no **Comparador de Votos & Alinhamento**, permitindo comparar quaisquer dois dos 81 Senadores ou medir alinhamento com a bancada estadual, com links diretos para as matérias votadas (`senado.leg.br`).

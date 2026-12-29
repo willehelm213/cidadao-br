@@ -24,7 +24,11 @@ Acesse `http://localhost:8080`. Teste também abrindo `index.html` diretamente p
 Com Node.js 22+ instalado, rode os testes automatizados e o auditor de links:
 
 ```bash
-# Suíte de testes unitários, DOM e segurança (node:test nativo)
+# 0. Se editou qualquer arquivo em src/, gere o index.html único e verifique a paridade
+node scripts/build.mjs
+node scripts/build.mjs --check
+
+# 1. Suíte de testes unitários, e-mail mobile RFC 6068, DOM e segurança (node:test nativo)
 node --test tests/app.test.mjs
 
 # Validar integridade estrutural da base TSE (27 UFs)

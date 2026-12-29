@@ -36,16 +36,17 @@ Portal de cidadania **100% client-side** (sem servidor pago, sem rastreadores e 
 
 | Caminho | Descrição |
 | --- | --- |
-| [`index.html`](./index.html) | Aplicação completa Single-File (HTML + CSS/Print + JS) |
+| [`index.html`](./index.html) | Artefato final Single-File gerado por `scripts/build.mjs` (pronto para GitHub Pages, PWA e `.zip`/`file://`) |
+| `src/` (`shell.html`, `styles.css`, `body.html`, `js/01..06`) | Código-fonte modularizado por responsabilidade |
 | [`sw.js`](./sw.js) / [`manifest.webmanifest`](./manifest.webmanifest) | Service Worker offline (cache inteligente) e manifesto PWA |
 | `data/eleitos/<UF>.json` | **5.568 municípios** (Prefeitos, Vices e **58.174 Vereadores** de 2024 com votos, patrimônio e redes sociais) + eleitos estaduais 2022/2026 |
 | `data/siconfi-entes.json` | **5.598 CNPJs oficiais** de Prefeituras e Estados (Tesouro Nacional / SICONFI) |
-| `data/siconfi-rgf.json` | Indicadores oficiais de **Folha de Pessoal (% da RCL — LRF)** extraídos do SICONFI |
+| `data/siconfi-rgf.json` | Indicadores oficiais de **Folha de Pessoal (% da RCL — LRF)** das **27 UFs** e municípios (SICONFI) |
 | `data/partidos-tse.json` | **30 partidos registrados** no TSE (sigla, número e nome oficial) |
 | `data/ies-uf.json` | **Universidades Públicas e Institutos Federais (IFs)** das 27 UFs |
 | `data/orgaos-uf.json` | Diretório auditado de Governo, Assembleia, TCE, MP e Defensoria das 27 UFs |
 | [`tests/app.test.mjs`](./tests/app.test.mjs) | Suíte de testes automatizados (`node:test`, zero dependências) |
-| `scripts/*.mjs` | Pipeline de dados oficiais (`sync-siconfi-rgf`, `sync-siconfi-entes`, `sync-tse-eleitos`) e auditor de links (`check-links`) |
+| `scripts/*.mjs` | Empacotador `build.mjs`, pipeline de dados (`sync-siconfi-rgf`, `sync-siconfi-entes`, `sync-tse-eleitos`) e auditor de links (`check-links`) |
 
 ---
 

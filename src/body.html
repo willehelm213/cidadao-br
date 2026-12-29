@@ -1,0 +1,860 @@
+
+<div class="container">
+
+    <!-- SELETOR GLOBAL DE LOCAL -->
+    <div class="card" style="padding:12px 14px;">
+        <h1 style="margin-bottom:8px;">
+            <div style="display:flex; gap:8px; align-items:center; min-width:0;">
+                <button class="back-btn" id="btnBackMenu" onclick="openModule('home')">← Menu</button>
+                <span id="headerTitle" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Cidadão BR</span>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center;">
+                <button class="badge-btn" id="apiStatus" onclick="openApiStatusModal()" title="Ver status das APIs">Carregando...</button>
+                <button class="icon-btn" onclick="toggleTheme()" title="Alternar tema" aria-label="Alternar tema claro e escuro">🌓</button>
+            </div>
+        </h1>
+        <div class="btn-row" style="margin-bottom:0;">
+            <select id="gUf" style="margin-bottom:0; flex:0.42;" aria-label="Seu Estado"><option value="">UF</option></select>
+            <select id="gMun" style="margin-bottom:0; flex:1;" aria-label="Seu Município"><option value="">Selecione sua cidade</option></select>
+        </div>
+        <div id="onboardHint" class="onboard-hint">👆 Passo 1: escolha seu <strong>Estado (UF)</strong> e <strong>Cidade</strong> acima para destravar Prefeito, Vereadores, Diagnóstico e canais diretos.</div>
+    </div>
+
+    <!-- ==================== MÓDULO 0: MENU INICIAL (HUB) ==================== -->
+    <div id="mod-home" class="module-view active">
+        <div class="card hub-hero">
+            <h2>Portal de Cidadania Ativa 🇧🇷</h2>
+            <div class="subtitle" style="margin-bottom:10px;">
+                Tudo o que você precisa para não depender de favor, saber o que te pertence por lei e cobrar com método — na política, no consumo, na escola, na rua e na sua cidade.
+            </div>
+            <details style="background:rgba(255,255,255,0.1); border-color:rgba(255,255,255,0.22); margin-bottom:0;">
+                <summary style="color:#fff;">Por que exercer a cidadania na prática?</summary>
+                <div class="body" style="color:rgba(255,255,255,0.92); border-top-color:rgba(255,255,255,0.2);">
+                    <strong>1. Dinheiro no bolso:</strong> operadoras, bancos, planos e órgãos contam que você não vai conferir a fatura nem abrir protocolo. Quem reclama no canal certo (Anatel, Procon, Consumidor.gov, LAI) resolve.<br><br>
+                    <strong>2. Protocolo muda o jogo:</strong> reclamação só no WhatsApp ou na rede social some. Protocolo gera prazo legal (20 dias na LAI, 30 na Ouvidoria) e vira prova para MP, Tribunal de Contas ou Justiça.<br><br>
+                    <strong>3. Convivência reduz caos:</strong> cidade, escola, prédio e bairro só funcionam quando existem regras claras e gente disposta a cobrar sem virar barraco.<br><br>
+                    <strong>4. Quem não fiscaliza, paga a conta:</strong> seu imposto financia saúde, educação, rua e universidade. Acompanhar não é favor — é cuidar do que já é seu.
+                </div>
+            </details>
+        </div>
+
+        <div class="card" style="padding:12px 14px;">
+            <input type="text" id="globalSearch" style="margin-bottom:0;" placeholder="🔎 Busque um problema OU nome de político (prefeito, vereador, deputado, senador...)" oninput="renderGlobalSearch()">
+            <div id="globalSearchResults" style="margin-top:8px; display:none;"></div>
+        </div>
+
+        <div class="card" id="hubQuickCityCard" style="display:none; padding:12px 14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+                <strong style="font-size:14px;" id="hubQuickCityTitle">⚡ Consulta Rápida</strong>
+                <button class="outline" style="width:auto; margin:0; padding:4px 10px; font-size:11px;" onclick="openModule('politica'); switchTab('diag', document.querySelectorAll('#nav-politica .nav-btn')[1]);">Ver Diagnóstico ›</button>
+            </div>
+            <div id="hubQuickCityBody" style="font-size:12px; line-height:1.45;"></div>
+        </div>
+
+        <div class="hub-grid">
+            <button class="hub-card" onclick="openModule('politica')">
+                <span class="hub-icon">🏛️</span>
+                <span class="hub-title">Política & Poder</span>
+                <span class="hub-desc">Prefeito, Vereadores, Congresso, diagnóstico da cidade e cobrança LAI.</span>
+                <span class="hub-tag">6 APIs + Base TSE</span>
+            </button>
+            <button class="hub-card" onclick="openModule('direitos')">
+                <span class="hub-icon">⚖️</span>
+                <span class="hub-title">Direitos do Dia a Dia</span>
+                <span class="hub-desc">Consumidor (SVA/Internet), Trabalho (CLT), SUS, Moradia e modelos prontos.</span>
+                <span class="hub-tag">Gerador + Canais</span>
+            </button>
+            <button class="hub-card" onclick="openModule('convivencia')">
+                <span class="hub-icon">🤝</span>
+                <span class="hub-title">Convivência</span>
+                <span class="hub-desc">Barulho, vizinhança, trânsito, espaços públicos e escada de resolução.</span>
+                <span class="hub-tag">Avisos & Mediação</span>
+            </button>
+            <button class="hub-card" onclick="openModule('educacao')">
+                <span class="hub-icon">🎓</span>
+                <span class="hub-title">Educação & Universidades</span>
+                <span class="hub-desc">Fiscalizar escolas, IFs, faculdades, verbas (PDDE/PNAE) e direitos do aluno.</span>
+                <span class="hub-tag">MEC · Fala.BR</span>
+            </button>
+            <button class="hub-card" onclick="openModule('cuidados')">
+                <span class="hub-icon">🏥</span>
+                <span class="hub-title">Cuidados & Emergência</span>
+                <span class="hub-desc">Telefones de emergência em 1 toque, prevenção de golpes e checklists.</span>
+                <span class="hub-tag">Acesso rápido</span>
+            </button>
+            <button class="hub-card" onclick="openModule('mural')">
+                <span class="hub-icon">📢</span>
+                <span class="hub-title">Mural de Críticas</span>
+                <span class="hub-desc">Estruture críticas regionais e gere card PNG ou texto pronto para publicar.</span>
+                <span class="hub-tag" id="hubMuralTag">Público · Card PNG</span>
+            </button>
+        </div>
+
+        <div class="hub-grid">
+            <button class="hub-card" onclick="openModule('calc')">
+                <span class="hub-icon">🧮</span>
+                <span class="hub-title">Calculadoras</span>
+                <span class="hub-desc">Salário Líquido CLT, Rescisão, Imposto, SVA, Luz e Juros de Parcela.</span>
+                <span class="hub-tag">6 offline</span>
+            </button>
+            <button class="hub-card" onclick="openModule('protocolos')">
+                <span class="hub-icon">📋</span>
+                <span class="hub-title">Meus Protocolos</span>
+                <span class="hub-desc" id="hubProtSummary">Acompanhe seus prazos de LAI, Ouvidoria, Anatel e Procon.</span>
+                <span class="hub-tag" id="hubProtTag">Prazos & .ics</span>
+            </button>
+        </div>
+
+        <details style="margin-bottom:12px;">
+            <summary>✍️ Minha Assinatura Rápida (opcional — preenche todos os modelos)</summary>
+            <div class="body">
+                <div class="subtitle" style="margin-top:0;">Salvo apenas neste aparelho. Preenche automaticamente seu nome e contato no final dos pedidos de LAI, Ouvidoria, Procon, Anatel e Educação.</div>
+                <input type="text" id="sigNome" placeholder="Seu nome completo" oninput="saveSignature()">
+                <input type="text" id="sigContato" placeholder="Seu e-mail, telefone ou CPF (opcional)" style="margin-bottom:0;" oninput="saveSignature()">
+            </div>
+        </details>
+    </div>
+
+    <!-- ==================== MÓDULO 1: POLÍTICA (ORIGINAL COMPLETO) ==================== -->
+    <div id="mod-politica" class="module-view">
+
+    <!-- ABA 1: REPRESENTANTES -->
+    <div id="tab-rep" class="tab-content active">
+        <div class="card">
+            <h2>Quem te representa</h2>
+            <div class="subtitle" id="repSub">Escolha seu estado e cidade acima para ver seus representantes nos 3 níveis de poder.</div>
+
+            <h3>1. Município e Estado (Executivo e Legislativo local)</h3>
+            <div id="localRepBox" class="insight">Selecione sua cidade acima para abrir os canais oficiais de consulta de Prefeito, Vereadores, Governador e Deputados Estaduais.</div>
+
+            <h3>2. Seus 3 Senadores (Ao vivo — Senado Federal)</h3>
+            <div id="senListBox" class="subtitle">Selecione seu estado acima.</div>
+
+            <h3>3. Seus Deputados Federais (Ao vivo — Câmara)</h3>
+            <div id="camAviso" class="insight warn" style="display:none;">
+                <span id="camAvisoTxt"></span>
+                <div class="btn-wrap">
+                    <button onclick="tentarCamara(this)">Tentar de novo</button>
+                    <a class="btn-link" href="https://dadosabertos.camara.leg.br/api/v2/deputados" target="_blank" rel="noopener noreferrer">Testar a API no navegador ↗</a>
+                </div>
+            </div>
+            <input type="text" id="searchDep" placeholder="Filtrar deputado por nome ou partido..." oninput="depLimit=25; renderDeps()">
+            <div id="depListBox" class="subtitle">Selecione seu estado acima.</div>
+            <button class="outline" id="moreDepsBtn" style="display:none; margin-top:8px;" onclick="depLimit+=30; renderDeps()">Ver mais deputados</button>
+        </div>
+
+        <div class="card">
+            <h2>🗳️ Últimas Votações do Plenário</h2>
+            <div class="subtitle">Toque em qualquer votação para ler o projeto votado e ver como cada parlamentar do seu estado votou.</div>
+            <div class="pill-row" id="votCasaPills">
+                <button class="pill-btn active" onclick="setVotCasa('camara', this)">🏛️ Câmara (Deputados)</button>
+                <button class="pill-btn" onclick="setVotCasa('senado', this)">🏛️ Senado (Senadores)</button>
+            </div>
+            <div id="votacoesBox" class="subtitle">Toque abaixo para consultar as votações recentes ao vivo.</div>
+            <button class="outline" id="btnLoadVot" onclick="loadVotacoesAtivas(this)">Carregar votações recentes ao vivo</button>
+        </div>
+
+        <div class="card">
+            <h2>⚖️ Comparador de Votos & Alinhamento</h2>
+            <div class="subtitle">Compare dois parlamentares (Deputados Federais ou Senadores) lado a lado nas últimas votações nominais — ou meça o alinhamento com a maioria da bancada do estado.</div>
+            <div class="pill-row" id="cmpCasaPills">
+                <button class="pill-btn active" onclick="setCmpCasa('camara', this)">🏛️ Câmara (513 Dep.)</button>
+                <button class="pill-btn" onclick="setCmpCasa('senado', this)">🏛️ Senado (81 Sen.)</button>
+            </div>
+            <select id="cmpDepEscopo" onchange="populateVoteComparatorSelects()" aria-label="Escopo de parlamentares no comparador">
+                <option value="uf">Parlamentares do meu estado (UF)</option>
+                <option value="br">Todos em exercício (Brasil)</option>
+            </select>
+            <select id="cmpDepA" aria-label="Primeiro parlamentar para comparar"><option value="">Selecione o(a) 1º Parlamentar</option></select>
+            <select id="cmpDepB" aria-label="Segundo parlamentar ou bancada para comparar"><option value="__uf__">🏛️ Maioria da Bancada do Estado (UF)</option></select>
+            <button class="outline" id="btnRunVoteCmp" onclick="runVoteComparison(this)">Comparar votos nominais ao vivo</button>
+            <div id="voteCmpBox" class="subtitle" style="margin-top:8px;">Escolha um parlamentar acima e toque em "Comparar votos nominais ao vivo".</div>
+        </div>
+
+        <div class="card">
+            <h2>Presidência e Governo Federal</h2>
+            <div class="btn-wrap">
+                <a class="btn-link" href="https://www.gov.br/planalto/pt-br" target="_blank" rel="noopener noreferrer">Planalto ↗</a>
+                <a class="btn-link" href="https://www4.planalto.gov.br/legislacao" target="_blank" rel="noopener noreferrer">Leis e decretos ↗</a>
+                <a class="btn-link" href="https://www.in.gov.br" target="_blank" rel="noopener noreferrer">Diário Oficial ↗</a>
+                <a class="btn-link" href="https://portaldatransparencia.gov.br" target="_blank" rel="noopener noreferrer">Gastos federais ↗</a>
+                <a class="btn-link" href="https://portaldatransparencia.gov.br/emendas" target="_blank" rel="noopener noreferrer">Emendas ↗</a>
+                <a class="btn-link" href="https://portal.tcu.gov.br" target="_blank" rel="noopener noreferrer">Fiscalização (TCU) ↗</a>
+            </div>
+            <h3>Partidos (bancadas em exercício)</h3>
+            <div id="partBox" class="subtitle">Carregando...</div>
+            <div class="btn-wrap">
+                <a class="btn-link" href="https://www.tse.jus.br/partidos/partidos-registrados-no-tse" target="_blank" rel="noopener noreferrer">Partidos no TSE ↗</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ABA 2: DIAGNÓSTICO -->
+    <div id="tab-diag" class="tab-content">
+        <div class="card">
+            <h2>Metas de qualidade</h2>
+            <div class="subtitle">O que se deve atingir, com base em quê e por quê.</div>
+            <div id="metasBox"></div>
+            <div class="btn-wrap" id="diagLinks"></div>
+        </div>
+
+        <div class="card">
+            <h2>Diagnóstico da sua Cidade <span class="badge" id="diagCityBadge">--</span></h2>
+            <div class="subtitle">Cruzamento automático da API do IBGE e metas para comparar.</div>
+            <div id="cityDiagBox" class="insight">Selecione seu estado e cidade no topo para calcular orçamento per capita, pisos constitucionais e déficits.</div>
+
+            <details id="cmpDetails" style="margin-top:10px; display:none;">
+                <summary>Comparar com outra cidade</summary>
+                <div class="body">
+                    <div class="btn-row">
+                        <select id="cmpUf" style="flex:0.42;" aria-label="UF da cidade para comparar"><option value="">UF</option></select>
+                        <select id="cmpMun" style="flex:1;" aria-label="Cidade para comparar"><option value="">Escolha outra cidade</option></select>
+                    </div>
+                    <div id="cmpBox" class="subtitle">Escolha uma cidade vizinha ou capital para comparar indicadores lado a lado.</div>
+                </div>
+            </details>
+        </div>
+
+        <div class="card" id="camMunCard" style="display:none;">
+            <h2>🏛️ Raio-X da Câmara Municipal (TSE 2024)</h2>
+            <div class="subtitle">Composição partidária (quem controla a Câmara) e maiores patrimônios declarados na sua cidade.</div>
+            <div id="camMunBox"></div>
+        </div>
+
+        <div class="card">
+            <h2>Termômetro Econômico Real (BCB)</h2>
+            <div class="subtitle">Indicadores oficiais do Banco Central traduzidos em impacto prático.</div>
+            <div class="metrics" id="econMetrics">
+                <div class="metric-box"><div class="metric-label">Meta Selic</div><div class="metric-value" id="vSelic">--%</div><div class="metric-note" id="dSelic"></div></div>
+                <div class="metric-box"><div class="metric-label">IPCA (12m)</div><div class="metric-value" id="vIpca">--%</div><div class="metric-note" id="dIpca"></div></div>
+                <div class="metric-box"><div class="metric-label">Juro Real (Fisher)</div><div class="metric-value" id="vJuroReal">--%</div><div class="metric-note">Descontada a inflação</div></div>
+                <div class="metric-box"><div class="metric-label">Dólar (PTAX)</div><div class="metric-value" id="vDolar">R$ --</div><div class="metric-note" id="dDolar"></div></div>
+                <div class="metric-box"><div class="metric-label">Desocupação</div><div class="metric-value" id="vDesemp">--%</div><div class="metric-note" id="dDesemp"></div></div>
+                <div class="metric-box"><div class="metric-label">Dívida Bruta (% PIB)</div><div class="metric-value" id="vDivida">--%</div><div class="metric-note" id="dDivida"></div></div>
+            </div>
+            <div id="econInsights"></div>
+        </div>
+    </div>
+
+    <!-- ABA 3: CONTATO / COBRAR -->
+    <div id="tab-cobrar" class="tab-content">
+        <div class="card">
+            <h2>E-mail a parlamentares</h2>
+            <div class="subtitle">Deputados Federais e Senadores, em cópia oculta (CCO), pelo seu próprio app de e-mail. Lotes ajustados para evitar corte de texto ou destinatários.</div>
+            <select id="lEscopo" onchange="onEscopoChange()" aria-label="Destinatários">
+                <option value="um" id="optUm" hidden>Uma pessoa</option>
+                <option value="uf">Só os do meu estado</option>
+                <option value="br">Brasil inteiro (todos)</option>
+            </select>
+            <input type="email" id="lMeuEmail" placeholder="Seu e-mail (opcional — preenche o campo 'Para' e reduz bloqueio de spam)" aria-label="Seu e-mail para o campo Para" oninput="salvarMeuEmail()">
+            <input type="text" id="lAssunto" value="Pedido de informações de um(a) eleitor(a)" aria-label="Assunto" oninput="montaLotes()">
+            <textarea id="lTxt" rows="9" aria-label="Mensagem" oninput="montaLotes()">Prezado(a) parlamentar,
+
+Peço que responda, com dados e fontes:
+1. Quais projetos e emendas o mandato priorizou neste ano?
+2. Quanto foi destinado em emendas, para quais municípios e com que resultado?
+3. Onde posso acompanhar a execução desses recursos?
+
+Nome, cidade e UF:</textarea>
+            <div id="lResumo" class="insight">Carregando lista...</div>
+            <div class="btn-wrap" id="lBotoes" style="margin-bottom:8px;"></div>
+            <div class="btn-row">
+                <button class="outline" onclick="copiarLote('emails', this)">Copiar e-mails</button>
+                <button class="outline" onclick="copiarLote('assunto', this)">Copiar assunto</button>
+                <button class="outline" onclick="copiarLote('texto', this)">Copiar mensagem</button>
+            </div>
+            <div class="btn-row" style="margin-top:6px;">
+                <button class="outline" onclick="abrirLoteGmailWeb()">🌐 Abrir 1º lote no Gmail Web</button>
+                <button class="outline" onclick="compartilharEmailMobile()">📲 Compartilhar texto (Celular)</button>
+            </div>
+            <div class="btn-wrap" id="lResetBox" style="display:none;">
+                <button class="outline" onclick="limparLotesAbertos()">Desmarcar lotes enviados</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Pedido oficial (LAI, Ouvidoria, MP)</h2>
+            <div class="subtitle">O texto já puxa sua cidade e os números do Diagnóstico para cobrar com base em lei.</div>
+            <div class="btn-row">
+                <select id="cEsf" onchange="montaCobranca()" aria-label="Esfera de governo">
+                    <option value="m">Município</option>
+                    <option value="e">Estado / DF</option>
+                    <option value="n">Brasil (União)</option>
+                </select>
+                <select id="cTipo" onchange="montaCobranca()" aria-label="Tipo de pedido">
+                    <option value="lai">LAI (20+10 dias)</option>
+                    <option value="ouv">Ouvidoria (30+30d)</option>
+                    <option value="mp">Denúncia MP / TC</option>
+                </select>
+            </div>
+            <select id="cTema" onchange="montaCobranca()" aria-label="Tema da cobrança">
+                <option value="s">Saúde (filas, remédios, piso 15%/12%)</option>
+                <option value="d">Educação (vagas, obras, piso 25%/18%)</option>
+                <option value="a">Saneamento, Água e Esgoto</option>
+                <option value="o">Orçamento, Obras Paradas e Licitações</option>
+                <option value="f">Folha de Pessoal, Comissionados e LRF (teto 54%)</option>
+                <option value="p">Segurança Pública</option>
+                <option value="t">Transporte e Mobilidade</option>
+            </select>
+            <div id="cQuemBox"></div>
+            <textarea id="cTxt" rows="9" aria-label="Texto da cobrança"></textarea>
+            <div class="btn-row">
+                <button id="btnCopiarCob" onclick="copiarESalvarCob()">Copiar e salvar prazo</button>
+                <button class="wa" onclick="mobilizarWa()">Mobilizar WhatsApp</button>
+                <button class="outline" style="flex:0.55;" onclick="imprimirDocumento('Pedido Oficial — Cidadão BR', $('cTxt').value)">🖨️ PDF</button>
+            </div>
+            <div class="btn-wrap" id="cCanaisBox"></div>
+        </div>
+
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <div>
+                    <h2 style="margin:0;">📋 Meus Protocolos e Prazos <span class="badge" id="cobCount">0</span></h2>
+                    <div class="subtitle" style="margin:4px 0 0 0;">Todos os seus pedidos (Política, Direitos e Educação) ficam centralizados na tela de Protocolos.</div>
+                </div>
+                <button class="outline" style="width:auto; margin:0; padding:8px 12px; font-size:12px;" onclick="openModule('protocolos')">Gerenciar ›</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ABA 4: TEMAS -->
+    <div id="tab-temas" class="tab-content">
+        <div class="card">
+            <h2>🎮 Entenda o Jogo Político (sem enrolação)</h2>
+            <div class="subtitle">Onde fica cada cargo, como entra, o que faz na prática, as merdas mais comuns e como cobrar pelo nome.</div>
+            <div class="pill-row" id="polGuiaPills">
+                <button class="pill-btn active" onclick="setPolGuia('mun', this)">🏙️ Municipal</button>
+                <button class="pill-btn" onclick="setPolGuia('est', this)">🏛️ Estadual</button>
+                <button class="pill-btn" onclick="setPolGuia('uni', this)">🇧🇷 União</button>
+                <button class="pill-btn" onclick="setPolGuia('trad', this)">📖 Tradutor & Debates</button>
+            </div>
+            <div id="polGuiaBox"></div>
+        </div>
+
+        <div class="card">
+            <h2>📘 Leis Essenciais e Referências</h2>
+            <div class="subtitle">As ferramentas legais que obrigam o poder público a te responder.</div>
+
+            <details>
+                <summary>Lei de Acesso à Informação (LAI — Lei 12.527/2011)</summary>
+                <div class="body">
+                    Qualquer cidadão pode pedir documentos, contratos, filas de saúde ou gastos a qualquer órgão público (municipal, estadual ou federal).<br><br>
+                    • <strong>Não precisa justificar</strong> o motivo do pedido (art. 10).<br>
+                    • <strong>Prazo legal:</strong> até 20 dias, prorrogáveis por mais 10 com justificativa (art. 11).<br>
+                    • <strong>Se negarem ou não responderem:</strong> você tem 10 dias para entrar com recurso à autoridade superior (art. 15) ou acionar o Ministério Público / Tribunal de Contas.
+                </div>
+            </details>
+
+            <details>
+                <summary>Pisos Obrigatórios: Saúde e Educação</summary>
+                <div class="body">
+                    A Constituição obriga prefeituras e estados a investirem percentuais mínimos da arrecadação de impostos:<br><br>
+                    • <strong>Saúde (LC 141/2012):</strong> Municípios no mínimo <strong>15%</strong>; Estados no mínimo <strong>12%</strong>.<br>
+                    • <strong>Educação (Art. 212 CF):</strong> Municípios e Estados no mínimo <strong>25%</strong>; União no mínimo <strong>18%</strong>.<br><br>
+                    Na aba <strong>Diagnóstico</strong>, o app usa a receita real da sua cidade (IBGE) para te mostrar uma referência de ordem de grandeza.
+                </div>
+            </details>
+
+            <details>
+                <summary>Como funciona o Orçamento e Obras Paradas?</summary>
+                <div class="body">
+                    Todo gasto público precisa estar previsto na <strong>LOA</strong> (Lei Orçamentária Anual), votada pelos vereadores/deputados.<br><br>
+                    Se uma obra está parada na sua cidade, você pode pedir via LAI: 1) o número do contrato e empresa vencedora; 2) o valor total e quanto já foi pago; 3) o motivo oficial da paralisação e o novo cronograma. Com a resposta (ou falta dela), você pode representar ao Tribunal de Contas do Estado (TCE).
+                </div>
+            </details>
+
+            <details>
+                <summary>De onde vêm Prefeitos, Vereadores, Saúde (SIOPS) e Educação (SIOPE)?</summary>
+                <div class="body">
+                    Este app roda 100% no seu navegador sem servidor pago:<br><br>
+                    • <strong>Dados ao vivo (APIs abertas):</strong> Câmara dos Deputados, Senado Federal, IBGE, Banco Central (SGS), <strong>SIOPS</strong> (piso 15% de Saúde — Min. da Saúde) e <strong>SIOPE</strong> (piso 25% de Educação — FNDE).<br><br>
+                    • <strong>Base estática no GitHub (<code>data/</code>):</strong> Prefeitos, Vices, Vereadores (TSE 2024), Governadores e Deputados Estaduais (TSE 2022), além dos links oficiais dos 27 TCEs, MPs, Assembleias e Defensorias — baixados dos Dados Abertos do TSE para carregar em milissegundos sem depender de API bloqueada.
+                </div>
+            </details>
+        </div>
+    </div>
+    </div><!-- FIM MÓDULO POLÍTICA -->
+
+    <!-- ==================== MÓDULO 2: DIREITOS DO DIA A DIA ==================== -->
+    <div id="mod-direitos" class="module-view">
+        <div class="card">
+            <h2>⚖️ Direitos do Dia a Dia</h2>
+            <div class="subtitle">Escolha a situação para ver a lei exata, o canal que realmente funciona e gerar o texto pronto para protocolar.</div>
+            <div class="pill-row" id="dirPills">
+                <button class="pill-btn active" onclick="setDirCat('consumidor', this)">🛒 Consumidor & Internet</button>
+                <button class="pill-btn" onclick="setDirCat('trabalho', this)">💼 Trabalho (CLT)</button>
+                <button class="pill-btn" onclick="setDirCat('saude', this)">🏥 Saúde (SUS/Plano)</button>
+                <button class="pill-btn" onclick="setDirCat('moradia', this)">🏠 Moradia & Serviços</button>
+                <button class="pill-btn" onclick="setDirCat('justica', this)">🚔 Polícia & Justiça</button>
+                <button class="pill-btn" onclick="setDirCat('lgpd', this)">📱 LGPD & Golpes</button>
+            </div>
+            <div id="dirGuidesBox"></div>
+            <details style="margin-top:8px;">
+                <summary>🪜 Qual canal realmente resolve? (Escada de efetividade)</summary>
+                <div class="body">
+                    <strong>1. SAC / Retenção:</strong> só serve para gerar o <strong>número de protocolo</strong> (anote data e hora).<br><br>
+                    <strong>2. Órgão Regulador + Consumidor.gov.br:</strong> Anatel (telecom), Banco Central (bancos), ANS (planos), ANEEL (luz), ANAC (voos). Empresas têm prazo curto e levam multa se ignorarem — resolve ~80% dos casos.<br><br>
+                    <strong>3. Procon / Reclame Aqui:</strong> pressão administrativa e reputacional.<br><br>
+                    <strong>4. Juizado Especial Cível (Pequenas Causas):</strong> causas de até <strong>20 salários mínimos</strong> são <strong>gratuitas e não exigem advogado</strong> (Lei 9.099/95). Acima disso ou sem renda, acione a <strong>Defensoria Pública</strong>.
+                </div>
+            </details>
+        </div>
+
+        <div class="card">
+            <h2>📝 Gerador de Reclamação / Notificação</h2>
+            <div class="subtitle">Texto fundamentado em lei para enviar no Consumidor.gov, Anatel, Procon, ANS, Banco Central, ANEEL, ANAC ou MPT.</div>
+            <select id="dirModel" onchange="montaDireito()" aria-label="Modelo de reclamação">
+                <option value="sva">Internet / Celular cobrando SVA (apps que não pedi)</option>
+                <option value="cancel">Cancelamento negado ou multa abusiva de fidelidade</option>
+                <option value="banco">Cobrança indevida / tarifa / erro bancário (Bacen)</option>
+                <option value="negativacao">Nome sujo indevido / dívida paga ou +5 anos (CDC)</option>
+                <option value="produto">Produto com defeito ou entrega atrasada (CDC)</option>
+                <option value="energia">Aparelho queimado por queda de energia (ANEEL)</option>
+                <option value="voo">Voo ou ônibus atrasado/cancelado (ANAC / ANTT)</option>
+                <option value="clt">Verbas rescisórias / salário atrasado / assédio (CLT)</option>
+                <option value="sus">Falta de remédio, exame ou demora grave no SUS</option>
+                <option value="lgpd">Exclusão de dados / parar spam e ligações (LGPD)</option>
+            </select>
+            <input type="text" id="dirAlvo" placeholder="Nome da empresa, operadora, banco ou órgão (ex: Vivo, Nio, UBS...)" oninput="montaDireito()">
+            <input type="text" id="dirProtAnt" placeholder="Protocolo anterior de atendimento (opcional, fortalece muito)" oninput="montaDireito()">
+            <div id="dirBaseBox"></div>
+            <textarea id="dirTxt" rows="9" aria-label="Texto da reclamação"></textarea>
+            <div class="btn-row">
+                <button id="btnDirSave" onclick="copiarESalvarDireito()">Copiar e salvar protocolo</button>
+                <button class="outline" onclick="enviarParaMural('Empresa / Serviço', $('dirAlvo').value, $('dirTxt').value)">Levar ao Mural</button>
+            </div>
+            <div class="btn-wrap" id="dirCanaisBox"></div>
+        </div>
+    </div>
+
+    <!-- ==================== MÓDULO 3: CONVIVÊNCIA & COMUNIDADE ==================== -->
+    <div id="mod-convivencia" class="module-view">
+        <div class="card">
+            <h2>🤝 Convivência & Comunidade</h2>
+            <div class="subtitle">A qualidade de vida numa cidade começa antes do prefeito: na rua, no bairro, no trânsito, no prédio e na forma como lidamos com conflitos.</div>
+
+            <div class="insight ok">
+                <strong>A Escada da Resolução (evita barraco e resolve de verdade):</strong><br>
+                <strong>1.</strong> Conversa direta, calma e objetiva (sem acusar o caráter da pessoa — foque no fato).<br>
+                <strong>2.</strong> Registro objetivo (datas, horários, fotos/vídeos sem expor rosto indevidamente).<br>
+                <strong>3.</strong> Canal intermediário (síndico, livro de ocorrências, associação de bairro, ouvidoria municipal).<br>
+                <strong>4.</strong> Poder público (Fiscalização de Posturas, 190 em flagrante de perturbação do sossego, Ministério Público).
+            </div>
+
+            <details open>
+                <summary>🔊 Barulho e perturbação do sossego (existe "lei das 22h"?)</summary>
+                <div class="body">
+                    <strong>Mito:</strong> não existe horário liberado para som abusivo. A <strong>Lei de Contravenções Penais (art. 42)</strong> proíbe perturbação do sossego em <strong>qualquer hora do dia ou da noite</strong>.<br><br>
+                    <strong>Na prática:</strong> primeiro tente diálogo educado ou síndico. Persistindo, registre horários e acione a <strong>Fiscalização de Posturas/Meio Ambiente</strong> da prefeitura (para bares, igrejas, obras e eventos) ou a <strong>PM (190)</strong> em caso de abuso contínuo.
+                </div>
+            </details>
+
+            <details>
+                <summary>🗑️ Lixo, calçadas, animais e espaços públicos</summary>
+                <div class="body">
+                    • <strong>Calçada e terreno baldio:</strong> manter a calçada transitável e o terreno limpo costuma ser dever do proprietário pelo Código de Posturas municipal; terrenos com mato alto/lixo podem ser denunciados à prefeitura (risco de dengue e segurança).<br><br>
+                    • <strong>Descarte irregular:</strong> jogar entulho em esquina ou córrego gera multa ambiental (Lei 9.605/98). Fotografe placa/local e protocole na Ouvidoria da Prefeitura.<br><br>
+                    • <strong>Animais:</strong> passeio exige recolhimento de dejetos e controle do cão (guia). Maus-tratos é crime (Lei 14.064/2020 — pena de reclusão): denuncie à Polícia Civil ou 190.
+                </div>
+            </details>
+
+            <details>
+                <summary>🚗 Trânsito, estacionamento e respeito ao pedestre</summary>
+                <div class="body">
+                    • <strong>Hierarquia do CTB (art. 29, §2º):</strong> os veículos maiores são responsáveis pela segurança dos menores, os motorizados pelos não motorizados e <strong>todos pela incolumidade dos pedestres</strong>.<br><br>
+                    • <strong>Garagem bloqueada ou vaga PCD/idoso:</strong> infração grave/gravíssima sujeita a remoção — acione o órgão de trânsito municipal ou a PM.<br><br>
+                    • <strong>Buraco, semáforo queimado ou falta de faixa:</strong> protocole na Secretaria de Trânsito/Obras da prefeitura com foto e localização exata.
+                </div>
+            </details>
+
+            <details>
+                <summary>🏢 Condomínio, obras e o que o síndico pode ou não fazer</summary>
+                <div class="body">
+                    • <strong>Prestação de contas:</strong> todo condômino tem direito de ver balancetes, contratos e extrato do fundo de reserva (Código Civil, art. 1.348, VIII).<br><br>
+                    • <strong>Obras e vazamentos:</strong> vazamento originado no encanamento exclusivo do vizinho de cima é responsabilidade dele; na coluna geral do prédio, é do condomínio.<br><br>
+                    • <strong>Multas:</strong> o síndico não pode aplicar multa sem previsão na convenção/regimento e sem direito de defesa — nem expor nome de inadimplente no elevador ou grupo de WhatsApp (gera dano moral).
+                </div>
+            </details>
+
+            <details>
+                <summary>🏛️ Participação Comunitária: Audiência Pública e Abaixo-Assinado</summary>
+                <div class="body">
+                    • <strong>Conselhos Municipais:</strong> toda cidade tem Conselhos de Saúde, Educação, Transporte e Assistência Social com vagas abertas para cidadãos acompanharem verbas de perto.<br><br>
+                    • <strong>Audiências Públicas:</strong> antes de aprovar o orçamento (LOA/LDO) ou obras grandes, a Câmara e a Prefeitura são obrigadas por lei (LRF art. 48) a fazer audiência pública — qualquer morador pode se inscrever para falar e registrar em ata.<br><br>
+                    • <strong>Abaixo-assinado que funciona:</strong> precisa ter <strong>pedido objetivo, endereço do problema, nome completo e assinatura/documento</strong>, e ser protocolado na Prefeitura ou Câmara com cópia para o Ministério Público.
+                </div>
+            </details>
+
+            <details>
+                <summary>🧠 Por que o "jeitinho" cobra caro de todo mundo?</summary>
+                <div class="body">
+                    Quando cada um ignora regras pequenas (furar fila, jogar lixo no chão, som no talo, estacionar em vaga proibida), o custo coletivo explode: mais brigas, menos confiança, mais gastos públicos com reparo e um ambiente hostil para todos. Cidadania de convivência é manter o padrão que você gostaria de exigir dos outros.
+                </div>
+            </details>
+        </div>
+
+        <div class="card">
+            <h2>💬 Gerador de Aviso / Mediação / Abaixo-Assinado</h2>
+            <div class="subtitle">Para mandar no WhatsApp, entregar ao síndico, coletar assinaturas no bairro ou registrar na prefeitura sem perder a razão.</div>
+            <select id="convTipo" onchange="montaConvivencia()" aria-label="Situação de convivência">
+                <option value="barulho">Som alto / Barulho recorrente (vizinho ou comércio)</option>
+                <option value="lixo">Lixo / Entulho / Terreno baldio sujo</option>
+                <option value="vaga">Estacionamento irregular / Garagem bloqueada</option>
+                <option value="rua">Problema na rua (iluminação, buraco, sinalização)</option>
+                <option value="obra">Vazamento / Obra afetando imóvel vizinho</option>
+                <option value="pet">Animal solto / dejetos em calçada ou área comum</option>
+                <option value="cond">Registro formal para Síndico / Condomínio</option>
+                <option value="abaixo">Modelo de Abaixo-Assinado de Bairro / Rua</option>
+            </select>
+            <input type="text" id="convLocal" placeholder="Local, rua, bairro ou bloco/apto (opcional)" oninput="montaConvivencia()">
+            <textarea id="convTxt" rows="8" aria-label="Mensagem de convivência"></textarea>
+            <div class="btn-row">
+                <button id="btnConvCop" onclick="copiarConv()">Copiar mensagem</button>
+                <button class="wa" onclick="waTexto($('convTxt').value)">WhatsApp</button>
+                <button class="outline" style="flex:0.55;" onclick="imprimirDocumento('Documento Comunitário — Cidadão BR', $('convTxt').value)">🖨️ PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MÓDULO 4: EDUCAÇÃO & UNIVERSIDADES ==================== -->
+    <div id="mod-educacao" class="module-view">
+        <div class="card">
+            <h2>🎓 Fiscalização de Escolas & Universidades</h2>
+            <div class="subtitle">Escolas municipais/estaduais, Institutos Federais (IFs), Universidades Públicas e Faculdades Privadas também devem transparência e qualidade.</div>
+
+            <div class="btn-wrap" id="eduLinksBox"></div>
+
+            <div id="eduIesBox" style="margin-top:10px;"></div>
+
+            <details open style="margin-top:10px;">
+                <summary>🏫 Como fiscalizar sua Escola Pública (Municipal/Estadual)</summary>
+                <div class="body">
+                    • <strong>Conselho Escolar e APM:</strong> toda escola pública deve ter conselho com pais, alunos e professores que acompanha verbas do <strong>PDDE</strong> (dinheiro direto na escola) e da merenda (<strong>PNAE</strong>).<br><br>
+                    • <strong>O que você pode cobrar:</strong> falta de professor, infraestrutura (ventilador/ar, banheiro, acessibilidade), merenda escolar, transporte escolar e entrega de livros.<br><br>
+                    • <strong>Escada de cobrança:</strong> 1) Direção / Conselho Escolar → 2) Secretaria de Educação (Municipal ou Estadual) → 3) Ouvidoria / LAI → 4) Ministério Público (Promotoria da Educação) e Conselho Tutelar (se houver evasão/falta de vaga).
+                </div>
+            </details>
+
+            <details>
+                <summary>🏛️ Como fiscalizar IFs e Universidades Públicas</summary>
+                <div class="body">
+                    • <strong>Ouvidoria via Fala.BR:</strong> todo Instituto Federal e Universidade Federal responde formalmente pelo <strong>Fala.BR (CGU)</strong> — tanto para reclamações quanto para pedidos de <strong>LAI</strong> (contratos, obras de campus, bolsas de assistência estudantil, laboratórios).<br><br>
+                    • <strong>Órgãos internos:</strong> Colegiado do Curso, Conselho Superior (CONSUP/CONSU), Diretório/Centro Acadêmico (CA/DCE) e Comissão Própria de Avaliação (CPA).<br><br>
+                    • <strong>Assistência Estudantil (PNAES):</strong> você tem direito a transparência nos editais de auxílios (transporte, alimentação, moradia) e nos critérios de seleção.
+                </div>
+            </details>
+
+            <details>
+                <summary>💼 Faculdades e Escolas Privadas (Seus Direitos)</summary>
+                <div class="body">
+                    • <strong>Retenção de documentos é ilegal (Lei 9.870/99, art. 6º):</strong> mesmo em caso de inadimplência, a instituição <strong>não pode</strong> reter histórico escolar, diploma, certificado ou impedir provas/transferência.<br><br>
+                    • <strong>Diploma gratuito (Portaria MEC 1.095/2018):</strong> a 1ª via do diploma em papel padrão não pode ter taxa extra cobrada à parte.<br><br>
+                    • <strong>Curso regular?</strong> Sempre consulte no <strong>e-MEC</strong> se a faculdade e o curso têm autorização e reconhecimento oficial.
+                </div>
+            </details>
+
+            <details>
+                <summary>🎒 Direitos do Estudante: Estágio (Lei 11.788), Auxílios e Meia-Entrada</summary>
+                <div class="body">
+                    • <strong>Estágio (Lei 11.788/2008):</strong> máximo de <strong>6h/dia e 30h/semana</strong>; obrigatório ter seguro contra acidentes pessoais, recesso remunerado de <strong>30 dias</strong> após 1 ano e redução de jornada à metade em dias de prova (se previsto no termo).<br><br>
+                    • <strong>Auxílios em IFs e Universidades (PNAES):</strong> alimentação (RU), transporte, moradia, creche e inclusão digital para estudantes de baixa renda — acompanhe os editais de assistência estudantil.<br><br>
+                    • <strong>Meia-entrada (Lei 12.933/2013):</strong> válida com CIE (Carteira de Identificação Estudantil) ou ID Jovem (15 a 29 anos inscritos no CadÚnico — também dá direito a viagens interestaduais gratuitas ou com 50% de desconto!).
+                </div>
+            </details>
+        </div>
+
+        <div class="card">
+            <h2>✅ Checklist de Fiscalização da sua Escola / Campus</h2>
+            <div class="subtitle">Marque o que está OK na sua escola/universidade; o que ficar desmarcado já vira pauta de cobrança abaixo.</div>
+            <div id="eduChecklist"></div>
+        </div>
+
+        <div class="card">
+            <h2>📝 Gerador de Cobrança Educacional</h2>
+            <div class="subtitle">Crie um pedido oficial para direção, Secretaria de Educação, Reitoria (Fala.BR), MEC ou Procon.</div>
+            <select id="eduTipo" onchange="montaEducacao()" aria-label="Problema educacional">
+                <option value="prof">Falta de professores / aulas vagas constantes</option>
+                <option value="infra">Infraestrutura precária (salas, banheiros, laboratório, internet)</option>
+                <option value="merenda">Merenda escolar ou transporte escolar irregular</option>
+                <option value="verba">Transparência de verbas / auxílios estudantis (LAI)</option>
+                <option value="auxilio">Transparência / atraso em Edital de Auxílio Estudantil ou Bolsa</option>
+                <option value="estagio">Irregularidade em Estágio (carga horária / recesso — Lei 11.788)</option>
+                <option value="priv">Faculdade/escola privada (retenção de documento ou abuso)</option>
+            </select>
+            <input type="text" id="eduInst" placeholder="Nome da escola, campus, IF ou universidade (ex: IFMT Campus Rondonópolis)" oninput="montaEducacao()">
+            <textarea id="eduTxt" rows="8" aria-label="Texto de cobrança educacional"></textarea>
+            <div class="btn-row">
+                <button id="btnEduSave" onclick="copiarESalvarEdu()">Copiar e salvar protocolo</button>
+                <button class="outline" onclick="enviarParaMural('Educação / Universidade', $('eduInst').value, $('eduTxt').value)">Levar ao Mural</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MÓDULO 5: CUIDADOS, SAÚDE & EMERGÊNCIA ==================== -->
+    <div id="mod-cuidados" class="module-view">
+        <div class="card">
+            <h2>🚨 Telefones Úteis e Emergência (1 toque)</h2>
+            <div class="subtitle">Toque no cartão para discar pelo celular. Salve este app na tela inicial para ter acesso offline.</div>
+            <div class="emg-grid">
+                <a class="emg-card" href="tel:190"><div><strong>Polícia Militar</strong><div class="metric-note">Emergência / crime</div></div><span class="emg-num">190</span></a>
+                <a class="emg-card" href="tel:192"><div><strong>SAMU</strong><div class="metric-note">Urgência médica</div></div><span class="emg-num">192</span></a>
+                <a class="emg-card" href="tel:193"><div><strong>Bombeiros</strong><div class="metric-note">Incêndio / resgate</div></div><span class="emg-num">193</span></a>
+                <a class="emg-card" href="tel:199"><div><strong>Defesa Civil</strong><div class="metric-note">Desastres / alagamento</div></div><span class="emg-num">199</span></a>
+                <a class="emg-card" href="tel:188"><div><strong>CVV (24h)</strong><div class="metric-note">Apoio emocional</div></div><span class="emg-num info">188</span></a>
+                <a class="emg-card" href="tel:180"><div><strong>Central da Mulher</strong><div class="metric-note">Violência doméstica</div></div><span class="emg-num info">180</span></a>
+                <a class="emg-card" href="tel:100"><div><strong>Disque 100</strong><div class="metric-note">Direitos Humanos</div></div><span class="emg-num info">100</span></a>
+                <a class="emg-card" href="tel:136"><div><strong>Disque Saúde</strong><div class="metric-note">Ouvidoria do SUS</div></div><span class="emg-num info">136</span></a>
+                <a class="emg-card" href="tel:1331"><div><strong>Anatel</strong><div class="metric-note">Internet / Celular</div></div><span class="emg-num info">1331</span></a>
+                <a class="emg-card" href="tel:151"><div><strong>Procon</strong><div class="metric-note">Defesa do Consumidor</div></div><span class="emg-num info">151</span></a>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🛡️ Checklist de Cuidados do Cidadão</h2>
+            <div class="subtitle">Pequenas ações preventivas que evitam prejuízo financeiro, golpe e dor de cabeça (salvo no seu aparelho).</div>
+            <div id="cuidadosChecklist"></div>
+        </div>
+
+        <div class="card">
+            <h2>🩹 Primeiros Socorros Rápidos (até o 192 / 193 chegar)</h2>
+            <div class="subtitle">O essencial que salva vidas — e os erros mais comuns que pioram a situação.</div>
+            <details>
+                <summary>😮 Engasgo (Adulto/Criança consciente)</summary>
+                <div class="body">
+                    Se a pessoa <strong>não consegue tossir nem falar</strong>: posicione-se atrás dela, feche uma mão em punho acima do umbigo, segure com a outra e faça compressões firmes <strong>para dentro e para cima</strong> (Manobra de Heimlich) até desengasgar. Se desmaiar, deite e ligue 192.
+                </div>
+            </details>
+            <details>
+                <summary>🧠 Suspeita de AVC — Regra S.A.M.U.</summary>
+                <div class="body">
+                    • <strong>S</strong>orriso: a boca entortou de um lado?<br>
+                    • <strong>A</strong>braço: um dos braços caiu ou perdeu força?<br>
+                    • <strong>M</strong>úsica/Mensagem: fala enrolada ou confusa?<br>
+                    • <strong>U</strong>rgente: ligue <strong>192 imediatamente</strong>! Cada minuto conta — não dê remédio nem água.
+                </div>
+            </details>
+            <details>
+                <summary>🔥 Queimadura, Convulsão e Sangramento</summary>
+                <div class="body">
+                    • <strong>Queimadura:</strong> lave apenas com <strong>água corrente fria</strong> por 10–15 min. <strong>NUNCA</strong> passe pasta de dente, manteiga, pó de café ou estoure bolhas.<br><br>
+                    • <strong>Convulsão:</strong> proteja a cabeça da pessoa, afaste objetos e vire-a de lado após parar. <strong>NUNCA</strong> tente segurar a língua ou colocar objetos na boca.<br><br>
+                    • <strong>Sangramento intenso:</strong> faça <strong>pressão direta e firme</strong> sobre o ferimento com pano limpo até chegar socorro.
+                </div>
+            </details>
+        </div>
+
+        <div class="card">
+            <h2>🏥 Saúde Gratuita (SUS / Farmácia Popular) & Anti-Golpes</h2>
+            <details open>
+                <summary>💊 Farmácia Popular: remédios 100% gratuitos</summary>
+                <div class="body">
+                    Em qualquer farmácia credenciada (selo "Aqui tem Farmácia Popular"), com <strong>CPF + documento com foto + receita médica</strong> (do SUS ou particular), você retira <strong>de graça</strong> medicamentos para: <strong>hipertensão, diabetes, asma, osteoporose, anticoncepcionais, colesterol alto, Parkinson, glaucoma, rinite</strong> e <strong>absorventes (Dignidade Menstrual)</strong>.
+                </div>
+            </details>
+            <details>
+                <summary>Direitos garantidos no SUS (Carta dos Usuários)</summary>
+                <div class="body">
+                    • Atendimento universal e gratuito, mesmo sem cartão do SUS na hora da urgência.<br>
+                    • Direito a <strong>acompanhante</strong> em consultas, exames e internações (Lei 14.737/2023 para mulheres; Estatutos da Criança e do Idoso).<br>
+                    • Direito a informação clara sobre diagnóstico, fila de espera e medicamentos gratuitos (RENAME/Farmácia Popular).
+                </div>
+            </details>
+            <details>
+                <summary>🔐 Guia Anti-Golpes 2026 (Pix, WhatsApp, Falsa Central e Vaga Falsa)</summary>
+                <div class="body">
+                    • <strong>Falsa central do banco:</strong> banco NUNCA pede para você fazer Pix de "teste", instalar app de acesso remoto ou entregar cartão a motoboy. Desligue e ligue você mesmo no número atrás do cartão.<br><br>
+                    • <strong>Vaga de emprego cobrando taxa/curso:</strong> empresa séria <strong>NUNCA</strong> cobra por exame admissional, uniforme ou curso obrigatório antes da contratação — é golpe.<br><br>
+                    • <strong>Caiu em golpe do Pix?</strong> Na 1ª hora: 1) acione o <strong>MED</strong> dentro do app do banco; 2) faça <strong>BO Online</strong>; 3) cheque seu CPF no <strong>Registrato (BCB)</strong>.
+                </div>
+            </details>
+            <div class="btn-wrap">
+                <a class="btn-link" href="https://registrato.bcb.gov.br/" target="_blank" rel="noopener noreferrer">Registrato (BCB) ↗</a>
+                <a class="btn-link" href="https://www.naomeperturbe.com.br/" target="_blank" rel="noopener noreferrer">Não Me Perturbe ↗</a>
+                <a class="btn-link" href="https://meususdigital.saude.gov.br/" target="_blank" rel="noopener noreferrer">Meu SUS Digital ↗</a>
+                <a class="btn-link" href="https://www.gov.br/pt-br" target="_blank" rel="noopener noreferrer">Portal Gov.br ↗</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MÓDULO 6: MURAL DE CRÍTICAS PÚBLICAS ==================== -->
+    <div id="mod-mural" class="module-view">
+        <div class="card">
+            <h2>📢 Mural de Críticas & Cobranças Públicas</h2>
+            <div class="subtitle">
+                Transforme indignação solta em crítica estruturada, verificável e pronta para publicar (WhatsApp, Instagram, X, Reclame Aqui, Google Maps ou Ouvidoria) — inclusive gerando um <strong>Card PNG</strong> na hora.
+            </div>
+            <div class="insight">
+                <strong>Regra de ouro para crítica pública segura:</strong> foque em <strong>fatos verificáveis, serviço prestado, data e pedido de solução</strong> — evite xingamentos pessoais ou acusações criminais sem prova (protege você contra processo por calúnia/difamação e dá muito mais peso à cobrança).
+            </div>
+
+            <div class="btn-row">
+                <select id="mCat" aria-label="Categoria da crítica">
+                    <option value="Cidade / Infra">🏙️ Cidade / Infra</option>
+                    <option value="Educação / Universidade">🎓 Educação / Universidade</option>
+                    <option value="Saúde / SUS">🏥 Saúde / SUS</option>
+                    <option value="Transporte">🚌 Transporte</option>
+                    <option value="Empresa / Serviço">🛒 Empresa / Serviço</option>
+                    <option value="Política / Órgão">🏛️ Política / Órgão</option>
+                    <option value="Convivência">🤝 Convivência</option>
+                </select>
+                <input type="text" id="mAlvo" placeholder="Alvo (ex: Prefeitura, IFMT, Operadora...)">
+            </div>
+            <input type="text" id="mTitulo" placeholder="Título curto e direto (ex: Ponto de ônibus sem cobertura na Av. Brasil)">
+            <textarea id="mFato" rows="4" placeholder="Fato objetivo: o que está acontecendo, onde, desde quando e qual o impacto real..."></textarea>
+            <input type="text" id="mPedido" placeholder="O que precisa ser feito / solução esperada (opcional)">
+            <button onclick="publicarCritica()">Salvar crítica e gerar opções de publicação</button>
+        </div>
+
+        <div class="card">
+            <h2>🗂️ Minhas Críticas Registradas <span class="badge" id="muralCount">0</span></h2>
+            <div class="btn-row">
+                <select id="mCardFmt" aria-label="Formato do Card PNG">
+                    <option value="sq">🖼️ Card Quadrado (1080×1080 — Feed/WhatsApp)</option>
+                    <option value="st">📱 Card Vertical (1080×1920 — Stories/Status)</option>
+                </select>
+                <select id="mCardTheme" aria-label="Tema do Card PNG">
+                    <option value="dark">🌑 Tema Escuro</option>
+                    <option value="alert">🚨 Alerta Vermelho</option>
+                    <option value="light">☀️ Tema Claro</option>
+                </select>
+            </div>
+            <div class="pill-row" id="muralFilterRow">
+                <button class="pill-btn active" onclick="setMuralFilter('todas', this)">Todas</button>
+                <button class="pill-btn" onclick="setMuralFilter('Cidade / Infra', this)">Cidade</button>
+                <button class="pill-btn" onclick="setMuralFilter('Educação / Universidade', this)">Educação</button>
+                <button class="pill-btn" onclick="setMuralFilter('Empresa / Serviço', this)">Empresas</button>
+                <button class="pill-btn" onclick="setMuralFilter('Política / Órgão', this)">Política</button>
+            </div>
+            <div id="muralListBox"></div>
+            <div class="btn-wrap" style="margin-top:8px;">
+                <button class="outline" onclick="exportarMural()">Exportar críticas (.json)</button>
+                <button class="outline" onclick="$('impMuralFile').click()">Importar críticas</button>
+                <input type="file" id="impMuralFile" accept="application/json,.json" style="display:none;" onchange="importarMural(this)">
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MÓDULO 7: CALCULADORAS CIDADÃS ==================== -->
+    <div id="mod-calc" class="module-view">
+        <div class="card">
+            <h2>🧮 Calculadoras Cidadãs (100% Offline)</h2>
+            <div class="subtitle">Números práticos para você não ser enganado no trabalho, nas contas ou nos impostos.</div>
+            <div class="pill-row" id="calcPills">
+                <button class="pill-btn active" onclick="setCalcTab('clt', this)">💼 Rescisão CLT</button>
+                <button class="pill-btn" onclick="setCalcTab('liq', this)">💵 Salário Líquido</button>
+                <button class="pill-btn" onclick="setCalcTab('imp', this)">💸 Imposto</button>
+                <button class="pill-btn" onclick="setCalcTab('sva', this)">📶 SVA</button>
+                <button class="pill-btn" onclick="setCalcTab('luz', this)">⚡ Luz (kWh)</button>
+                <button class="pill-btn" onclick="setCalcTab('parc', this)">💳 Parcelado</button>
+            </div>
+
+            <div id="calc-clt">
+                <input type="number" id="cltSal" placeholder="Salário bruto mensal (R$) — ex: 2000" value="2000" oninput="calcClt()">
+                <div class="btn-row">
+                    <input type="number" id="cltMeses" placeholder="Meses trabalhados" value="12" oninput="calcClt()">
+                    <input type="number" id="cltDias" placeholder="Dias trab. no mês" value="15" oninput="calcClt()">
+                </div>
+                <select id="cltTipo" onchange="calcClt()">
+                    <option value="sem">Demissão sem justa causa (pela empresa)</option>
+                    <option value="pedido">Pedido de demissão (por você)</option>
+                </select>
+                <div id="cltRes"></div>
+            </div>
+
+            <div id="calc-imp" style="display:none;">
+                <input type="number" id="impSal" placeholder="Sua renda mensal (R$) — ex: 2500" value="2500" oninput="calcImp()">
+                <div id="impRes"></div>
+            </div>
+
+            <div id="calc-sva" style="display:none;">
+                <input type="number" id="svaTotal" placeholder="Valor total da fatura (R$) — ex: 144.81" value="144.81" oninput="calcSva()">
+                <input type="number" id="svaValor" placeholder="Valor cobrado em SVAs / apps (R$) — ex: 75" value="75" oninput="calcSva()">
+                <div id="svaRes"></div>
+            </div>
+
+            <div id="calc-luz" style="display:none;">
+                <input type="number" id="luzWatts" placeholder="Potência do aparelho em Watts (ex: ar-condicionado 1200, chuveiro 5500, PC 300)" value="1200" oninput="calcLuz()">
+                <div class="btn-row">
+                    <input type="number" id="luzHoras" placeholder="Horas por dia" value="6" oninput="calcLuz()">
+                    <input type="number" step="0.01" id="luzTarifa" placeholder="Tarifa R$/kWh (ex: 0.95)" value="0.95" oninput="calcLuz()">
+                </div>
+                <div id="luzRes"></div>
+            </div>
+
+            <div id="calc-liq" style="display:none;">
+                <input type="number" id="liqBruto" placeholder="Salário bruto na carteira (R$) — ex: 1900" value="1900" aria-label="Salário bruto mensal" oninput="calcLiq()">
+                <div class="btn-row">
+                    <input type="number" id="liqVale" placeholder="Vale-Alimentação/Refeição (R$)" value="600" aria-label="Vale alimentação ou refeição isento" oninput="calcLiq()">
+                    <input type="number" id="liqDeps" placeholder="Dependentes IR" value="0" aria-label="Número de dependentes no IR" oninput="calcLiq()">
+                </div>
+                <div class="btn-row">
+                    <input type="number" id="liqVtCusto" placeholder="Custo VT entregue (0 se não usa)" value="0" aria-label="Valor mensal de vale transporte" oninput="calcLiq()">
+                    <input type="number" id="liqOutros" placeholder="Outros descontos (R$)" value="0" aria-label="Outros descontos em folha" oninput="calcLiq()">
+                </div>
+                <div id="liqRes"></div>
+            </div>
+
+            <div id="calc-parc" style="display:none;">
+                <input type="number" id="parcVista" placeholder="Preço à vista (R$) — ex: 1500" value="1500" oninput="calcParc()">
+                <div class="btn-row">
+                    <input type="number" id="parcQtd" placeholder="Nº de parcelas" value="12" oninput="calcParc()">
+                    <input type="number" id="parcVal" placeholder="Valor de cada parcela (R$)" value="155" oninput="calcParc()">
+                </div>
+                <div id="parcRes"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MÓDULO 8: MEUS PROTOCOLOS E PRAZOS ==================== -->
+    <div id="mod-protocolos" class="module-view">
+        <div class="card">
+            <h2>📋 Meus Protocolos e Prazos <span class="badge" id="protModCount">0</span></h2>
+            <div class="subtitle">Central única dos seus pedidos de LAI (20+10d), Ouvidoria/Anatel/Procon (30d) e Educação. Tudo salvo apenas no seu aparelho.</div>
+            <div class="pill-row" id="protFilterRow">
+                <button class="pill-btn active" onclick="setProtFilter('todos', this)">Todos</button>
+                <button class="pill-btn" onclick="setProtFilter('abertos', this)">⏳ Em aberto</button>
+                <button class="pill-btn" onclick="setProtFilter('vencidos', this)">🚨 Vencidos</button>
+                <button class="pill-btn" onclick="setProtFilter('ok', this)">✓ Respondidos</button>
+            </div>
+            <div id="minhasCobBox">Nenhuma cobrança salva ainda.</div>
+            <div class="btn-wrap" style="margin-top:12px;">
+                <button class="outline" onclick="exportarTudo()">💾 Exportar Backup Completo (.json)</button>
+                <button class="outline" onclick="$('impFile').click()">📂 Importar Backup</button>
+                <input type="file" id="impFile" accept="application/json,.json" style="display:none;" onchange="importarCobs(this)">
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div id="printDocBox"></div>
+<div id="appToast" class="toast" role="status" aria-live="polite"></div>
+
+<!-- MODAL UNIVERSAL -->
+<div class="modal-overlay" id="appModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" onclick="closeModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+            <h2 id="modalTitle" style="margin:0; font-size:16px;">Detalhes</h2>
+            <button class="outline" id="btnCloseModal" style="width:auto; padding:6px 12px; margin:0;" onclick="closeModal()">Fechar</button>
+        </div>
+        <div id="modalSub" class="subtitle"></div>
+        <div id="modalBody">Carregando...</div>
+    </div>
+</div>
+
+<!-- NAVEGAÇÃO INFERIOR DO PORTAL -->
+<nav class="bottom-nav" id="nav-portal">
+    <button class="nav-btn active" id="pnav-home" onclick="openModule('home')"><span class="nav-icon">🏠</span>Início</button>
+    <button class="nav-btn" id="pnav-politica" onclick="openModule('politica')"><span class="nav-icon">🏛️</span>Política</button>
+    <button class="nav-btn" id="pnav-direitos" onclick="openModule('direitos')"><span class="nav-icon">⚖️</span>Direitos</button>
+    <button class="nav-btn" id="pnav-calc" onclick="openModule('calc')"><span class="nav-icon">🧮</span>Calc</button>
+    <button class="nav-btn" id="pnav-mural" onclick="openModule('mural')"><span class="nav-icon">📢</span>Mural<span class="nav-dot" id="muralDot">0</span></button>
+</nav>
+
+<!-- NAVEGAÇÃO INFERIOR DO MÓDULO POLÍTICA -->
+<nav class="bottom-nav" id="nav-politica" style="display:none;">
+    <button class="nav-btn active" onclick="switchTab('rep', this)"><span class="nav-icon">👥</span>Representantes</button>
+    <button class="nav-btn" onclick="switchTab('diag', this)"><span class="nav-icon">📊</span>Diagnóstico</button>
+    <button class="nav-btn" onclick="switchTab('cobrar', this)"><span class="nav-icon">📣</span>Contato<span class="nav-dot" id="cobDot">0</span></button>
+    <button class="nav-btn" onclick="switchTab('temas', this)"><span class="nav-icon">📘</span>Temas</button>
+</nav>

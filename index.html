@@ -449,7 +449,12 @@ Nome, cidade e UF:</textarea>
             <div class="btn-wrap" id="lBotoes" style="margin-bottom:8px;"></div>
             <div class="btn-row">
                 <button class="outline" onclick="copiarLote('emails', this)">Copiar e-mails</button>
+                <button class="outline" onclick="copiarLote('assunto', this)">Copiar assunto</button>
                 <button class="outline" onclick="copiarLote('texto', this)">Copiar mensagem</button>
+            </div>
+            <div class="btn-row" style="margin-top:6px;">
+                <button class="outline" onclick="abrirLoteGmailWeb()">🌐 Abrir 1º lote no Gmail Web</button>
+                <button class="outline" onclick="compartilharEmailMobile()">📲 Compartilhar texto (Celular)</button>
             </div>
             <div class="btn-wrap" id="lResetBox" style="display:none;">
                 <button class="outline" onclick="limparLotesAbertos()">Desmarcar lotes enviados</button>
@@ -1042,7 +1047,6 @@ Nome, cidade e UF:</textarea>
     <button class="nav-btn" onclick="switchTab('cobrar', this)"><span class="nav-icon">📣</span>Contato<span class="nav-dot" id="cobDot">0</span></button>
     <button class="nav-btn" onclick="switchTab('temas', this)"><span class="nav-icon">📘</span>Temas</button>
 </nav>
-
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -2755,11 +2759,16 @@ async function copiar(txt) {
     }
 }
 
-// ==================== 5. E-MAIL EM LOTE ====================
+// ==================== 5. E-MAIL EM LOTE (MOBILE-FIRST RFC 6068) ====================
 const MAX_POR_LOTE = 20;
-const MAX_MAILTO_LEN = 1850;
+const MAX_MAILTO_LEN = 1800;
 let abertos = new Set(lsGetJSON('cid_lotes_abertos', []));
 let alvo = null;
+
+function cleanEmailAddr(raw) {
+    const s = String(raw || '').trim().toLowerCase().replace(/^mailto:/i, '');
+    return /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(s) ? s : '';
+}
 
 function salvarMeuEmail() {
     lsSet('cid_meu_email', $('lMeuEmail').value.trim());
@@ -2775,7 +2784,8 @@ function onEscopoChange() {
 }
 
 function contatar(nome, email) {
-    alvo = { nome, email };
+    const limpo = cleanEmailAddr(email);
+    alvo = { nome, email: limpo };
     $('optUm').hidden = false;
     $('optUm').textContent = 'Só ' + nome;
     $('lEscopo').value = 'um';
@@ -2786,36 +2796,78 @@ function contatar(nome, email) {
 }
 
 function emailsLote() {
-    if ($('lEscopo').value === 'um') return alvo?.email ? [alvo.email.trim().toLowerCase()] : [];
+    if ($('lEscopo').value === 'um') {
+        const unico = cleanEmailAddr(alvo?.email);
+        return unico ? [unico] : [];
+    }
     const br = $('lEscopo').value === 'br', uf = $('gUf').value;
     if (!br && !uf) return [];
     const lista = [
         ...allSens.filter(x => br || x.UfParlamentar === uf).map(x => x.EmailParlamentar),
         ...allDeps.filter(x => br || x.siglaUf === uf).map(x => x.email)
     ];
-    return [...new Set(lista.filter(e => e && e.includes('@')).map(e => e.trim().toLowerCase()))];
+    return [...new Set(lista.map(cleanEmailAddr).filter(Boolean))];
 }
 
 function linkLote(grupo) {
-    const to = encodeURIComponent(($('lMeuEmail').value || '').trim());
-    const subj = encodeURIComponent($('lAssunto').value);
-    const body = encodeURIComponent($('lTxt').value.replace(/\r?\n/g, '\r\n'));
-    return `mailto:${to}?bcc=${encodeURIComponent(grupo.join(','))}&subject=${subj}&body=${body}`;
+    const cleanGrupo = (grupo || []).map(cleanEmailAddr).filter(Boolean);
+    const meuEmail = cleanEmailAddr($('lMeuEmail').value);
+    const subj = encodeURIComponent($('lAssunto').value || '');
+    const body = encodeURIComponent(($('lTxt').value || '').replace(/\r?\n/g, '\r\n'));
+    const isIndividual = $('lEscopo').value === 'um' && cleanGrupo.length === 1;
+
+    // RFC 6068 (Android Gmail / iOS Mail): manter @ e vírgulas literais nos destinatários
+    if (isIndividual) {
+        const ccPart = meuEmail && meuEmail !== cleanGrupo[0] ? `cc=${meuEmail}&` : '';
+        return `mailto:${cleanGrupo[0]}?${ccPart}subject=${subj}&body=${body}`;
+    }
+    const bccPart = cleanGrupo.length ? `bcc=${cleanGrupo.join(',')}&` : '';
+    return `mailto:${meuEmail}?${bccPart}subject=${subj}&body=${body}`;
+}
+
+function buildGmailComposeUrl(grupo) {
+    const cleanGrupo = (grupo || []).map(cleanEmailAddr).filter(Boolean);
+    const meuEmail = cleanEmailAddr($('lMeuEmail').value);
+    const isIndividual = $('lEscopo').value === 'um' && cleanGrupo.length === 1;
+    const params = new URLSearchParams({ view: 'cm', fs: '1' });
+    if (isIndividual) {
+        params.set('to', cleanGrupo[0]);
+        if (meuEmail && meuEmail !== cleanGrupo[0]) params.set('cc', meuEmail);
+    } else {
+        if (meuEmail) params.set('to', meuEmail);
+        if (cleanGrupo.length) params.set('bcc', cleanGrupo.join(','));
+    }
+    if ($('lAssunto').value) params.set('su', $('lAssunto').value);
+    if ($('lTxt').value) params.set('body', $('lTxt').value);
+    return `https://mail.google.com/mail/?${params.toString()}`;
+}
+
+function abrirMailtoMobile(url) {
+    const a = document.createElement('a');
+    a.href = url;
+    a.rel = 'noopener';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => a.remove(), 150);
 }
 
 function particionarLotes(emails) {
-    if (!emails.length) return [];
-    const baseLen = linkLote([]).length;
+    const limpos = (emails || []).map(cleanEmailAddr).filter(Boolean);
+    if (!limpos.length) return [];
+    if ($('lEscopo').value === 'um' && limpos.length === 1) return [limpos];
+
+    const baseLen = linkLote([]).length + 4; // "bcc="
     const lotes = [];
     let atual = [];
     let atualLen = baseLen;
 
-    for (const em of emails) {
-        const addLen = encodeURIComponent(em).length + 3; // vírgula codificada
+    for (const em of limpos) {
+        const addLen = em.length + (atual.length ? 1 : 0); // vírgula literal RFC 6068
         if (atual.length > 0 && (atual.length >= MAX_POR_LOTE || atualLen + addLen > MAX_MAILTO_LEN)) {
             lotes.push(atual);
             atual = [em];
-            atualLen = baseLen + addLen;
+            atualLen = baseLen + em.length;
         } else {
             atual.push(em);
             atualLen += addLen;
@@ -2828,35 +2880,70 @@ function particionarLotes(emails) {
 function montaLotes() {
     const em = emailsLote(), box = $('lBotoes');
     box.innerHTML = '';
+    const isIndividual = $('lEscopo').value === 'um';
     const semUf = $('lEscopo').value === 'uf' && !$('gUf').value;
-    const falta = [camStatus === 'erro' ? 'deputados (Câmara fora do ar)' : '', !allSens.length ? 'senadores (Senado não carregou)' : ''].filter(Boolean);
+    const falta = isIndividual
+        ? []
+        : [camStatus === 'erro' ? 'deputados (Câmara fora do ar)' : '', !allSens.length ? 'senadores (Senado não carregou)' : ''].filter(Boolean);
     const lotes = particionarLotes(em);
-    const bodyMuitoLongo = linkLote([]).length > 1500;
+    const bodyMuitoLongo = linkLote([]).length > 1450;
 
     $('lResumo').textContent = semUf
         ? 'Escolha seu estado no topo, ou selecione "Brasil inteiro".'
-        : `${em.length} e-mail(s) em ${lotes.length} lote(s).` +
-          (falta.length ? ` Faltam: ${falta.join(' e ')}.` : '') +
-          (bodyMuitoLongo ? ' Aviso: sua mensagem está muito longa; se o app de e-mail cortar o texto, use "Copiar mensagem".' : '') +
-          (em.length > 400 ? ' Provedores limitam envios por dia: se bloquear, continue amanhã.' : '');
+        : isIndividual
+          ? (em.length ? `Envio individual direto para ${alvo?.nome || em[0]} (${em[0]}).` : 'Parlamentar selecionado sem e-mail cadastrado.')
+          : `${em.length} e-mail(s) em ${lotes.length} lote(s) em CCO (compatível com Gmail/Mail no celular).` +
+            (falta.length ? ` Faltam: ${falta.join(' e ')}.` : '') +
+            (bodyMuitoLongo ? ' Aviso: mensagem longa; se o app do celular cortar o final, toque em "Copiar mensagem" e cole.' : '') +
+            (em.length > 400 ? ' Provedores limitam envios por dia: se bloquear, continue amanhã.' : '');
 
     let temMarcado = false;
     lotes.forEach((grupo, i) => {
         const chave = grupo.join(',');
         if (abertos.has(chave)) temMarcado = true;
         const b = document.createElement('button');
-        const rotulo = () => { b.textContent = `${abertos.has(chave) ? '✓ ' : ''}Lote ${i + 1} (${grupo.length})`; };
+        const rotulo = () => {
+            const pref = abertos.has(chave) ? '✓ ' : '✉️ ';
+            b.textContent = isIndividual && lotes.length === 1
+                ? `${pref}Enviar para ${alvo?.nome || grupo[0]}`
+                : `${pref}Lote ${i + 1} (${grupo.length})`;
+        };
         rotulo();
         b.onclick = () => {
             abertos.add(chave);
             lsSetJSON('cid_lotes_abertos', [...abertos]);
             $('lResetBox').style.display = 'flex';
             rotulo();
-            location.href = linkLote(grupo);
+            abrirMailtoMobile(linkLote(grupo));
         };
         box.appendChild(b);
     });
     $('lResetBox').style.display = temMarcado ? 'flex' : 'none';
+}
+
+function abrirLoteGmailWeb() {
+    const lotes = particionarLotes(emailsLote());
+    if (!lotes.length) {
+        showToast('Selecione ao menos um destinatário ou estado primeiro.');
+        return;
+    }
+    const pendente = lotes.find(g => !abertos.has(g.join(','))) || lotes[0];
+    window.open(buildGmailComposeUrl(pendente), '_blank', 'noopener,noreferrer');
+}
+
+async function compartilharEmailMobile() {
+    const assunto = ($('lAssunto').value || '').trim();
+    const texto = ($('lTxt').value || '').trim();
+    const emails = emailsLote();
+    const pacote = `${assunto ? assunto + '\n\n' : ''}${texto}${emails.length === 1 ? '\n\nDestinatário: ' + emails[0] : ''}`;
+    if (navigator.share) {
+        try {
+            await navigator.share({ title: assunto || 'Cobrança Parlamentar — Cidadão BR', text: texto });
+            return;
+        } catch (_) {}
+    }
+    const ok = await copiar(pacote);
+    showToast(ok ? '📋 Assunto e mensagem copiados para colar no seu app!' : 'Não foi possível compartilhar.');
 }
 
 function limparLotesAbertos() {
@@ -2866,10 +2953,14 @@ function limparLotesAbertos() {
 }
 
 async function copiarLote(oque, btn) {
-    const txt = oque === 'emails' ? emailsLote().join(', ') : $('lTxt').value;
+    const txt = oque === 'emails'
+        ? emailsLote().join(', ')
+        : oque === 'assunto'
+          ? $('lAssunto').value
+          : $('lTxt').value;
     const antes = btn.textContent;
     btn.textContent = !txt ? 'Nada para copiar' : (await copiar(txt)) ? 'Copiado!' : 'Não foi possível copiar';
-    setTimeout(() => btn.textContent = antes, 2000);
+    setTimeout(() => { btn.textContent = antes; }, 2000);
 }
 
 // ==================== 6. ABA DIAGNÓSTICO (CIDADE + COMPARADOR + BCB) ====================
@@ -3104,18 +3195,23 @@ async function loadCityDiagnosis(uf, mun) {
             resumoCob.push(`Escolarização 6-14a: ${escPct.val}% (${escPct.ano})`);
         }
 
+        const isDf = uf === 'DF' || String(munId) === '5300108';
+        const tetoLrf = isDf ? 49 : 54;
+        const prudLrf = isDf ? 46.55 : 51.3;
+        const alertaLrf = isDf ? 44.1 : 48.6;
+        const enteLbl = isDf ? 'Governo do DF' : 'Prefeitura';
         if (rgf) {
-            resumoCob.push(`Folha de Pessoal Prefeitura (SICONFI ${rgf.per}): ${rgf.pct.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% da RCL (teto LRF 54%)`);
-            const clsRgf = rgf.pct > 54 ? 'alert' : rgf.pct >= 48.6 ? 'warn' : 'ok';
-            const statusRgf = rgf.pct > 54
-                ? `<strong>ALERTA GRAVE — TETO ESTOURADO:</strong> A prefeitura ultrapassou o limite máximo de <strong>54%</strong> da LRF (LC 101/2000, art. 20, III, b) — fica obrigada a cortar pelo menos 1/3 do excesso nos dois quadrimestres seguintes (começando por cargos comissionados) sob pena de bloqueio de transferências!`
-                : rgf.pct >= 51.3
-                    ? `<strong>LIMITE PRUDENCIAL ATINGIDO (≥ 51,3%):</strong> Pela LRF (art. 22, parágrafo único), a prefeitura está <strong>proibida por lei</strong> de dar reajustes, criar cargos, contratar pessoal (salvo reposição essencial em saúde/educação) ou pagar hora extra.`
-                    : rgf.pct >= 48.6
-                        ? `<strong>FAIXA DE ALERTA DO TCE (≥ 48,6%):</strong> A folha já entrou na zona amarela de alerta fiscal. Vale fiscalizar de perto o número de cargos comissionados e contratações temporárias.`
-                        : `<strong>Na prática:</strong> A folha está dentro da margem legal da LRF (abaixo do alerta de 48,6% e do teto de 54%). Isso significa que a prefeitura <strong>tem fôlego orçamentário</strong> para investir em obras, saúde e manutenção — e ainda assim vale cobrar a lista de comissionados.`;
-            const ufRef = rgfUf ? ` (Referência Governo ${esc(uf)}: ${rgfUf.pct.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% / teto estadual 49%).` : '';
-            insights.push(`<div class="insight ${clsRgf}"><strong>💼 Folha de Pessoal — LRF (SICONFI ${esc(rgf.per)}): ${rgf.pct.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% da RCL</strong>${rgf.dtp ? ` (${fmtCompact(rgf.dtp)} em 12m)` : ''}<br>Limites da Prefeitura: Alerta <strong>48,6%</strong> • Prudencial <strong>51,3%</strong> • Máximo Legal <strong>54,0%</strong>.${ufRef}<br>${statusRgf}<div class="btn-wrap"><button class="outline" onclick="cobrarTemaRapido('f')">📣 Cobrar Folha e Comissionados via LAI</button></div></div>`);
+            resumoCob.push(`Folha de Pessoal ${enteLbl} (SICONFI ${rgf.per}): ${rgf.pct.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% da RCL (teto LRF ${tetoLrf}%)`);
+            const clsRgf = rgf.pct > tetoLrf ? 'alert' : rgf.pct >= alertaLrf ? 'warn' : 'ok';
+            const statusRgf = rgf.pct > tetoLrf
+                ? `<strong>ALERTA GRAVE — TETO ESTOURADO:</strong> O Executivo ultrapassou o limite máximo de <strong>${tetoLrf}%</strong> da LRF (LC 101/2000, art. 20) — fica obrigado a cortar pelo menos 1/3 do excesso nos dois quadrimestres seguintes (começando por cargos comissionados) sob pena de bloqueio de transferências!`
+                : rgf.pct >= prudLrf
+                    ? `<strong>LIMITE PRUDENCIAL ATINGIDO (≥ ${prudLrf.toLocaleString('pt-BR')}%):</strong> Pela LRF (art. 22, parágrafo único), o Executivo está <strong>proibido por lei</strong> de dar reajustes, criar cargos, contratar pessoal (salvo reposição essencial em saúde/educação) ou pagar hora extra.`
+                    : rgf.pct >= alertaLrf
+                        ? `<strong>FAIXA DE ALERTA DO TC (≥ ${alertaLrf.toLocaleString('pt-BR')}%):</strong> A folha já entrou na zona amarela de alerta fiscal. Vale fiscalizar de perto o número de cargos comissionados e contratações temporárias.`
+                        : `<strong>Na prática:</strong> A folha está dentro da margem legal da LRF (abaixo do alerta de ${alertaLrf.toLocaleString('pt-BR')}% e do teto de ${tetoLrf}%). Isso significa que há <strong>fôlego orçamentário</strong> para investir em obras, saúde e manutenção — e ainda assim vale cobrar a lista de comissionados.`;
+            const ufRef = (!isDf && rgfUf) ? ` (Referência Governo ${esc(uf)}: ${rgfUf.pct.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% / teto estadual 49%).` : '';
+            insights.push(`<div class="insight ${clsRgf}"><strong>💼 Folha de Pessoal — LRF (SICONFI ${esc(rgf.per)}): ${rgf.pct.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% da RCL</strong>${rgf.dtp ? ` (${fmtCompact(rgf.dtp)} em 12m)` : ''}<br>Limites (${enteLbl}): Alerta <strong>${alertaLrf.toLocaleString('pt-BR')}%</strong> • Prudencial <strong>${prudLrf.toLocaleString('pt-BR')}%</strong> • Máximo Legal <strong>${tetoLrf},0%</strong>.${ufRef}<br>${statusRgf}<div class="btn-wrap"><button class="outline" onclick="cobrarTemaRapido('f')">📣 Cobrar Folha e Comissionados via LAI</button></div></div>`);
         }
 
         if (pop > 0 && pop <= 65000) {
@@ -3140,7 +3236,7 @@ async function loadCityDiagnosis(uf, mun) {
         if (saude) chips.push(`<span class="sem-chip ${saude.val >= 15 ? 'ok' : 'alert'}">${saude.val >= 15 ? '🟢' : '🔴'} Saúde ${saude.val.toFixed(1)}%</span>`);
         if (educ) chips.push(`<span class="sem-chip ${educ.val >= 25 ? 'ok' : 'alert'}">${educ.val >= 25 ? '🟢' : '🔴'} Educação ${educ.val.toFixed(1)}%</span>`);
         if (educ?.fundeb != null) chips.push(`<span class="sem-chip ${educ.fundeb >= 70 ? 'ok' : 'alert'}">${educ.fundeb >= 70 ? '🟢' : '🔴'} FUNDEB ${educ.fundeb.toFixed(1)}%</span>`);
-        if (rgf) chips.push(`<span class="sem-chip ${rgf.pct > 54 ? 'alert' : rgf.pct >= 48.6 ? 'warn' : 'ok'}">${rgf.pct > 54 ? '🔴' : rgf.pct >= 48.6 ? '🟡' : '🟢'} Folha ${rgf.pct.toFixed(1)}%</span>`);
+        if (rgf) chips.push(`<span class="sem-chip ${rgf.pct > tetoLrf ? 'alert' : rgf.pct >= alertaLrf ? 'warn' : 'ok'}">${rgf.pct > tetoLrf ? '🔴' : rgf.pct >= alertaLrf ? '🟡' : '🟢'} Folha ${rgf.pct.toFixed(1)}%</span>`);
         if (agua != null) chips.push(`<span class="sem-chip ${agua >= 95 ? 'ok' : agua >= 80 ? 'warn' : 'alert'}">${agua >= 95 ? '🟢' : agua >= 80 ? '🟡' : '🔴'} Água ${agua.toFixed(0)}%</span>`);
         if (esgPct) chips.push(`<span class="sem-chip ${esgPct.val >= 85 ? 'ok' : esgPct.val >= 60 ? 'warn' : 'alert'}">${esgPct.val >= 85 ? '🟢' : esgPct.val >= 60 ? '🟡' : '🔴'} Esgoto ${esgPct.val.toFixed(0)}%</span>`);
         if (saldo != null) chips.push(`<span class="sem-chip ${saldo >= 0 ? 'ok' : 'alert'}">${saldo >= 0 ? '🟢 Superávit' : '🔴 Déficit'}</span>`);
