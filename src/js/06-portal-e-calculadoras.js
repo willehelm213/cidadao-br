@@ -1,5 +1,6 @@
 // ==================== 8. PORTAL DE CIDADANIA (v7): BUSCA, DIREITOS, CONVIVÊNCIA, EDUCAÇÃO, CUIDADOS E MURAL ====================
 const SEARCH_INDEX = [
+    { k: 'reclamar enviar denuncia ouvidoria email direto 1 toque onde mandar protocolo falabr anatel procon mp tce consumidor', t: '🚀 Envio Direto de Reclamações em 1 Toque (E-mail Preenchido, Ouvidorias, MP, TCE e Reguladores)', d: 'Veja exatamente para quem mandar e despache em 1 toque sem precisar caçar links', go: () => { openModule('politica'); switchTab('cobrar', document.querySelectorAll('#nav-politica .nav-btn')[2]); } },
     { k: 'economia pib emprego renda desemprego estado cidade pais brasil inflacao selic dolar agro industria servicos icms ipva fpm como dinheiro circula', t: '📈 Economia: Cidade, Estado e País (PIB Setorial, Empregos, Renda e Juros)', d: 'Entenda e acompanhe ao vivo o DNA econômico da sua cidade, do seu estado e do Brasil (IBGE + BCB)', go: () => openModule('economia') },
     { k: 'como funciona calculos formulas leis metodologia fontes explicacao regras transparencia', t: '📖 Guia Completo do App: Todos os Cálculos, Fórmulas, Fontes e Leis', d: 'Veja passo a passo como cada conta do aplicativo é feita e qual artigo de lei fundamenta cada regra', go: () => openMethodologyModal() },
     { k: 'inconsistencia auditoria irregularidade obra parada placa superavit falta remedio escola sem professor emenda pix aditivo dispensa licitacao superfaturamento fantasma', t: '🔎 Radar de Inconsistências Públicas (Cidade, Obras, Educação, Saúde e Contratos)', d: 'Cruze 7 APIs oficiais, audite Emendas Pix, inspecione obras/escolas/UBS e cheque limites da Lei 14.133', go: () => openModule('auditoria') },
@@ -234,7 +235,7 @@ function montaDireito() {
     const prot = ($('dirProtAnt').value || '').trim();
     $('dirBaseBox').innerHTML = `<div class="insight"><strong>Base legal:</strong> ${esc(m.base)}</div>`;
     $('dirTxt').value = m.tpl(alvo, prot, local).replace(/Nome, CPF e contato:|Nome e contato.*$/m, getSignatureLine(true));
-    $('dirCanaisBox').innerHTML = m.canais.map(([t, u]) => lk(t, u)).join('');
+    if (typeof renderDireitosDispatch === 'function') renderDireitosDispatch();
 }
 
 async function copiarESalvarDireito() {
@@ -244,7 +245,7 @@ async function copiarESalvarDireito() {
     const salvou = addCob(`Direitos • ${alvo}`, txt, 'ouv');
     const ok = await copiar(txt);
     $('btnDirSave').textContent = salvou ? (ok ? 'Copiado e salvo!' : 'Salvo nos protocolos!') : (ok ? 'Copiado!' : 'Já estava salvo');
-    setTimeout(() => $('btnDirSave').textContent = 'Copiar e salvar protocolo', 2200);
+    setTimeout(() => $('btnDirSave').textContent = '📋 Só copiar e salvar', 2200);
 }
 
 // --- MÓDULO CONVIVÊNCIA ---
@@ -262,12 +263,13 @@ function montaConvivencia() {
         abaixo: `ABAIXO-ASSINADO DOS MORADORES DE ${local.toUpperCase()}\n\nÀ Prefeitura Municipal / Câmara de Vereadores (com cópia ao Ministério Público),\n\nNós, moradores e cidadãos abaixo assinados, vimos requerer providências urgentes quanto a: [DESCREVA O PROBLEMA OBJETIVO EM ${local} — ex.: pavimentação, iluminação, transporte, segurança ou saneamento].\n\nDiante do impacto direto à saúde e segurança da comunidade, solicitamos resposta formal com prazo e cronograma de execução.\n\nData: ${new Date().toLocaleDateString('pt-BR')}\n\nNome completo | Documento (RG/CPF) | Endereço | Assinatura:\n1. _____________________________________________\n2. _____________________________________________\n3. _____________________________________________`
     };
     $('convTxt').value = tpls[tipo] || '';
+    if (typeof renderConvivenciaDispatch === 'function') renderConvivenciaDispatch();
 }
 
 async function copiarConv() {
     const ok = await copiar($('convTxt').value);
     $('btnConvCop').textContent = ok ? 'Copiado!' : 'Copie manualmente';
-    setTimeout(() => $('btnConvCop').textContent = 'Copiar mensagem', 2000);
+    setTimeout(() => $('btnConvCop').textContent = '📋 Copiar mensagem', 2000);
 }
 
 function waTexto(txt) {
@@ -564,6 +566,7 @@ function montaEducacao() {
         priv: `À Instituição de Ensino ${inst} (${local}) — com cópia ao Procon / MEC,\n\nCom base no Código de Defesa do Consumidor e na Lei 9.870/1999 (art. 6º, que proíbe a retenção de documentos escolares/acadêmicos ou penalidades pedagógicas por inadimplência), solicito a regularização imediata da seguinte situação: [descreva].\n\nAguardo solução em até 5 dias úteis.`
     };
     $('eduTxt').value = (tpls[tipo] || '') + '\n\n' + getSignatureLine(false);
+    if (typeof renderEducacaoDispatch === 'function') renderEducacaoDispatch();
 }
 
 const EDU_CHECK_LIST = [
@@ -599,7 +602,7 @@ async function copiarESalvarEdu() {
     const salvou = addCob(`Educação • ${inst}`, txt, isLai ? 'lai' : 'ouv');
     const ok = await copiar(txt);
     $('btnEduSave').textContent = salvou ? (ok ? 'Copiado e salvo!' : 'Salvo nos protocolos!') : (ok ? 'Copiado!' : 'Já estava salvo');
-    setTimeout(() => $('btnEduSave').textContent = 'Copiar e salvar protocolo', 2200);
+    setTimeout(() => $('btnEduSave').textContent = '📋 Só copiar e salvar', 2200);
 }
 
 // --- MÓDULO CUIDADOS (CHECKLIST) ---

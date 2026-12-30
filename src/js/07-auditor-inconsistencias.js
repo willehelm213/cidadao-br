@@ -453,6 +453,16 @@ function renderCityAuditPanel() {
     } else {
         box.className = '';
         box.innerHTML = list.map(f => {
+            const actQuick = regAction(() => openQuickDispatchModal({
+                tituloModal: `🚀 Enviar Cobrança: ${f.titulo}`,
+                esf: 'm',
+                tipo: f.sev === 'alert' ? 'mp' : 'lai',
+                temaCob: f.temaCob || 'o',
+                temaNome: f.titulo,
+                fato: f.fato,
+                pergunta: f.perguntaExtra,
+                protLabel: `Radar • ${f.titulo.slice(0, 34)}`
+            }));
             const actCob = regAction(() => cobrarInconsistenciaDetectada(f));
             const actMur = regAction(() => {
                 const catMap = { infra: 'Cidade / Infra', educ: 'Educação / Universidade', saude: 'Saúde / SUS', fiscal: 'Política / Órgão' };
@@ -465,8 +475,9 @@ function renderCityAuditPanel() {
                     <strong>O que os dados mostram:</strong> ${esc(f.fato)}<br>
                     <strong>Por que é inconsistência:</strong> ${esc(f.porque)}
                     <div class="btn-wrap">
-                        <button data-act="${actCob}">${f.sev === 'alert' ? '⚖️ Denunciar MP/TCE ou LAI' : '📣 Cobrar Explicação (LAI)'}</button>
-                        <button class="outline" data-act="${actMur}">📢 Levar ao Mural</button>
+                        <button data-act="${actQuick}">🚀 ${f.sev === 'alert' ? 'Enviar ao MP/TCE Agora (1 Toque)' : 'Enviar LAI Agora (1 Toque)'}</button>
+                        <button class="outline" data-act="${actCob}">✏️ Personalizar</button>
+                        <button class="outline" data-act="${actMur}">📢 Mural</button>
                     </div>
                 </div>
             `;
@@ -678,31 +689,7 @@ function montaAuditoriaCampo() {
         `${pergs}\n\n` +
         `${getSignatureLine(true)}`;
 
-    if ($('fieldLinksBox')) {
-        const links = [];
-        if (currentFieldSector === 'saude') {
-            links.push(lk('CNES (Conferir Escala Médica)', 'https://cnes.datasus.gov.br/'));
-            links.push(lk('Meu SUS / Ouvidoria 136', 'https://falabr.cgu.gov.br/'));
-        }
-        if (currentFieldSector === 'educ') {
-            links.push(lk('QEdu (Notas e Censo da Escola)', 'https://qedu.org.br/'));
-            links.push(lk('Fala.BR (MEC / IFs / Federais)', 'https://falabr.cgu.gov.br/'));
-        }
-        if (currentFieldSector === 'obras' || currentFieldSector === 'contratos') {
-            links.push(lk('PNCP (Contratos Nacionais)', 'https://pncp.gov.br/app/editais'));
-            if (munId) links.push(lk('Verbas Federais na Cidade (CGU)', `https://portaldatransparencia.gov.br/localidades/${munId}`));
-        }
-        if (uf) {
-            const org = (orgaosUfCache || {})[uf] || {};
-            const tceHost = hostOf(org.tce), mpHost = hostOf(org.mp);
-            links.push(lk(`Denunciar no TCE-${uf}`, tceHost ? `https://www.google.com/search?q=${encodeURIComponent(`site:${tceHost} ouvidoria denuncia`)}` : `https://www.google.com/search?q=${encodeURIComponent(`TCE ${uf} denuncia cidadao`)}`));
-            links.push(lk(`Denunciar no MP-${uf}`, mpHost ? `https://www.google.com/search?q=${encodeURIComponent(`site:${mpHost} ouvidoria denuncia`)}` : `https://www.google.com/search?q=${encodeURIComponent(`Ministerio Publico ${uf} denuncia`)}`));
-        }
-        if (mun && uf) {
-            links.push(lk(`Transparência ${mun}`, `https://www.google.com/search?q=${encodeURIComponent(`portal transparencia contratos "${mun}" "${uf}"`)}`));
-        }
-        $('fieldLinksBox').innerHTML = links.join('');
-    }
+    if (typeof renderAuditoriaCampoDispatch === 'function') renderAuditoriaCampoDispatch();
 }
 
 async function copiarESalvarAuditoriaCampo() {
@@ -712,7 +699,7 @@ async function copiarESalvarAuditoriaCampo() {
     const salvou = addCob(`Auditoria • ${sec.nome.split(' ')[0]} (${local})`, txt, 'lai');
     const ok = await copiar(txt);
     $('btnFieldSave').textContent = salvou ? (ok ? 'Copiado e salvo (20d)!' : 'Salvo nos protocolos!') : (ok ? 'Copiado!' : 'Já estava salvo');
-    setTimeout(() => { if ($('btnFieldSave')) $('btnFieldSave').textContent = 'Copiar e salvar prazo'; }, 2200);
+    setTimeout(() => { if ($('btnFieldSave')) $('btnFieldSave').textContent = '📋 Só copiar e salvar'; }, 2200);
 }
 
 function levarAuditoriaAoMural() {
@@ -800,6 +787,15 @@ function runContractVerifier() {
         perguntaCob = `Referente ao contrato "${obj}" (valor original ${fmtBRL(r.orig)}, elevado para ${fmtBRL(r.atual)} — acréscimo de ${r.pct.toFixed(1)}% frente ao limite de ${r.limPct}% do art. 125 da Lei 14.133/2021): solicito cópia dos termos aditivos, pareceres técnicos/jurídicos que justificaram o acréscimo e boletins de medição.`;
     }
 
+    const actQuick = regAction(() => openQuickDispatchModal({
+        tituloModal: r.estourou ? '🚀 Representar ao TCE / MP em 1 Toque' : '🚀 Pedir Processo do Contrato via LAI',
+        esf: 'm',
+        tipo: r.estourou ? 'mp' : 'lai',
+        temaCob: 'o',
+        temaNome: `Auditoria de Contrato (${obj})`,
+        pergunta: perguntaCob,
+        protLabel: `Contrato • ${obj.slice(0, 32)}`
+    }));
     const actId = regAction(() => {
         $('cEsf').value = 'm';
         $('cTipo').value = r.estourou ? 'mp' : 'lai';
@@ -831,7 +827,8 @@ function runContractVerifier() {
         <div class="insight ${r.severity}">
             ${msgHtml}
             <div class="btn-wrap">
-                <button data-act="${actId}">${r.estourou ? '⚖️ Gerar Representação TCE / MP' : '📣 Pedir Processo via LAI'}</button>
+                <button data-act="${actQuick}">🚀 ${r.estourou ? 'Enviar ao TCE / MP em 1 Toque' : 'Enviar LAI em 1 Toque'}</button>
+                <button class="outline" data-act="${actId}">✏️ Personalizar na Aba Cobrar</button>
             </div>
         </div>
     `;

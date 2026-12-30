@@ -450,29 +450,3 @@ function openMethodologyModal() {
     `;
     openModalUI();
 }
-
-// Inicialização dos módulos do Portal
-setPolGuia('mun', document.querySelector('#polGuiaPills .pill-btn'));
-setDirCat('consumidor', document.querySelector('#dirPills .pill-btn'));
-montaDireito();
-montaConvivencia();
-renderEduLinks();
-montaEducacao();
-renderEduChecklist();
-renderCuidadosChecklist();
-renderMural();
-renderFieldChecklist();
-montaAuditoriaCampo();
-runContractVerifier();
-renderEconFlowGuide();
-updateOnboardHint();
-const initHash = (location.hash || '').replace(/^#/, '');
-openModule(MOD_TITLES[initHash] ? initHash : 'home', true);
-
-if ('serviceWorker' in navigator && /^https?:$/i.test(location.protocol)) {
-    window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
-}
-
-init();

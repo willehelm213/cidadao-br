@@ -318,12 +318,12 @@ Nome, cidade e UF:</textarea>
             </select>
             <div id="cQuemBox"></div>
             <textarea id="cTxt" rows="9" aria-label="Texto da cobrança"></textarea>
+            <div id="cCanaisBox"></div>
             <div class="btn-row">
-                <button id="btnCopiarCob" onclick="copiarESalvarCob()">Copiar e salvar prazo</button>
-                <button class="wa" onclick="mobilizarWa()">Mobilizar WhatsApp</button>
+                <button class="outline" id="btnCopiarCob" onclick="copiarESalvarCob()">📋 Só copiar e salvar</button>
+                <button class="wa" onclick="mobilizarWa()">📲 Mobilizar grupo</button>
                 <button class="outline" style="flex:0.55;" onclick="imprimirDocumento('Pedido Oficial — Cidadão BR', $('cTxt').value)">🖨️ PDF</button>
             </div>
-            <div class="btn-wrap" id="cCanaisBox"></div>
         </div>
 
         <div class="card">
@@ -439,11 +439,12 @@ Nome, cidade e UF:</textarea>
             <input type="text" id="dirProtAnt" placeholder="Protocolo anterior de atendimento (opcional, fortalece muito)" oninput="montaDireito()">
             <div id="dirBaseBox"></div>
             <textarea id="dirTxt" rows="9" aria-label="Texto da reclamação"></textarea>
+            <div id="dirCanaisBox"></div>
             <div class="btn-row">
-                <button id="btnDirSave" onclick="copiarESalvarDireito()">Copiar e salvar protocolo</button>
-                <button class="outline" onclick="enviarParaMural('Empresa / Serviço', $('dirAlvo').value, $('dirTxt').value)">Levar ao Mural</button>
+                <button class="outline" id="btnDirSave" onclick="copiarESalvarDireito()">📋 Só copiar e salvar</button>
+                <button class="outline" onclick="enviarParaMural('Empresa / Serviço', $('dirAlvo').value, $('dirTxt').value)">📢 Levar ao Mural</button>
+                <button class="outline" style="flex:0.5;" onclick="imprimirDocumento('Reclamação / Notificação — Cidadão BR', $('dirTxt').value)">🖨️ PDF</button>
             </div>
-            <div class="btn-wrap" id="dirCanaisBox"></div>
         </div>
     </div>
 
@@ -528,9 +529,10 @@ Nome, cidade e UF:</textarea>
             </select>
             <input type="text" id="convLocal" placeholder="Local, rua, bairro ou bloco/apto (opcional)" oninput="montaConvivencia()">
             <textarea id="convTxt" rows="8" aria-label="Mensagem de convivência"></textarea>
+            <div id="convDispatchBox"></div>
             <div class="btn-row">
-                <button id="btnConvCop" onclick="copiarConv()">Copiar mensagem</button>
-                <button class="wa" onclick="waTexto($('convTxt').value)">WhatsApp</button>
+                <button class="outline" id="btnConvCop" onclick="copiarConv()">📋 Copiar mensagem</button>
+                <button class="wa" onclick="waTexto($('convTxt').value)">📲 WhatsApp (Vizinho/Grupo)</button>
                 <button class="outline" style="flex:0.55;" onclick="imprimirDocumento('Documento Comunitário — Cidadão BR', $('convTxt').value)">🖨️ PDF</button>
             </div>
         </div>
@@ -603,9 +605,11 @@ Nome, cidade e UF:</textarea>
             </select>
             <input type="text" id="eduInst" placeholder="Nome da escola, campus, IF ou universidade (ex: IFMT Campus Rondonópolis)" oninput="montaEducacao()">
             <textarea id="eduTxt" rows="8" aria-label="Texto de cobrança educacional"></textarea>
+            <div id="eduDispatchBox"></div>
             <div class="btn-row">
-                <button id="btnEduSave" onclick="copiarESalvarEdu()">Copiar e salvar protocolo</button>
-                <button class="outline" onclick="enviarParaMural('Educação / Universidade', $('eduInst').value, $('eduTxt').value)">Levar ao Mural</button>
+                <button class="outline" id="btnEduSave" onclick="copiarESalvarEdu()">📋 Só copiar e salvar</button>
+                <button class="outline" onclick="enviarParaMural('Educação / Universidade', $('eduInst').value, $('eduTxt').value)">📢 Levar ao Mural</button>
+                <button class="outline" style="flex:0.5;" onclick="imprimirDocumento('Cobrança Educacional — Cidadão BR', $('eduTxt').value)">🖨️ PDF</button>
             </div>
         </div>
     </div>
@@ -899,12 +903,12 @@ Nome, cidade e UF:</textarea>
             <input type="text" id="fieldDetalhe" placeholder="Detalhe opcional (nº da placa/contrato, desde quando, empresa, horário...)" oninput="montaAuditoriaCampo()">
             <div id="fieldDiagBox"></div>
             <textarea id="fieldTxt" rows="9" aria-label="Dossiê de auditoria cidadã"></textarea>
+            <div id="fieldLinksBox"></div>
             <div class="btn-row">
-                <button id="btnFieldSave" onclick="copiarESalvarAuditoriaCampo()">Copiar e salvar prazo</button>
+                <button class="outline" id="btnFieldSave" onclick="copiarESalvarAuditoriaCampo()">📋 Só copiar e salvar</button>
                 <button class="outline" onclick="levarAuditoriaAoMural()">📢 Mural / PNG</button>
                 <button class="outline" style="flex:0.55;" onclick="imprimirDocumento('Auditoria Cidadã — Cidadão BR', $('fieldTxt').value)">🖨️ PDF</button>
             </div>
-            <div class="btn-wrap" id="fieldLinksBox"></div>
         </div>
 
         <div class="card">

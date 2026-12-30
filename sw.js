@@ -1,5 +1,5 @@
-const CACHE_STATIC = 'cidadao-br-static-v20';
-const CACHE_DATA = 'cidadao-br-data-v20';
+const CACHE_STATIC = 'cidadao-br-static-v21';
+const CACHE_DATA = 'cidadao-br-data-v21';
 
 const CORE_ASSETS = [
   './',

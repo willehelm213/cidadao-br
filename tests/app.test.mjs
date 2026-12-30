@@ -131,7 +131,7 @@ function loadAppSandbox() {
   // Evita disparo assíncrono de init() durante testes unitários puros
   const code =
     scriptMatch[1].replace(/\binit\(\);\s*$/, '') +
-    '\n;globalThis.__exports = { esc, safeUrl, toHttps, normMunKey, ibgeSlug, fmtCnpj, cleanEmailAddr, linkLote, buildGmailComposeUrl, particionarLotes, calcClt, calcParc, calcInss2026, calcIrrf2026, calcLiq, normVoteGroup, normSenadoVote, majorityVoteForUf, buildCityShareUrl, detectCityInconsistencies, auditPublicContract, LICIT_LIMITS_2026, calcFisherRealRate, classifyEconomicProfile, extractSidraSeries, openMethodologyModal };';
+    '\n;globalThis.__exports = { esc, safeUrl, toHttps, normMunKey, ibgeSlug, fmtCnpj, cleanEmailAddr, linkLote, buildGmailComposeUrl, particionarLotes, calcClt, calcParc, calcInss2026, calcIrrf2026, calcLiq, normVoteGroup, normSenadoVote, majorityVoteForUf, buildCityShareUrl, detectCityInconsistencies, auditPublicContract, LICIT_LIMITS_2026, calcFisherRealRate, classifyEconomicProfile, extractSidraSeries, openMethodologyModal, UF_DIRECT_CHANNELS, resolveComplaintTargets, buildDirectMailtoUrl, buildDirectGmailUrl, registrarEnvioDireto, cobrancas };';
   vm.createContext(sandbox);
   vm.runInContext(code, sandbox);
   return { api: sandbox.__exports, getEl };
@@ -398,6 +398,87 @@ test('Economia em 3 Níveis & Metodologia Transparente (v20): Fisher, perfil set
   assert.ok(getEl('modalBody').innerHTML.includes('Lei 14.133/2021'));
   assert.ok(getEl('liqRes').innerHTML.includes('Como este cálculo é feito + Base Legal'));
   assert.ok(getEl('cltRes').innerHTML.includes('Lei 12.506/2011'));
+});
+
+test('Central de Envio Direto em 1 Toque (v21): resolução automática de destinatário, e-mail preenchido, reguladores e IFs/Federais', () => {
+  // 1. Cobertura 27/27 dos e-mails oficiais de Ouvidoria do Ministério Público
+  const allUfs = ['AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MG', 'MS', 'MT', 'PA', 'PB', 'PE', 'PI', 'PR', 'RJ', 'RN', 'RO', 'RR', 'RS', 'SC', 'SE', 'SP', 'TO'];
+  for (const uf of allUfs) {
+    assert.ok(
+      api.cleanEmailAddr(api.UF_DIRECT_CHANNELS[uf]?.mpEmail),
+      `UF ${uf} deve possuir e-mail institucional verificado do MP`
+    );
+  }
+
+  // 2. Denúncia MP/TCE em MT resolve e-mail MPMT + TCE-MT + WhatsApp oficial
+  const planMpMt = api.resolveComplaintTargets({
+    mod: 'politica',
+    esf: 'm',
+    tipo: 'mp',
+    temaNome: 'Orçamento e Obras',
+    uf: 'MT',
+    mun: 'Rondonópolis'
+  });
+  const mpAddrs = planMpMt.emails.map((e) => e.email);
+  assert.ok(mpAddrs.includes('ouvidoria@mpmt.mp.br'));
+  assert.ok(mpAddrs.includes('ouvidoria@tce.mt.gov.br'));
+  assert.equal(planMpMt.whatsapp?.num, '5565992710792');
+
+  // 3. Cobrança Municipal em Rondonópolis resolve Ouvidoria Municipal (e-mail + WhatsApp oficial) + fiscalização MP/TCE
+  const planMunRoo = api.resolveComplaintTargets({
+    mod: 'politica',
+    esf: 'm',
+    tipo: 'lai',
+    temaNome: 'Saúde',
+    uf: 'MT',
+    mun: 'Rondonópolis'
+  });
+  assert.equal(planMunRoo.prazoTipo, 'lai');
+  assert.equal(planMunRoo.emails[0].email, 'ouvidoria@rondonopolis.mt.gov.br');
+  assert.equal(planMunRoo.whatsapp?.num, '5566984380857');
+
+  // 4. Direitos do Dia a Dia: roteamento exato para Anatel (1331), Meu BC (145) e MPT
+  const planSva = api.resolveComplaintTargets({ mod: 'direitos', dirModel: 'sva', alvo: 'Vivo' });
+  assert.ok(planSva.portalPrincipal.url.includes('apps.anatel.gov.br/AnatelConsumidor'));
+  assert.ok(planSva.telefones.some((t) => t.num === '1331'));
+
+  const planBanco = api.resolveComplaintTargets({ mod: 'direitos', dirModel: 'banco', alvo: 'Banco X' });
+  assert.ok(planBanco.portalPrincipal.url.includes('bcb.gov.br/meubc/registrar_reclamacao'));
+  assert.ok(planBanco.telefones.some((t) => t.num === '145'));
+
+  const planClt = api.resolveComplaintTargets({ mod: 'direitos', dirModel: 'clt', alvo: 'Empresa Y', uf: 'MT' });
+  assert.ok(planClt.portalPrincipal.url.includes('mpt.mp.br/pgt/servicos/servico-denuncie'));
+
+  // 5. Educação: detecção automática de IFMT / Universidade Federal -> Fala.BR com nome do órgão + e-mail institucional
+  const planIfmt = api.resolveComplaintTargets({
+    mod: 'educacao',
+    eduTipo: 'verba',
+    inst: 'IFMT Campus Rondonópolis',
+    uf: 'MT',
+    mun: 'Rondonópolis'
+  });
+  assert.equal(planIfmt.prazoTipo, 'lai');
+  assert.ok(planIfmt.destinatario.includes('IFMT'));
+  assert.ok(planIfmt.portalPrincipal.url.includes('falabr.cgu.gov.br'));
+  assert.ok(planIfmt.emails.some((e) => e.email === 'ouvidoria@ifmt.edu.br'));
+
+  // 6. Mailto RFC 6068 direto + ativação automática do cronômetro em Meus Protocolos no ato do envio
+  const mailHref = api.buildDirectMailtoUrl(
+    ['ouvidoria@mpmt.mp.br', 'ouvidoria@tce.mt.gov.br'],
+    'Denúncia Obra Parada',
+    'Corpo formal da representação',
+    'cidadao@teste.com'
+  );
+  assert.ok(
+    mailHref.startsWith('mailto:ouvidoria@mpmt.mp.br,ouvidoria@tce.mt.gov.br?cc=cidadao@teste.com&subject='),
+    `Mailto direto deve manter vírgula literal RFC 6068: ${mailHref}`
+  );
+  const gmailDirect = api.buildDirectGmailUrl(['ouvidoria@mpmt.mp.br'], 'Assunto', 'Corpo');
+  assert.ok(gmailDirect.includes('mail.google.com/mail/?') && gmailDirect.includes('to=ouvidoria%40mpmt.mp.br'));
+
+  const idxProt = api.registrarEnvioDireto('Teste Envio Direto', 'Texto único de protocolo v21', 'lai');
+  assert.equal(idxProt, 0);
+  assert.ok(Number(api.cobrancas[0].envio) > 0, 'registrarEnvioDireto deve iniciar o cronômetro legal imediatamente');
 });
 
 test('Integridade do DOM, Acessibilidade WCAG e ausência de padrões inseguros', () => {

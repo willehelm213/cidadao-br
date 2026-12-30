@@ -37,26 +37,7 @@ function montaCobranca() {
         txt = `Ao Ministério Público / Tribunal de Contas (${Q_ESF[esf].fisc}) - ${local},\n\nApresento notícia de fato sobre ${p.nome} (responsabilidade: ${Q_ESF[esf].quem}), pedindo fiscalização quanto a:\n\n${p.q}${dadosExtra}\n\nFatos/protocolo anterior: (descreva aqui)\n\n${sig}`;
     }
     $('cTxt').value = rascunhos[chaveCob()] ?? txt;
-
-    const munId = munMap[mun] || '';
-    const canais = [];
-    canais.push(lk('Fala.BR (CGU)', 'https://falabr.cgu.gov.br/'));
-    if (esf === 'm' && mun && uf) {
-        canais.push(lk(`e-SIC / Ouvidoria ${mun}`, `https://www.google.com/search?q=${encodeURIComponent(`e-SIC ouvidoria prefeitura "${mun}" "${uf}"`)}`));
-    }
-    if ((esf === 'm' || esf === 'e') && uf) {
-        const org = (orgaosUfCache || {})[uf] || {};
-        const tceHost = hostOf(org.tce), mpHost = hostOf(org.mp), govHost = hostOf(org.gov);
-        if (esf === 'e') canais.push(lk(`Ouvidoria / e-SIC ${uf}`, govHost ? `https://www.google.com/search?q=${encodeURIComponent(`site:${govHost} ouvidoria e-sic`)}` : `https://www.google.com/search?q=${encodeURIComponent(`e-SIC ouvidoria governo estado ${uf}`)}`));
-        canais.push(lk(`Denunciar no TCE-${uf}`, tceHost ? `https://www.google.com/search?q=${encodeURIComponent(`site:${tceHost} ouvidoria denuncia`)}` : `https://www.google.com/search?q=${encodeURIComponent(`Tribunal de Contas Estado ${uf} ouvidoria denuncia`)}`));
-        canais.push(lk(`Denunciar no MP-${uf}`, mpHost ? `https://www.google.com/search?q=${encodeURIComponent(`site:${mpHost} ouvidoria denuncia`)}` : `https://www.google.com/search?q=${encodeURIComponent(`Ministério Público ${uf} ouvidoria denuncia`)}`));
-    }
-    if (esf === 'n') {
-        canais.push(lk('MPF (Sala de Atendimento)', 'https://www.mpf.mp.br/mpfservicos'));
-        canais.push(lk('Ouvidoria TCU', 'https://portal.tcu.gov.br/ouvidoria/'));
-    }
-    if (munId) canais.push(lk('Verbas CGU', `https://portaldatransparencia.gov.br/localidades/${munId}`));
-    $('cCanaisBox').innerHTML = canais.join('');
+    if (typeof renderPoliticaDispatch === 'function') renderPoliticaDispatch();
 }
 
 function addCob(nome, txt, tipo = '') {
@@ -76,7 +57,7 @@ async function copiarESalvarCob() {
     $('btnCopiarCob').textContent = salvouNovo
         ? (copiou ? 'Copiado e salvo!' : 'Salvo (copie manualmente)')
         : (copiou ? 'Copiado! (já estava salvo)' : 'Já estava salvo');
-    setTimeout(() => $('btnCopiarCob').textContent = 'Copiar e salvar prazo', 2200);
+    setTimeout(() => $('btnCopiarCob').textContent = '📋 Só copiar e salvar', 2200);
 }
 
 function mobilizarWa() {
@@ -303,7 +284,7 @@ function baixarIcs(i) {
 function exportarTudo() {
     const payload = {
         app: 'Cidadão BR Backup Completo',
-        versao: 17,
+        versao: 21,
         exportadoEm: new Date().toISOString(),
         uf: lsGet('cid_uf', ''),
         mun: lsGet('cid_mun', ''),
@@ -312,7 +293,8 @@ function exportarTudo() {
         cobrancas,
         criticas: muralCriticas,
         cuidados: cuidadosState,
-        eduCheck: eduCheckState
+        eduCheck: eduCheckState,
+        canaisCustom: typeof customCityChannels === 'object' ? customCityChannels : {}
     };
     baixarArquivo(`cidadao-br-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(payload, null, 2), 'application/json');
     showToast('💾 Backup completo exportado!');
@@ -361,6 +343,11 @@ function importarCobs(input) {
                 eduCheckState = { ...eduCheckState, ...parsed.eduCheck };
                 lsSetJSON('cid_edu_check', eduCheckState);
                 renderEduChecklist();
+            }
+            if (parsed.canaisCustom && typeof parsed.canaisCustom === 'object' && !Array.isArray(parsed.canaisCustom) && typeof customCityChannels === 'object') {
+                customCityChannels = { ...customCityChannels, ...parsed.canaisCustom };
+                lsSetJSON('cid_canais_custom', customCityChannels);
+                if (typeof refreshAllDispatchCards === 'function') refreshAllDispatchCards();
             }
             cobrancas.sort((a, b) => (b.data || 0) - (a.data || 0));
             lsSetJSON('cid_cob', cobrancas);

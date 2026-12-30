@@ -5,6 +5,15 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 
 ## [Unreleased]
 
+## [v21] — 2026-12-29
+### Adicionado
+- **🚀 Central de Envio Direto em 1 Toque (`src/js/09-despacho-direto.js` + `data/orgaos-uf.json`):** elimina o trabalho manual de descobrir *para quem* e *onde* mandar cada reclamação em todos os **5 geradores do aplicativo** (*Política → LAI/Ouvidoria/MP*, *Inconsistências → Auditoria de Campo*, *Direitos do Dia a Dia*, *Educação & Universidades* e *Convivência & Posturas*), além de um **Modal de Envio Imediato em 1 Toque** direto nos cartões do *Radar de Inconsistências* e do *Verificador de Contratos*:
+  - **Resolução Automática de Destinatário (`resolveComplaintTargets`):** aponta exatamente qual órgão responde/investiga em cada caso (Prefeitura, Governo Estadual, Fala.BR/CGU, todos os **27 Ministérios Públicos Estaduais**, **TCEs**, **MPF/TCU**, **Anatel 1331**, **Banco Central Meu BC 145**, **Consumidor.gov.br**, **ANEEL 167**, **Ouvidoria SUS 136 / ANS**, **MPT Denuncie**, **ANPD / Não Me Perturbe** e detecção automática de **Institutos Federais / Universidades Federais** com nome exato do órgão no Fala.BR + e-mail institucional).
+  - **Envio em 1 Toque por E-mail Já Preenchido (App Nativo RFC 6068 + Gmail Web) e WhatsApp Oficial da Ouvidoria:** preenche automaticamente `Para:` (ex.: `ouvidoria@mpmt.mp.br`, `ouvidoria@tce.mt.gov.br`, `ouvidoria@rondonopolis.mt.gov.br`, `ouvidoria@ifmt.edu.br`), `Assunto:` e `Corpo:` completo, sem login intermediário.
+  - **Lançador Guiado de Portais (`🚀 Copiar + Abrir Formulário Oficial`) + Roteiro em 3 Passos:** copia o texto, abre a URL direta do formulário (sem cair em buscas genéricas do Google) e mostra exatamente em qual opção clicar lá dentro.
+  - **Ativação Automática do Prazo Legal + Campo Inline de Protocolo:** qualquer botão de envio já salva o pedido em **Meus Protocolos** com o cronômetro de `20+10 dias` (LAI) ou `30 dias` (Ouvidoria) rodando na hora e abre um campo rápido na mesma tela para colar o número do protocolo recebido.
+  - **Memória Local de Ouvidoria da Cidade (`⚙️ Salvar Ouvidoria da Cidade` / `cid_canais_custom`):** permite salvar uma única vez o e-mail/link/WhatsApp da Ouvidoria de qualquer um dos 5.570 municípios brasileiros (incluído no Backup Completo `.json`) para despachar cobranças locais em 1 toque.
+
 ## [v20] — 2026-12-29
 ### Adicionado
 - **Módulo 10 — 📈 Economia: Cidade, Estado e País (`mod-economia` / `src/js/08-economia-e-metodologia.js`):**

@@ -469,4 +469,5 @@ async function onMunChange() {
     montaConvivencia();
     renderEduLinks();
     montaEducacao();
+    if (typeof montaAuditoriaCampo === 'function') montaAuditoriaCampo();
 }

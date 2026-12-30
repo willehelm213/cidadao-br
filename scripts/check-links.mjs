@@ -11,7 +11,9 @@ const ies = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'ies-uf.json'), '
 const targets = [];
 for (const [uf, map] of Object.entries(orgaos)) {
     for (const [tipo, url] of Object.entries(map)) {
-        targets.push({ label: `orgaos:${uf}.${tipo}`, url });
+        if (typeof url === 'string' && /^https?:\/\//i.test(url)) {
+            targets.push({ label: `orgaos:${uf}.${tipo}`, url });
+        }
     }
 }
 for (const [uf, list] of Object.entries(ies)) {
