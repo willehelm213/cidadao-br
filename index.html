@@ -199,6 +199,7 @@
             </div>
             <div style="display:flex; gap:6px; align-items:center;">
                 <button class="badge-btn" id="apiStatus" onclick="openApiStatusModal()" title="Ver status das APIs">Carregando...</button>
+                <button class="icon-btn" onclick="openMethodologyModal()" title="Como tudo é calculado, fontes e leis" aria-label="Abrir guia de cálculos, fontes e leis">📖</button>
                 <button class="icon-btn" onclick="toggleTheme()" title="Alternar tema" aria-label="Alternar tema claro e escuro">🌓</button>
             </div>
         </h1>
@@ -283,16 +284,22 @@
                 <span class="hub-desc">Estruture críticas regionais e gere card PNG ou texto pronto para publicar.</span>
                 <span class="hub-tag" id="hubMuralTag">Público · Card PNG</span>
             </button>
+            <button class="hub-card" onclick="openModule('economia')">
+                <span class="hub-icon">📈</span>
+                <span class="hub-title">Economia (3 Níveis)</span>
+                <span class="hub-desc">PIB setorial, empregos, renda, juros, inflação e impostos da Cidade, Estado e País.</span>
+                <span class="hub-tag" id="hubEconTag">Cidade · UF · País</span>
+            </button>
             <button class="hub-card" onclick="openModule('calc')">
                 <span class="hub-icon">🧮</span>
                 <span class="hub-title">Calculadoras</span>
-                <span class="hub-desc">Salário Líquido CLT, Rescisão, Imposto, SVA, Luz e Juros de Parcela.</span>
+                <span class="hub-desc">Salário Líquido CLT, Rescisão, Imposto, SVA, Luz e Juros (com fórmulas e leis).</span>
                 <span class="hub-tag">6 offline</span>
             </button>
-            <button class="hub-card" style="grid-column: span 2;" onclick="openModule('protocolos')">
+            <button class="hub-card" onclick="openModule('protocolos')">
                 <span class="hub-icon">📋</span>
-                <span class="hub-title">Meus Protocolos e Prazos Legais</span>
-                <span class="hub-desc" id="hubProtSummary">Acompanhe seus prazos de LAI (20d), Ouvidoria, TCE, Anatel e Procon com alerta de vencimento e agenda (.ics).</span>
+                <span class="hub-title">Meus Protocolos</span>
+                <span class="hub-desc" id="hubProtSummary">Acompanhe seus prazos de LAI (20d), Ouvidoria, TCE, Anatel e Procon.</span>
                 <span class="hub-tag" id="hubProtTag">Prazos & .ics</span>
             </button>
         </div>
@@ -361,6 +368,15 @@
             <select id="cmpDepB" aria-label="Segundo parlamentar ou bancada para comparar"><option value="__uf__">🏛️ Maioria da Bancada do Estado (UF)</option></select>
             <button class="outline" id="btnRunVoteCmp" onclick="runVoteComparison(this)">Comparar votos nominais ao vivo</button>
             <div id="voteCmpBox" class="subtitle" style="margin-top:8px;">Escolha um parlamentar acima e toque em "Comparar votos nominais ao vivo".</div>
+            <details style="margin-top:8px; margin-bottom:0;">
+                <summary>📐 Como calculamos o Alinhamento, a Maioria e os Gastos?</summary>
+                <div class="body">
+                    • <strong>Taxa de Alinhamento (%):</strong> <code>(Pautas em que A e B deram o mesmo voto nominal ÷ Total de pautas recentes com voto nominal válido de ambos) × 100</code>. Ausências justificadas, licenças ou presidência da mesa (art. 17 RI) são exibidas separadamente para não distorcer a concordância de mérito.<br>
+                    • <strong>Maioria da Bancada do Estado:</strong> soma os votos nominais dos parlamentares da UF naquela pauta (<code>Sim</code>, <code>Não</code> ou <code>Obstrução</code>) e aponta a posição vencedora (ou <code>Empate</code>).<br>
+                    • <strong>Subsídio vs. Cota (CEAP) vs. Verba de Gabinete:</strong> <em>Subsídio</em> (R$ 46.366,19 — Dec. Leg. 172/2022) é o salário do parlamentar; <em>Cota Parlamentar (CEAP/CEAPS)</em> reembolsa passagens, escritório, combustível e divulgação (cujas notas fiscais exibimos agrupadas por mês); <em>Verba de Gabinete</em> paga exclusivamente os salários dos secretários parlamentares.<br>
+                    • <strong>Patrimônio TSE (Lei 9.504/1997, art. 11, § 1º, IV):</strong> reflete a soma dos bens declarados pelo candidato pelo <em>custo histórico de aquisição</em> no Imposto de Renda (sem atualização automática a valor de mercado).
+                </div>
+            </details>
         </div>
 
         <div class="card">
@@ -1015,6 +1031,14 @@ Nome, cidade e UF:</textarea>
                 <button class="outline" onclick="$('impFile').click()">📂 Importar Backup</button>
                 <input type="file" id="impFile" accept="application/json,.json" style="display:none;" onchange="importarCobs(this)">
             </div>
+            <details style="margin-top:10px; margin-bottom:0;">
+                <summary>📐 Como funcionam os prazos legais (20+10d e 30+30d) e o Recurso?</summary>
+                <div class="body">
+                    • <strong>Lei de Acesso à Informação (Lei 12.527/2011, arts. 11 e 15):</strong> após o protocolo, o órgão tem <strong>20 dias corridos</strong> para entregar a informação, prorrogáveis por mais <strong>10 dias</strong> mediante justificativa expressa antes do vencimento. Negado o acesso ou vencido o prazo sem resposta, o cidadão tem <strong>10 dias</strong> para protocolar <strong>Recurso à autoridade hierarquicamente superior</strong> (gerado automaticamente no botão <em>Gerar Recurso</em>).<br>
+                    • <strong>Ouvidorias e Reguladores (Lei 13.460/2017, art. 16):</strong> prazo legal de <strong>30 dias</strong> para resposta conclusiva, prorrogável uma única vez por mais <strong>30 dias</strong> de forma fundamentada.<br>
+                    • <strong>Privacidade 100% Local:</strong> nenhum protocolo, nome ou backup sai do seu aparelho — tudo fica salvo apenas no <code>localStorage</code> do seu navegador.
+                </div>
+            </details>
         </div>
     </div>
 
@@ -1034,6 +1058,16 @@ Nome, cidade e UF:</textarea>
             </div>
             <div id="cityAuditBox" class="insight">Selecione seu <strong>Estado (UF)</strong> e <strong>Cidade</strong> no topo para rodar a varredura automática de inconsistências.</div>
             <div id="emendasPixBox" style="margin-top:8px;"></div>
+            <details style="margin-top:8px; margin-bottom:0;">
+                <summary>📐 Como o Radar detecta cada inconsistência + Base Legal</summary>
+                <div class="body">
+                    • <strong>Caixa × Saneamento:</strong> dispara quando <code>Receita − Despesa &gt; 0</code> (Superávit) coexistindo com <code>Esgoto &lt; 85%</code> ou <code>Água &lt; 95%</code> (metas Lei 14.026/2020: 90% e 99%).<br>
+                    • <strong>Saúde no Papel × Ponta (SIOPS):</strong> dispara se <code>Saúde &lt; 15%</code> (LC 141/2012), ou se <code>Saúde ≥ 15%</code> mas <code>Medicamentos &lt; 4%</code> / <code>Investimentos &lt; 2,5%</code>, ou se <code>Terceirizados PJ ≥ 15%</code>.<br>
+                    • <strong>Educação × Aprendizado (SIOPE × IDEB):</strong> dispara se <code>MDE &lt; 25%</code> (Art. 212 CF), <code>FUNDEB &lt; 70%</code> (Art. 212-A CF), ou se <code>MDE ≥ 25%</code> com <code>IDEB Iniciais &lt; 5,5</code> ou <code>Finais &lt; 4,8</code> (meta nacional: 6,0).<br>
+                    • <strong>Emendas Pix (TransfereGov — Art. 166-A CF e ADPF 854/STF):</strong> verifica prazo de execução encerrado sem Relatório de Gestão homologado, planos <code>IMPEDIDOS</code>, recursos fora de conta específica, investimento de capital <code>&lt; 70%</code> (Art. 166-A, § 5º CF) e objetos festivos lançados como despesa de capital (vedado pela Lei 4.320/1964, art. 12, § 4º).<br>
+                    • <strong>Contratos e Dispensas (Lei 14.133/2021 + Decreto 12.807/2025):</strong> aditivo <code>((Atual − Original) ÷ Original) × 100</code> acima de <strong>25%</strong> (obras/compras) ou <strong>50%</strong> (reformas — art. 125), e dispensas por valor acima de <strong>R$ 130.984,20</strong> (obras/engenharia/veículos — art. 75, I) ou <strong>R$ 65.492,11</strong> (compras/serviços — art. 75, II), observada a soma anual para coibir fracionamento (art. 75, § 1º).
+                </div>
+            </details>
         </div>
 
         <div class="card">
@@ -1082,6 +1116,38 @@ Nome, cidade e UF:</textarea>
                 <input type="text" id="audObjCont" placeholder="Objeto / Empresa (opcional)" aria-label="Objeto ou empresa contratada" oninput="runContractVerifier()">
             </div>
             <div id="audContRes"></div>
+        </div>
+    </div>
+
+    <!-- ==================== MÓDULO 10: ECONOMIA (CIDADE, ESTADO E PAÍS) ==================== -->
+    <div id="mod-economia" class="module-view">
+        <div class="card">
+            <h2>📈 Economia: Cidade, Estado e País <span class="badge" id="econScopeBadge">Ao vivo</span></h2>
+            <div class="subtitle">
+                Entenda de onde vem a riqueza, os empregos, a renda e os impostos na sua <strong>Cidade</strong>, no seu <strong>Estado</strong> e no <strong>Brasil</strong> — com dados oficiais do <strong>IBGE (SIDRA / PNAD)</strong>, <strong>SICONFI</strong> e <strong>Banco Central (SGS)</strong>.
+            </div>
+            <div class="pill-row" id="econScopePills">
+                <button class="pill-btn active" onclick="setEconScope('cidade', this)">🏙️ Cidade</button>
+                <button class="pill-btn" onclick="setEconScope('estado', this)">🏛️ Estado (UF)</button>
+                <button class="pill-btn" onclick="setEconScope('pais', this)">🇧🇷 País (Brasil)</button>
+                <button class="pill-btn" onclick="setEconScope('fluxo', this)">🧠 Como Funciona</button>
+            </div>
+
+            <div id="econScope-cidade">
+                <div id="econCityPanel" class="insight">Selecione seu <strong>Estado (UF)</strong> e <strong>Cidade</strong> no topo para carregar o PIB setorial, empregos, salários e vocação econômica do município.</div>
+            </div>
+
+            <div id="econScope-estado" style="display:none;">
+                <div id="econStatePanel" class="insight">Selecione seu <strong>Estado (UF)</strong> no topo para carregar o PIB estadual, taxa de desemprego (PNAD), renda média do trabalhador e peso no Brasil.</div>
+            </div>
+
+            <div id="econScope-pais" style="display:none;">
+                <div id="econCountryPanel">Carregando indicadores macroeconômicos do Banco Central...</div>
+            </div>
+
+            <div id="econScope-fluxo" style="display:none;">
+                <div id="econFlowGuide"></div>
+            </div>
         </div>
     </div>
 
@@ -1157,6 +1223,7 @@ function lsSetJSON(key, val) {
 let allDeps = [], allSens = [], munMap = {}, cmpMunMap = {};
 let depLimit = 25, modalSeq = 0;
 let cityDiag = {};
+let natEcon = {};
 let cobrancas = lsGetJSON('cid_cob', []);
 if (!Array.isArray(cobrancas)) cobrancas = [];
 let ufSeq = 0, diagSeq = 0, cmpUfSeq = 0, cmpSeq = 0;
@@ -1225,7 +1292,8 @@ const MOD_TITLES = {
     mural: '📢 Mural Público',
     calc: '🧮 Calculadoras',
     protocolos: '📋 Meus Protocolos',
-    auditoria: '🔎 Inconsistências'
+    auditoria: '🔎 Inconsistências',
+    economia: '📈 Economia'
 };
 let currentModule = 'home';
 let suppressHistory = false;
@@ -1300,6 +1368,7 @@ function openModule(mod, fromPop = false) {
     if (currentModule === 'calc') { calcClt(); calcLiq(); calcImp(); calcSva(); calcLuz(); calcParc(); }
     if (currentModule === 'protocolos') renderMinhasCob();
     if (currentModule === 'auditoria') { renderFieldChecklist(); montaAuditoriaCampo(); runContractVerifier(); renderCityAuditPanel(); }
+    if (currentModule === 'economia') { renderEconNationalPanel(); loadLocalAndStateEconomy($('gUf').value, $('gMun').value); }
 
     if (!fromPop && !suppressHistory) {
         const targetHash = currentModule === 'home' ? '#home' : '#' + currentModule;
@@ -1581,6 +1650,7 @@ async function onMunChange() {
     renderLocalRepBox(uf, mun);
     await loadCityDiagnosis(uf, mun);
     await runCityInconsistencyAudit(uf, mun);
+    if (typeof loadLocalAndStateEconomy === 'function') loadLocalAndStateEconomy(uf, mun);
     montaCobranca();
     montaDireito();
     montaConvivencia();
@@ -3322,14 +3392,14 @@ async function loadCityDiagnosis(uf, mun) {
         box.innerHTML = `
             ${chips.length ? `<div class="semaforo-row">${chips.join('')}</div>
             <details style="margin-bottom:10px;">
-                <summary>ℹ️ O que significam essas porcentagens e cores?</summary>
+                <summary>📐 Como cada porcentagem é calculada e qual é a lei?</summary>
                 <div class="body">
-                    • <strong>Saúde (%):</strong> fatia dos impostos da prefeitura gasta no SUS (piso legal: <strong>15%</strong> — SIOPS).<br>
-                    • <strong>Educação (%):</strong> fatia dos impostos gasta em ensino (piso legal: <strong>25%</strong> — SIOPE).<br>
-                    • <strong>FUNDEB (%):</strong> fatia do fundo gasta com salários de professores/educação (piso legal: <strong>70%</strong>).<br>
-                    • <strong>Folha (%):</strong> fatia da Receita Corrente Líquida gasta com pessoal na Prefeitura (alerta <strong>48,6%</strong> · prudencial <strong>51,3%</strong> · teto máximo LRF: <strong>54%</strong> — SICONFI/Tesouro).<br>
-                    • <strong>Água / Esgoto (%):</strong> casas com rede geral de água (meta 99%) e esgoto adequado (meta 90% — IBGE).<br>
-                    • <strong>Superávit / Déficit:</strong> se entrou mais dinheiro do que saiu no ano (Superávit) ou o contrário (Déficit).
+                    • <strong>Saúde (SIOPS ind. 3.2 — LC 141/2012, art. 7º):</strong> <code>Despesas em Ações e Serviços Públicos de Saúde ÷ Receita de Impostos e Transferências Constitucionais × 100</code>. Piso mínimo: <strong>15%</strong> nos municípios (12% nos estados). Os subindicadores <code>2.1 a 2.5</code> medem gasto/habitante e fatias de pessoal, remédios, terceirizados PJ e investimentos.<br>
+                    • <strong>Educação (SIOPE ind. 1.1 — Art. 212 da CF):</strong> <code>Gasto em Manutenção e Desenvolvimento do Ensino (MDE) ÷ Receita Resultante de Impostos × 100</code>. Piso mínimo: <strong>25%</strong> em municípios e estados (18% na União).<br>
+                    • <strong>FUNDEB (SIOPE ind. 1.2 — Art. 212-A, XI da CF e Lei 14.113/2020):</strong> <code>Remuneração dos Profissionais da Educação Básica ÷ Receita Anual do FUNDEB × 100</code>. Piso mínimo: <strong>70%</strong>.<br>
+                    • <strong>Folha LRF (SICONFI RGF Anexo 01 — LC 101/2000, arts. 19–23):</strong> <code>Despesa Total com Pessoal nos últimos 12 meses (DTP) ÷ Receita Corrente Líquida Ajustada (RCL) × 100</code>. Na Prefeitura: Alerta <strong>48,6%</strong> · Prudencial <strong>51,3%</strong> · Teto <strong>54,0%</strong> (no Estado/DF: 44,1% · 46,55% · 49,0%).<br>
+                    • <strong>Receita/hab & Caixa (IBGE Pesquisas 29749 e 29751):</strong> <code>Receita Bruta ÷ População</code> e <code>Saldo = Receitas Realizadas − Despesas Empenhadas</code>.<br>
+                    • <strong>Água e Esgoto (IBGE Censo 2022 / Marco Legal Lei 14.026/2020, art. 11-B):</strong> metas obrigatórias de universalização até 31/12/2033: <strong>99%</strong> de água potável e <strong>90%</strong> de coleta e tratamento de esgoto.
                 </div>
             </details>` : ''}
             <div class="metrics">
@@ -3566,16 +3636,25 @@ async function fetchBCB(serie) {
 
 async function loadEcon() {
     setApiHealth('bcb', 'carregando', 'Consultando indicadores...');
-    const [selic, ipca, dolar, desemp, divida] = await Promise.allSettled([
-        fetchBCB(432), fetchBCB(13522), fetchBCB(1), fetchBCB(24369), fetchBCB(13762)
+    const [selic, ipca, dolar, desemp, divida, ibc, endiv, inad] = await Promise.allSettled([
+        fetchBCB(432), fetchBCB(13522), fetchBCB(1), fetchBCB(24369), fetchBCB(13762),
+        fetchBCB(24364), fetchBCB(29037), fetchBCB(21082)
     ]);
     const getV = r => (r.status === 'fulfilled' && r.value) ? r.value : null;
     const s = getV(selic), i = getV(ipca), d = getV(dolar), u = getV(desemp), dv = getV(divida);
+    const ibcV = getV(ibc), endV = getV(endiv), inaV = getV(inad);
     const loadedCount = [s, i, d, u, dv].filter(Boolean).length;
 
-    if (loadedCount === 5) setApiHealth('bcb', 'ok', 'Todos os 5 indicadores atualizados');
-    else if (loadedCount > 0) setApiHealth('bcb', 'cache', `${loadedCount}/5 indicadores disponíveis`);
+    if (loadedCount === 5) setApiHealth('bcb', 'ok', 'Séries SGS do Banco Central atualizadas');
+    else if (loadedCount > 0) setApiHealth('bcb', 'cache', `${loadedCount}/5 séries principais disponíveis`);
     else setApiHealth('bcb', 'erro', 'Banco Central indisponível');
+
+    let jrNum = null;
+    if (s && i) {
+        const sVal = Number(s.valor), iVal = Number(i.valor);
+        jrNum = (((1 + sVal / 100) / (1 + iVal / 100)) - 1) * 100;
+    }
+    natEcon = { selic: s, ipca: i, dolar: d, desemp: u, divida: dv, ibc: ibcV, endiv: endV, inad: inaV, juroReal: jrNum };
 
     if (s) { $('vSelic').textContent = Number(s.valor).toLocaleString('pt-BR') + '%'; $('dSelic').textContent = s.data; }
     if (i) { $('vIpca').textContent = Number(i.valor).toLocaleString('pt-BR') + '%'; $('dIpca').textContent = i.data; }
@@ -3584,12 +3663,11 @@ async function loadEcon() {
     if (dv) { $('vDivida').textContent = Number(dv.valor).toLocaleString('pt-BR') + '%'; $('dDivida').textContent = dv.data; }
 
     const notes = [];
-    if (s && i) {
+    if (s && i && jrNum != null) {
         const sVal = Number(s.valor), iVal = Number(i.valor);
-        const jrNum = (((1 + sVal / 100) / (1 + iVal / 100)) - 1) * 100;
         const jrStr = jrNum.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         $('vJuroReal').textContent = jrStr + '%';
-        notes.push(`<div class="insight ${sVal >= 11 ? 'warn' : 'ok'}"><strong>💳 Selic (${sVal.toLocaleString('pt-BR')}%) & Juro Real (${jrStr}%):</strong><br><strong>No seu bolso:</strong> Com a Selic ${sVal >= 11 ? 'alta' : 'moderada'}, <strong>financiamento de moto/carro, empréstimo e rotativo do cartão ficam caríssimos</strong> — evite parcelar com juros! Por outro lado, dinheiro guardado em <strong>Tesouro Selic ou CDB 100% CDI</strong> rende muito acima da inflação.</div>`);
+        notes.push(`<div class="insight ${sVal >= 11 ? 'warn' : 'ok'}"><strong>💳 Selic (${sVal.toLocaleString('pt-BR')}%) & Juro Real de Fisher (${jrStr}%):</strong><br><strong>No seu bolso:</strong> Com a Selic ${sVal >= 11 ? 'alta' : 'moderada'}, <strong>financiamento de moto/carro, empréstimo e rotativo do cartão ficam caríssimos</strong> — evite parcelar com juros! Por outro lado, dinheiro guardado em <strong>Tesouro Selic ou CDB 100% CDI</strong> rende muito acima da inflação.<br><span class="metric-note">Fórmula de Fisher: <code>((1 + Selic) ÷ (1 + IPCA) − 1) × 100</code></span></div>`);
         notes.push(`<div class="insight ${iVal > 4.5 ? 'alert' : ''}"><strong>🛒 Inflação — IPCA (${iVal.toLocaleString('pt-BR')}% em 12 meses):</strong><br><strong>No seu bolso:</strong> Se o seu salário não subiu pelo menos <strong>${iVal.toLocaleString('pt-BR')}%</strong> no último ano, você perdeu poder de compra no mercado e no aluguel. Use esse número para negociar reajuste salarial!</div>`);
     }
     if (d) {
@@ -3602,7 +3680,9 @@ async function loadEcon() {
     if (dv) {
         notes.push(`<div class="insight warn"><strong>🏛️ Dívida Pública (${Number(dv.valor).toLocaleString('pt-BR')}% do PIB):</strong><br><strong>Por que importa:</strong> Dívida alta + Selic alta significa que uma fatia gigante do seu imposto vai só para pagar juros da dívida federal, sobrando menos para estradas, saúde e universidades.</div>`);
     }
+    notes.push(`<button class="outline" onclick="openModule('economia')">📈 Abrir Painel de Economia (Cidade, Estado e País) ›</button>`);
     $('econInsights').innerHTML = notes.join('');
+    if (typeof renderEconNationalPanel === 'function') renderEconNationalPanel();
     renderMetas();
 }
 
@@ -3994,6 +4074,8 @@ function importarCobs(input) {
 
 // ==================== 8. PORTAL DE CIDADANIA (v7): BUSCA, DIREITOS, CONVIVÊNCIA, EDUCAÇÃO, CUIDADOS E MURAL ====================
 const SEARCH_INDEX = [
+    { k: 'economia pib emprego renda desemprego estado cidade pais brasil inflacao selic dolar agro industria servicos icms ipva fpm como dinheiro circula', t: '📈 Economia: Cidade, Estado e País (PIB Setorial, Empregos, Renda e Juros)', d: 'Entenda e acompanhe ao vivo o DNA econômico da sua cidade, do seu estado e do Brasil (IBGE + BCB)', go: () => openModule('economia') },
+    { k: 'como funciona calculos formulas leis metodologia fontes explicacao regras transparencia', t: '📖 Guia Completo do App: Todos os Cálculos, Fórmulas, Fontes e Leis', d: 'Veja passo a passo como cada conta do aplicativo é feita e qual artigo de lei fundamenta cada regra', go: () => openMethodologyModal() },
     { k: 'inconsistencia auditoria irregularidade obra parada placa superavit falta remedio escola sem professor emenda pix aditivo dispensa licitacao superfaturamento fantasma', t: '🔎 Radar de Inconsistências Públicas (Cidade, Obras, Educação, Saúde e Contratos)', d: 'Cruze 7 APIs oficiais, audite Emendas Pix, inspecione obras/escolas/UBS e cheque limites da Lei 14.133', go: () => openModule('auditoria') },
     { k: 'emenda pix transferencia especial prestacao de contas plano de trabalho impedido transferegov', t: 'Auditoria ao Vivo de Emendas Pix (TransfereGov)', d: 'Veja quem enviou Emendas Pix para sua prefeitura, se há verba travada ou prazo vencido sem prestação de contas', go: () => { openModule('auditoria'); setAuditFilter('infra', document.querySelectorAll('#auditFilterRow .pill-btn')[1]); } },
     { k: 'aditivo contrato licitacao dispensa fracionamento 25% 50% lei 14133 sobrepreco obra reforma', t: 'Verificador de Aditivos e Dispensas sem Licitação (Lei 14.133/2021)', d: 'Teste valores de placas de obras e contratos contra os tetos legais de 2026', go: () => { openModule('auditoria'); setTimeout(() => $('audContTipo')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100); } },
@@ -4392,6 +4474,15 @@ function calcLiq() {
         ${vtDesc > 0 ? `<div class="expense-row"><span>(-) Vale-Transporte (teto 6%)</span><strong style="color:var(--no)">- ${fmtBRL(vtDesc)}</strong></div>` : ''}
         ${outros > 0 ? `<div class="expense-row"><span>(-) Outros descontos</span><strong style="color:var(--no)">- ${fmtBRL(outros)}</strong></div>` : ''}
         <div class="expense-row"><span>(+) FGTS depositado pela empresa (8%)</span><strong style="color:var(--accent)">${fmtBRL(fgtsMes)}/mês</strong></div>
+        <details style="margin-top:8px;">
+            <summary>📐 Como este cálculo é feito + Base Legal</summary>
+            <div class="body">
+                • <strong>INSS Progressivo 2026 (EC 103/2019, art. 28):</strong> calculado faixa por faixa (não aplica a alíquota cheia sobre tudo!): <code>7,5%</code> até R$ 1.621,00 + <code>9%</code> de R$ 1.621,01 a R$ 2.902,84 + <code>12%</code> de R$ 2.902,85 a R$ 4.354,27 + <code>14%</code> até o teto previdenciário de R$ 8.475,55 = <strong>${fmtBRL(inss)}</strong>.<br>
+                • <strong>IRRF 2026:</strong> isenção efetiva total até <strong>R$ 5.000,00</strong> mensais. Entre R$ 5.000,01 e R$ 7.350,00 aplica o redutor gradual linear <code>max(0; 978,62 − 0,133145 × Bruto)</code>. O sistema compara automaticamente a dedução legal (<code>INSS + R$ 189,59 × dependentes</code>) com o desconto simplificado mensal de <code>R$ 607,20</code> e usa o mais vantajoso para você.<br>
+                • <strong>Vale-Transporte (Lei 7.418/1985, art. 4º, parágrafo único):</strong> desconto limitado a <code>min(6% × Salário Bruto; custo do VT entregue)</code>.<br>
+                • <strong>FGTS (Lei 8.036/1990, art. 15):</strong> <code>8% × Bruto</code> pago pela empresa em conta vinculada (não é descontado do seu salário) e <strong>Vale-Alimentação/Refeição (CLT art. 457, § 2º)</strong> não sofre incidência de INSS nem IRRF.
+            </div>
+        </details>
     `;
 }
 
@@ -4412,12 +4503,22 @@ function calcClt() {
     const total = saldoSal + avisoVal + ferias + dec13 + (semJC ? fgtsAcum + multaFgts : 0);
 
     $('cltRes').innerHTML = `
-        <div class="insight ok"><strong>Estimativa bruta total: ${fmtBRL(total)}</strong><br><span style="color:var(--muted)">Valores aproximados antes de descontos de INSS/IRRF.</span></div>
+        <div class="insight ok"><strong>Estimativa bruta total: ${fmtBRL(total)}</strong><br><span style="color:var(--muted)">Valores aproximados antes de descontos de INSS/IRRF (prazo legal de pagamento: até 10 dias corridos — CLT art. 477, § 6º).</span></div>
         <div class="expense-row"><span>Saldo de salário (${dias}d)</span><strong>${fmtBRL(saldoSal)}</strong></div>
         <div class="expense-row"><span>Aviso prévio indenizado (${avisoDias}d)</span><strong>${fmtBRL(avisoVal)}</strong></div>
         <div class="expense-row"><span>Férias proporcionais + 1/3</span><strong>${fmtBRL(ferias)}</strong></div>
         <div class="expense-row"><span>13º proporcional</span><strong>${fmtBRL(dec13)}</strong></div>
         <div class="expense-row"><span>FGTS estimado (${meses}m)${semJC ? ' + Multa 40%' : ' (retido)'}</span><strong>${semJC ? fmtBRL(fgtsAcum + multaFgts) : fmtBRL(fgtsAcum) + ' (não saca)'}</strong></div>
+        <details style="margin-top:8px;">
+            <summary>📐 Como este cálculo é feito + Base Legal</summary>
+            <div class="body">
+                • <strong>Saldo de Salário (CLT art. 64):</strong> <code>(${fmtBRL(sal)} ÷ 30) × ${dias} dias = ${fmtBRL(saldoSal)}</code>.<br>
+                • <strong>Aviso Prévio Proporcional (Lei 12.506/2011):</strong> na dispensa sem justa causa, <code>30 dias + (3 dias × ${anos} ano(s) completo(s)) = ${avisoDias} dias</code> (teto 90 dias). No pedido de demissão não há aviso indenizado a receber.<br>
+                • <strong>Férias + 1/3 Constitucional (Art. 7º, XVII CF e CLT art. 146):</strong> <code>(${fmtBRL(sal)} × ${mProp}/12) × 4/3 = ${fmtBRL(ferias)}</code>.<br>
+                • <strong>13º Proporcional (Lei 4.090/1962):</strong> <code>${fmtBRL(sal)} × ${mProp}/12 = ${fmtBRL(dec13)}</code> (fração ≥ 15 dias no mês conta como 1/12 inteiro).<br>
+                • <strong>FGTS + Multa Rescisória (Lei 8.036/1990, arts. 15 e 18, § 1º):</strong> saldo estimado <code>8% × ${fmtBRL(sal)} × ${meses}m = ${fmtBRL(fgtsAcum)}</code>${semJC ? ` + multa de <code>40% = ${fmtBRL(multaFgts)}</code> liberados para saque` : ' (no pedido de demissão o saldo continua na sua conta do FGTS, sem multa de 40%)'}.
+            </div>
+        </details>
     `;
 }
 
@@ -4433,6 +4534,13 @@ function calcImp() {
             <div class="metric-box"><div class="metric-label">Salário Dep. Federal</div><div class="metric-value">${mult}x o seu</div><div class="metric-note">Subsídio: R$ 46.366,19</div></div>
         </div>
         <div class="insight">Com uma renda de <strong>${fmtBRL(sal)}/mês</strong>, cerca de <strong>${fmtBRL(impAno / 12)}/mês</strong> (embutido em comida, energia, internet, combustível e folha) vai para o Estado. Por isso fiscalizar prefeitura, estado e Congresso é cuidar do seu próprio dinheiro.</div>
+        <details>
+            <summary>📐 Como este cálculo é feito + Base Legal</summary>
+            <div class="body">
+                • <strong>Carga Tributária Média (~33% do PIB — Tesouro Nacional / OCDE):</strong> soma estimada de tributos sobre o consumo embutidos nos preços (ICMS, ISS, PIS/COFINS, IPI — cuja exibição na nota fiscal é obrigatória pela <strong>Lei 12.741/2012</strong>) + encargos sobre renda e folha: <code>${fmtBRL(anual)} × 0,33 = ${fmtBRL(impAno)}/ano</code>.<br>
+                • <strong>Subsídio Parlamentar Federal (R$ 46.366,19):</strong> valor vigente fixado pelo <strong>Decreto Legislativo nº 172/2022</strong> (última parcela em fev/2025), equivalente ao teto constitucional do funcionalismo público (<strong>Art. 37, XI da Constituição Federal</strong> — subsídio dos Ministros do STF), sem contar cota parlamentar (CEAP) e verba de gabinete.
+            </div>
+        </details>
     `;
 }
 
@@ -4443,8 +4551,16 @@ function calcSva() {
     $('svaRes').innerHTML = `
         <div class="metrics">
             <div class="metric-box"><div class="metric-label">Peso do SVA na fatura</div><div class="metric-value" style="color:var(--no)">${pct}%</div><div class="metric-note">${fmtBRL(sva)} / mês</div></div>
-            <div class="metric-box"><div class="metric-label">Prejuízo em 1 ano</div><div class="metric-value" style="color:var(--no)">${fmtBRL(sva * 12)}</div><div class="metric-note">Em 3 anos: ${fmtBRL(sva * 36)}</div></div>
+            <div class="metric-box"><div class="metric-label">Prejuízo em 1 ano</div><div class="metric-value" style="color:var(--no)">${fmtBRL(sva * 12)}</div><div class="metric-note">Em dobro (CDC): ${fmtBRL(sva * 24)}</div></div>
         </div>
+        <details>
+            <summary>📐 Como este cálculo é feito + Base Legal</summary>
+            <div class="body">
+                • <strong>Fórmula:</strong> <code>Peso = (${fmtBRL(sva)} ÷ ${fmtBRL(tot)}) × 100 = ${pct}%</code>; acumulado anual <code>12 × ${fmtBRL(sva)} = ${fmtBRL(sva * 12)}</code>.<br>
+                • <strong>Por que aparece na conta?</strong> Operadoras costumam embutir "Serviços de Valor Adicionado" (revistas, audiobooks, cursos, antivírus — <strong>Lei 9.472/1997, art. 61</strong>) para pagar menos ICMS ou empurrar serviços extras.<br>
+                • <strong>Seu Direito (CDC — Lei 8.078/1990, art. 39, I e III + art. 42, parágrafo único):</strong> é proibida venda casada ou cobrança por serviço não solicitado; o valor pago indevidamente deve ser devolvido <strong>em dobro</strong> acrescido de correção e juros (12m em dobro = <strong>${fmtBRL(sva * 24)}</strong>), além do direito à readequação da oferta (Resolução Anatel 632/2014 / RGC).
+            </div>
+        </details>
         <button onclick="openModule('direitos'); $('dirModel').value='sva'; montaDireito();">📝 Gerar contestação na Anatel / Consumidor.gov</button>
     `;
 }
@@ -4462,6 +4578,14 @@ function calcLuz() {
             <div class="metric-box"><div class="metric-label">Custo por ano</div><div class="metric-value">${fmtBRL(rsMes * 12)}</div><div class="metric-note">${fmtBRL(kwhDia * tar)}/dia</div></div>
         </div>
         <div class="insight">Referência rápida: chuveiro elétrico (~5500W), ar-condicionado (~1000–1400W), PC gamer (~350W), geladeira (~150W média).</div>
+        <details>
+            <summary>📐 Como este cálculo é feito + Base Legal</summary>
+            <div class="body">
+                • <strong>Fórmula Física de Energia:</strong> <code>Consumo Mensal (kWh) = (${w} W × ${h} h/dia × 30 dias) ÷ 1.000 = ${kwhMes.toFixed(2)} kWh</code>. Custo = <code>${kwhMes.toFixed(2)} × R$ ${tar.toFixed(2)} = ${fmtBRL(rsMes)}</code>.<br>
+                • <strong>O que compõe a Tarifa na conta:</strong> Tarifa de Energia (TE) + Uso do Sistema de Distribuição (TUSD) + Bandeira Tarifária + Tributos (ICMS, PIS/COFINS) + Contribuição de Iluminação Pública (COSIP — <strong>Art. 149-A da CF</strong>).<br>
+                • <strong>Seus Direitos (Resolução Normativa ANEEL nº 1.000/2021):</strong> ressarcimento gratuito de aparelhos elétricos queimados por oscilação da rede (prazo de até 90 dias para pedir — arts. 609 a 622) e Tarifa Social de Energia Elétrica (desconto de até 65% para inscritos no CadÚnico — <strong>Lei 12.212/2010</strong>).
+            </div>
+        </details>
     `;
 }
 
@@ -4488,7 +4612,14 @@ function calcParc() {
             <div class="metric-box"><div class="metric-label">Total parcelado</div><div class="metric-value">${fmtBRL(total)}</div><div class="metric-note">${n}x de ${fmtBRL(p)}</div></div>
             <div class="metric-box"><div class="metric-label">Juros embutidos</div><div class="metric-value" style="color:${diff > 0 ? 'var(--no)' : 'var(--yes)'}">${diff > 0 ? '+' + fmtBRL(diff) : 'Sem juros'}</div><div class="metric-note">${diff > 0 ? `${pct.toFixed(1)}% a mais (~${taxaMes.toFixed(2)}% a.m.)` : 'Mesmo preço à vista'}</div></div>
         </div>
-        <div class="insight ${cls}">${diff > 0 ? `Você paga <strong>${fmtBRL(diff)}</strong> só de juros (equivalente a ~<strong>${taxaMes.toFixed(2)}% ao mês</strong>). Se puder negociar desconto à vista, geralmente vale muito mais.` : 'Parcelamento sem juros reais em relação ao preço à vista.'}</div>
+        <div class="insight ${cls}">${diff > 0 ? `Você paga <strong>${fmtBRL(diff)}</strong> só de juros (equivalente a ~<strong>${taxaMes.toFixed(2)}% ao mês</strong> ou <strong>${((Math.pow(1 + taxaMes / 100, 12) - 1) * 100).toFixed(1)}% ao ano</strong>). Se puder negociar desconto à vista, geralmente vale muito mais.` : 'Parcelamento sem juros reais em relação ao preço à vista.'}</div>
+        <details>
+            <summary>📐 Como este cálculo é feito + Base Legal</summary>
+            <div class="body">
+                • <strong>Equação da Tabela Price (Valor Presente):</strong> encontramos a taxa mensal exata <code>i</code> (por busca binária de 35 iterações) que satisfaz <code>Preço à Vista = Parcela × [1 − (1 + i)^(−n)] ÷ i</code>, e convertemos para taxa anual composta por <code>((1 + i)^12 − 1) × 100</code>.<br>
+                • <strong>Seus Direitos no Crédito (CDC — Lei 8.078/1990, art. 52 e Resolução CMN 3.517/2007):</strong> toda loja ou banco é obrigado a informar previamente o <strong>CET (Custo Efetivo Total)</strong> com taxas, seguros e IOF, e o <strong>§ 2º do art. 52 do CDC</strong> garante seu direito à <strong>liquidação antecipada de parcelas com redução proporcional dos juros</strong>!
+            </div>
+        </details>
     `;
 }
 
@@ -5695,6 +5826,459 @@ function runContractVerifier() {
     `;
 }
 
+// ==================== 10. ECONOMIA (CIDADE, ESTADO E PAÍS) + GUIA COMPLETO DE CÁLCULOS E LEIS (v20) ====================
+const UF_IBGE_CODE = {
+    RO: '11', AC: '12', AM: '13', RR: '14', PA: '15', AP: '16', TO: '17',
+    MA: '21', PI: '22', CE: '23', RN: '24', PB: '25', PE: '26', AL: '27',
+    SE: '28', BA: '29', MG: '31', ES: '32', RJ: '33', SP: '35',
+    PR: '41', SC: '42', RS: '43', MS: '50', MT: '51', GO: '52', DF: '53'
+};
+const SALARIO_MINIMO_2026 = 1621.00;
+
+let econSeq = 0;
+let currentEconScope = 'cidade';
+let lastEconBundle = null;
+
+function calcFisherRealRate(selicPct, ipcaPct) {
+    const s = Number(selicPct), i = Number(ipcaPct);
+    if (!Number.isFinite(s) || !Number.isFinite(i) || i <= -100) return null;
+    return Math.round((((1 + s / 100) / (1 + i / 100)) - 1) * 10000) / 100;
+}
+
+// Classifica o DNA econômico setorial (VAB IBGE 5938) e explica o impacto prático em empregos e renda
+function classifyEconomicProfile(sec, nome = 'A localidade') {
+    if (!sec) return null;
+    const agro = Number(sec.agro) || 0;
+    const ind = Number(sec.ind) || 0;
+    const serv = Number(sec.serv) || 0;
+    const adm = Number(sec.adm) || 0;
+
+    if (adm >= 35) {
+        return {
+            tag: '🏛️ Economia Dependente do Setor Público',
+            cls: 'warn',
+            resumo: `Em ${nome}, ${adm.toFixed(1)}% de toda a riqueza gerada vem da Administração Pública (folha de prefeitura/governo, saúde e educação públicas).`,
+            impacto: 'Quando mais de 1/3 da economia depende de salários públicos e repasses (FPM/FUNDEB), o comércio local sente qualquer atraso de folha e há menos vagas privadas qualificadas. A prioridade cívica é fiscalizar concursos/comissionados e cobrar infraestrutura para atrair empresas privadas.'
+        };
+    }
+    if (agro >= 25 && ind >= 14) {
+        return {
+            tag: '🌾🏭 Potência Agroindustrial & Exportadora',
+            cls: 'ok',
+            resumo: `${nome} combina base agropecuária forte (${agro.toFixed(1)}%) com parque industrial relevante (${ind.toFixed(1)}%) e serviços de suporte (${serv.toFixed(1)}%).`,
+            impacto: 'Gera efeito multiplicador alto: o campo produz, a indústria processa localmente (esmagadoras, frigoríficos, biocombustíveis) e puxa transporte, manutenção, comércio técnico e serviços financeiros — mantendo desemprego baixo, mas exigindo logística e qualificação técnica.'
+        };
+    }
+    if (agro >= 28) {
+        return {
+            tag: '🌾 Polo de Base Agropecuária Primária',
+            cls: 'ok',
+            resumo: `A Agropecuária responde diretamente por ${agro.toFixed(1)}% do valor adicionado de ${nome} (média do Brasil: ~7,7%).`,
+            impacto: 'A renda gira forte conforme o calendário de safra, preços internacionais em dólar (soja, milho, algodão, pecuária) e crédito rural. O desafio local é agregar indústria e serviços para reter mais empregos urbanos o ano inteiro.'
+        };
+    }
+    if (ind >= 24) {
+        return {
+            tag: '🏭 Polo Industrial, Agroindustrial & Logístico',
+            cls: 'ok',
+            resumo: `A Indústria representa ${ind.toFixed(1)}% da riqueza de ${nome} (acima da média estadual/nacional), puxando ${serv.toFixed(1)}% em comércio, transporte e serviços privados, com apenas ${adm.toFixed(1)}% de peso da máquina pública.`,
+            impacto: 'Cidades industriais e logísticas (entroncamentos rodoviários/ferroviários e distritos industriais) geram muitos empregos formais CLT em operação, estoque, manutenção, transporte, contabilidade e TI — e arrecadam muito ICMS para o estado. O gargalo costuma ser infraestrutura urbana (trânsito pesado, drenagem, saúde e creches para trabalhadores).'
+        };
+    }
+    if (serv >= 58 && adm >= 16) {
+        return {
+            tag: '🏛️🏪 Centro Administrativo, Serviços & Comércio Regional',
+            cls: 'ok',
+            resumo: `Serviços privados (${serv.toFixed(1)}%) e Administração Pública (${adm.toFixed(1)}%) concentram mais de 75% do PIB de ${nome}.`,
+            impacto: 'Perfil típico de capitais e sedes administrativas: concentra órgãos públicos, tribunais, hospitais-polo, universidades, bancos e comércio varejista/atacadista. Oferece mais vagas em serviços, escritórios, saúde, ensino e funcionalismo do que em chão de fábrica ou campo.'
+        };
+    }
+    return {
+        tag: '🏪 Polo Urbano de Comércio & Serviços Privados',
+        cls: 'ok',
+        resumo: `Comércio e Serviços Privados lideram com ${serv.toFixed(1)}% da riqueza de ${nome}, seguidos por Indústria (${ind.toFixed(1)}%), Adm. Pública (${adm.toFixed(1)}%) e Agropecuária (${agro.toFixed(1)}%).`,
+        impacto: 'O emprego depende diretamente do poder de compra das famílias, do crédito (Selic) e da capacidade da cidade de atender municípios vizinhos em saúde privada, ensino, varejo e prestação de serviços.'
+    };
+}
+
+function setEconScope(scope, btn) {
+    currentEconScope = scope;
+    document.querySelectorAll('#econScopePills .pill-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    ['cidade', 'estado', 'pais', 'fluxo'].forEach(k => {
+        const el = $('econScope-' + k);
+        if (el) el.style.display = k === scope ? 'block' : 'none';
+    });
+    if (scope === 'pais') renderEconNationalPanel();
+    if (scope === 'fluxo') renderEconFlowGuide();
+}
+
+function extractSidraSeries(arr, locId) {
+    const out = {};
+    (Array.isArray(arr) ? arr : []).forEach(v => {
+        const sList = v.resultados?.[0]?.series || [];
+        const match = sList.find(s => String(s.localidade?.id) === String(locId));
+        if (match?.serie) {
+            const u = ultimoIBGE(match.serie);
+            if (u) out[String(v.id)] = u;
+        }
+    });
+    return out;
+}
+
+function fmtTrimestrePnad(cod) {
+    const s = String(cod || '');
+    return s.length === 6 ? `${Number(s.slice(4))}º tri/${s.slice(0, 4)}` : s;
+}
+
+async function loadLocalAndStateEconomy(uf, mun) {
+    const seq = ++econSeq;
+    renderEconFlowGuide();
+    renderEconNationalPanel();
+
+    const cityBox = $('econCityPanel');
+    const stateBox = $('econStatePanel');
+    if (!uf) {
+        if (cityBox) cityBox.innerHTML = 'Selecione seu <strong>Estado (UF)</strong> e <strong>Cidade</strong> no topo para carregar o PIB setorial, empregos, salários e vocação econômica.';
+        if (stateBox) stateBox.innerHTML = 'Selecione seu <strong>Estado (UF)</strong> no topo para carregar o PIB estadual, desemprego (PNAD) e renda média.';
+        return;
+    }
+
+    const ufCode = UF_IBGE_CODE[uf];
+    const munId = mun ? munMap[mun] : '';
+    if (stateBox) stateBox.innerHTML = `Consultando economia de <strong>${esc(uf)}</strong> no IBGE SIDRA e PNAD Contínua...`;
+    if (cityBox) {
+        cityBox.innerHTML = munId
+            ? `Consultando PIB setorial e mercado formal de <strong>${esc(mun)}/${esc(uf)}</strong> no IBGE...`
+            : `Selecione uma <strong>Cidade</strong> de ${esc(uf)} no topo (ou toque na aba <strong>🏛️ Estado (${esc(uf)})</strong> acima).`;
+    }
+
+    const locs5938 = `${munId ? `N6[${munId}]|` : ''}N3[${ufCode}]|N1[all]`;
+    const [pibRes, desempRes, rendaRes, popUfRes, rgfRes] = await Promise.allSettled([
+        fetch(`https://servicodados.ibge.gov.br/api/v3/agregados/5938/periodos/-3/variaveis/37|497|496|516|520|6574|528|543?localidades=${locs5938}`),
+        fetch(`https://servicodados.ibge.gov.br/api/v3/agregados/4099/periodos/-1/variaveis/4099?localidades=N3[${ufCode}]|N1[all]`),
+        fetch(`https://servicodados.ibge.gov.br/api/v3/agregados/5436/periodos/-1/variaveis/5932?localidades=N3[${ufCode}]|N1[all]`),
+        fetch(`https://servicodados.ibge.gov.br/api/v3/agregados/4714/periodos/2022/variaveis/93?localidades=N3[${ufCode}]`),
+        getSiconfiRgf()
+    ]);
+    if (seq !== econSeq) return;
+
+    const pibJson = pibRes.status === 'fulfilled' && pibRes.value.ok ? await pibRes.value.json() : [];
+    const desJson = desempRes.status === 'fulfilled' && desempRes.value.ok ? await desempRes.value.json() : [];
+    const renJson = rendaRes.status === 'fulfilled' && rendaRes.value.ok ? await rendaRes.value.json() : [];
+    const popJson = popUfRes.status === 'fulfilled' && popUfRes.value.ok ? await popUfRes.value.json() : [];
+    const rgfMap = rgfRes.status === 'fulfilled' ? (rgfRes.value || {}) : {};
+    if (seq !== econSeq) return;
+
+    const munS = munId ? extractSidraSeries(pibJson, munId) : {};
+    const ufS = extractSidraSeries(pibJson, ufCode);
+    const brS = extractSidraSeries(pibJson, '1');
+    const desUf = extractSidraSeries(desJson, ufCode)['4099'] || null;
+    const desBr = extractSidraSeries(desJson, '1')['4099'] || null;
+    const renUf = extractSidraSeries(renJson, ufCode)['5932'] || null;
+    const renBr = extractSidraSeries(renJson, '1')['5932'] || null;
+    const popUf = extractSidraSeries(popJson, ufCode)['93'] || null;
+
+    lastEconBundle = { uf, mun, munId, munS, ufS, brS, desUf, desBr, renUf, renBr, popUf, rgfUf: rgfMap[`UF:${uf}`] };
+    if ($('econScopeBadge')) $('econScopeBadge').textContent = mun ? `${mun}/${uf}` : uf;
+    if ($('hubEconTag')) {
+        $('hubEconTag').textContent = desUf ? `${uf}: desemp. ${desUf.val.toLocaleString('pt-BR')}%` : 'Cidade · UF · País';
+    }
+
+    renderEconCitySection();
+    renderEconStateSection();
+}
+
+function renderSectorBarsHtml(title, sec, refUf, refBr) {
+    if (!sec || (sec.agro == null && sec.ind == null && sec.serv == null)) return '';
+    const rows = [
+        ['🏪 Comércio, Logística & Serviços Privados', sec.serv, refUf?.serv, refBr?.serv, '#0284c7'],
+        ['🏭 Indústria, Energia & Construção', sec.ind, refUf?.ind, refBr?.ind, '#7c3aed'],
+        ['🌾 Agropecuária (Campo)', sec.agro, refUf?.agro, refBr?.agro, '#16a34a'],
+        ['🏛️ Administração, Saúde e Educação Públicas', sec.adm, refUf?.adm, refBr?.adm, '#d97706']
+    ];
+    return `
+        <h3>DNA Econômico — De onde vem a riqueza (${esc(sec.ano || 'IBGE')})</h3>
+        ${rows.map(([lbl, val, vUf, vBr, col]) => {
+            if (val == null) return '';
+            const cmpParts = [];
+            if (vUf != null) cmpParts.push(`UF: ${vUf.toFixed(1)}%`);
+            if (vBr != null) cmpParts.push(`BR: ${vBr.toFixed(1)}%`);
+            return `
+                <div style="margin-bottom:8px;">
+                    <div style="display:flex; justify-content:space-between; gap:8px; font-size:12px;">
+                        <span><strong>${lbl}</strong></span>
+                        <strong>${val.toFixed(1)}%</strong>
+                    </div>
+                    <div class="cat-bar-bg" style="height:8px;"><div class="cat-bar-fill" style="width:${Math.min(100, val)}%; background:${col};"></div></div>
+                    ${cmpParts.length ? `<div class="metric-note">Comparativo: ${cmpParts.join(' • ')}</div>` : ''}
+                </div>
+            `;
+        }).join('')}
+    `;
+}
+
+function renderEconCitySection() {
+    const box = $('econCityPanel');
+    if (!box) return;
+    const b = lastEconBundle;
+    if (!b || !b.mun || !b.munId) {
+        box.className = 'insight';
+        box.innerHTML = 'Selecione sua <strong>Cidade</strong> no topo para carregar o PIB, a divisão por setores, empregos formais e salários do município.';
+        return;
+    }
+
+    const ms = b.munS, us = b.ufS, bs = b.brS;
+    const pibReais = ms['37'] ? ms['37'].val * 1000 : null; // Variável 37 está em Mil Reais
+    const pibAno = ms['37']?.ano || '';
+    const impProdReais = ms['543'] ? ms['543'].val * 1000 : null;
+    const partUf = ms['497']?.val ?? null;
+    const partBr = ms['496']?.val ?? null;
+
+    const secMun = {
+        ano: ms['516']?.ano || ms['6574']?.ano || '',
+        agro: ms['516']?.val ?? null,
+        ind: ms['520']?.val ?? null,
+        serv: ms['6574']?.val ?? null,
+        adm: ms['528']?.val ?? null
+    };
+    const secUf = { agro: us['516']?.val ?? null, ind: us['520']?.val ?? null, serv: us['6574']?.val ?? null, adm: us['528']?.val ?? null };
+    const secBr = { agro: bs['516']?.val ?? null, ind: bs['520']?.val ?? null, serv: bs['6574']?.val ?? null, adm: bs['528']?.val ?? null };
+
+    const perfil = secMun.serv != null ? classifyEconomicProfile(secMun, `${b.mun}/${b.uf}`) : null;
+    const salSm = cityDiag?.salMed?.val ?? null;
+    const salReaisEst = salSm != null ? salSm * SALARIO_MINIMO_2026 : null;
+    const ocup = cityDiag?.ocup?.val ?? null;
+    const pibPc = cityDiag?.pib?.val ?? (pibReais && cityDiag?.pop ? pibReais / cityDiag.pop : null);
+
+    box.className = '';
+    box.innerHTML = `
+        ${perfil ? `<div class="insight ${perfil.cls}"><strong>${esc(perfil.tag)}</strong><br>${esc(perfil.resumo)}<br><br><strong>O que isso significa para quem mora e trabalha aqui:</strong> ${esc(perfil.impacto)}</div>` : ''}
+        <div class="metrics">
+            <div class="metric-box"><div class="metric-label">PIB de ${esc(b.mun)} (${esc(pibAno)})</div><div class="metric-value">${pibReais ? fmtCompact(pibReais) : '--'}</div><div class="metric-note">${partUf != null ? `${partUf.toLocaleString('pt-BR')}% do PIB de ${esc(b.uf)}` : ''}</div></div>
+            <div class="metric-box"><div class="metric-label">PIB per capita</div><div class="metric-value">${pibPc ? fmtBRL(pibPc) : '--'}</div><div class="metric-note">${partBr != null ? `${partBr.toLocaleString('pt-BR')}% do PIB do Brasil` : 'Riqueza gerada / hab.'}</div></div>
+            <div class="metric-box"><div class="metric-label">Empregos Formais (CEMPRE)</div><div class="metric-value">${ocup ? ocup.toLocaleString('pt-BR') : '--'}</div><div class="metric-note">${cityDiag?.ocup?.ano ? 'Base IBGE ' + esc(cityDiag.ocup.ano) : 'Pessoal ocupado'}</div></div>
+            <div class="metric-box"><div class="metric-label">Salário Médio Formal</div><div class="metric-value">${salSm != null ? salSm.toLocaleString('pt-BR') + ' SM' : '--'}</div><div class="metric-note">${salReaisEst ? `~${fmtBRL(salReaisEst)} em SM 2026` : ''}</div></div>
+            <div class="metric-box"><div class="metric-label">Impostos s/ Produtos</div><div class="metric-value">${impProdReais ? fmtCompact(impProdReais) : '--'}</div><div class="metric-note">${ms['543']?.ano ? `ICMS/IPI/ISS líq. (${esc(ms['543'].ano)})` : ''}</div></div>
+            <div class="metric-box"><div class="metric-label">Orçamento da Prefeitura</div><div class="metric-value">${cityDiag?.rec ? fmtCompact(cityDiag.rec.val) : '--'}</div><div class="metric-note">${cityDiag?.pcVal ? fmtBRL(cityDiag.pcVal) + '/hab' : ''}</div></div>
+        </div>
+        ${renderSectorBarsHtml(b.mun, secMun, secUf, secBr)}
+        <details style="margin-top:8px;">
+            <summary>📐 Como o PIB e o Salário da Cidade são calculados (IBGE)?</summary>
+            <div class="body">
+                • <strong>PIB Municipal (IBGE SIDRA Tabela 5938):</strong> <code>PIB = Valor Adicionado Bruto (Agropecuária + Indústria + Serviços Privados + Administração Pública) + Impostos Líquidos de Subsídios sobre Produtos</code>. Atenção: PIB alto per capita não significa que todo morador ganha esse valor — mede toda a produção econômica (inclusive grandes indústrias/exportadoras) dividida pela população.<br>
+                • <strong>Salário Médio Formal (IBGE CEMPRE ind. 29765):</strong> medido pelo IBGE em múltiplos do Salário Mínimo oficial sobre todos os trabalhadores formais registrados nas empresas e órgãos atuantes no município (convertido acima pela referência do SM 2026 de <code>R$ 1.621,00</code>).<br>
+                • <strong>Peso da Administração Pública (var. 528):</strong> mede o quanto a economia local depende dos gastos com saúde, educação e folha pública versus o motor privado.
+            </div>
+        </details>
+    `;
+}
+
+function renderEconStateSection() {
+    const box = $('econStatePanel');
+    if (!box) return;
+    const b = lastEconBundle;
+    if (!b || !b.uf) {
+        box.className = 'insight';
+        box.innerHTML = 'Selecione seu <strong>Estado (UF)</strong> no topo.';
+        return;
+    }
+
+    const us = b.ufS, bs = b.brS;
+    const pibUfReais = us['37'] ? us['37'].val * 1000 : null;
+    const pibUfAno = us['37']?.ano || '';
+    const partBr = us['496']?.val ?? null;
+    const pibUfPc = pibUfReais && b.popUf?.val ? pibUfReais / b.popUf.val : null;
+
+    const secUf = {
+        ano: us['516']?.ano || '',
+        agro: us['516']?.val ?? null,
+        ind: us['520']?.val ?? null,
+        serv: us['6574']?.val ?? null,
+        adm: us['528']?.val ?? null
+    };
+    const secBr = { agro: bs['516']?.val ?? null, ind: bs['520']?.val ?? null, serv: bs['6574']?.val ?? null, adm: bs['528']?.val ?? null };
+    const perfilUf = secUf.serv != null ? classifyEconomicProfile(secUf, `Estado de ${b.uf}`) : null;
+    const rgfUf = Array.isArray(b.rgfUf) ? b.rgfUf : null;
+
+    const diffDesemp = b.desUf && b.desBr ? (b.desUf.val - b.desBr.val) : null;
+    const diffRenda = b.renUf && b.renBr ? (b.renUf.val - b.renBr.val) : null;
+
+    box.className = '';
+    box.innerHTML = `
+        ${perfilUf ? `<div class="insight ${perfilUf.cls}"><strong>${esc(perfilUf.tag)} — ${esc(b.uf)}</strong><br>${esc(perfilUf.resumo)}</div>` : ''}
+        <div class="metrics">
+            <div class="metric-box"><div class="metric-label">PIB de ${esc(b.uf)} (${esc(pibUfAno)})</div><div class="metric-value">${pibUfReais ? fmtCompact(pibUfReais) : '--'}</div><div class="metric-note">${partBr != null ? `${partBr.toLocaleString('pt-BR')}% do PIB Nacional` : ''}</div></div>
+            <div class="metric-box"><div class="metric-label">PIB Estadual / hab.</div><div class="metric-value">${pibUfPc ? fmtBRL(pibUfPc) : '--'}</div><div class="metric-note">${b.popUf ? `${b.popUf.val.toLocaleString('pt-BR')} hab. (Censo)` : ''}</div></div>
+            <div class="metric-box"><div class="metric-label">Desemprego em ${esc(b.uf)} (PNAD)</div><div class="metric-value" style="color:${b.desUf && b.desUf.val <= 5.5 ? 'var(--yes)' : 'var(--warn)'}">${b.desUf ? b.desUf.val.toLocaleString('pt-BR') + '%' : '--'}</div><div class="metric-note">${b.desUf ? `${fmtTrimestrePnad(b.desUf.ano)} (BR: ${b.desBr ? b.desBr.val.toLocaleString('pt-BR') + '%' : '--'})` : ''}</div></div>
+            <div class="metric-box"><div class="metric-label">Renda Média Real (${esc(b.uf)})</div><div class="metric-value">${b.renUf ? fmtBRL(b.renUf.val) : '--'}</div><div class="metric-note">${b.renBr ? `Média Brasil: ${fmtBRL(b.renBr.val)}` : ''}</div></div>
+            <div class="metric-box"><div class="metric-label">Folha Governo ${esc(b.uf)} (LRF)</div><div class="metric-value" style="color:${rgfUf && rgfUf[0] > 49 ? 'var(--no)' : rgfUf && rgfUf[0] >= 44.1 ? 'var(--warn)' : 'var(--yes)'}">${rgfUf ? Number(rgfUf[0]).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + '%' : '--'}</div><div class="metric-note">${rgfUf ? `Teto estadual: 49% (${esc(rgfUf[2])})` : 'SICONFI RGF'}</div></div>
+            <div class="metric-box"><div class="metric-label">Impostos Gerados (${esc(b.uf)})</div><div class="metric-value">${us['543'] ? fmtCompact(us['543'].val * 1000) : '--'}</div><div class="metric-note">${us['543']?.ano ? `ICMS/IPI líq. (${esc(us['543'].ano)})` : ''}</div></div>
+        </div>
+        ${b.desUf && b.renUf ? `
+            <div class="insight ${diffDesemp != null && diffDesemp <= 0 ? 'ok' : 'warn'}">
+                <strong>💼 Mercado de Trabalho em ${esc(b.uf)} vs. Brasil (${esc(fmtTrimestrePnad(b.desUf.ano))}):</strong><br>
+                A taxa de desocupação estadual está em <strong>${b.desUf.val.toLocaleString('pt-BR')}%</strong> (${diffDesemp <= 0 ? `${Math.abs(diffDesemp).toFixed(1)} p.p. menor que a média nacional` : `${diffDesemp.toFixed(1)} p.p. acima da média nacional`}) e o rendimento médio habitual do trabalhador é <strong>${fmtBRL(b.renUf.val)}/mês</strong> (${diffRenda >= 0 ? `+${fmtBRL(diffRenda)} acima` : `${fmtBRL(Math.abs(diffRenda))} abaixo`} da média brasileira de ${fmtBRL(b.renBr.val)}).
+            </div>
+        ` : ''}
+        ${renderSectorBarsHtml(b.uf, secUf, null, secBr)}
+        <details style="margin-top:8px;">
+            <summary>📐 Como o Desemprego e a Renda Estadual são medidos (PNAD Contínua)?</summary>
+            <div class="body">
+                • <strong>Taxa de Desocupação (IBGE Agregado 4099):</strong> <code>(Pessoas desocupadas que procuraram trabalho ativamente ÷ Força de Trabalho Total de 14 anos ou mais) × 100</code>. Quem não procurou emprego no período não entra como desocupado (fica fora da força de trabalho).<br>
+                • <strong>Rendimento Médio Real Habitual (IBGE Agregado 5436, var. 5932):</strong> média mensal deflacionada pelo IPCA/INPC de todos os trabalhos (CLT, autônomos/CNPJ, estatutários e informais) na UF.<br>
+                • <strong>Folha do Executivo Estadual (LC 101/2000, art. 20, II, c):</strong> nos Estados e no DF o limite máximo da LRF para o Poder Executivo é de <strong>49,0% da RCL</strong> (Alerta em 44,1% e Prudencial em 46,55%).
+            </div>
+        </details>
+    `;
+}
+
+function renderEconNationalPanel() {
+    const box = $('econCountryPanel');
+    if (!box) return;
+    const e = natEcon || {};
+    const fmtSgs = (obj, suf = '%') => obj ? Number(obj.valor).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + suf : '--';
+    const jr = e.juroReal != null ? e.juroReal.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' : '--';
+    const pibBr = lastEconBundle?.brS?.['37'] ? fmtCompact(lastEconBundle.brS['37'].val * 1000) : 'R$ 10,94 tri';
+
+    box.innerHTML = `
+        <div class="metrics">
+            <div class="metric-box"><div class="metric-label">Meta Selic (BCB 432)</div><div class="metric-value">${fmtSgs(e.selic)}</div><div class="metric-note">${esc(e.selic?.data || 'Juro básico a.a.')}</div></div>
+            <div class="metric-box"><div class="metric-label">Inflação IPCA 12m (13522)</div><div class="metric-value">${fmtSgs(e.ipca)}</div><div class="metric-note">${esc(e.ipca?.data || 'Meta CMN: 3,0% ±1,5')}</div></div>
+            <div class="metric-box"><div class="metric-label">Juro Real (Fisher)</div><div class="metric-value">${jr}</div><div class="metric-note">Selic descontado o IPCA</div></div>
+            <div class="metric-box"><div class="metric-label">Dólar PTAX (BCB 1)</div><div class="metric-value">${e.dolar ? 'R$ ' + Number(e.dolar.valor).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'R$ --'}</div><div class="metric-note">${esc(e.dolar?.data || 'Câmbio oficial')}</div></div>
+            <div class="metric-box"><div class="metric-label">Desocupação Brasil (24369)</div><div class="metric-value">${fmtSgs(e.desemp)}</div><div class="metric-note">${esc(e.desemp?.data || 'PNAD Contínua')}</div></div>
+            <div class="metric-box"><div class="metric-label">Dívida Bruta / PIB (13762)</div><div class="metric-value">${fmtSgs(e.divida)}</div><div class="metric-note">${esc(e.divida?.data || 'DBGG (% do PIB)')}</div></div>
+            <div class="metric-box"><div class="metric-label">Endividamento Famílias</div><div class="metric-value">${fmtSgs(e.endiv)}</div><div class="metric-note">${esc(e.endiv?.data || '% da renda 12m (29037)')}</div></div>
+            <div class="metric-box"><div class="metric-label">Inadimplência PF (&gt;90d)</div><div class="metric-value">${fmtSgs(e.inad)}</div><div class="metric-note">${esc(e.inad?.data || 'Série BCB 21082')}</div></div>
+        </div>
+        <div class="insight">
+            <strong>🇧🇷 Leitura Integrada do País (PIB Nominal ${esc(pibBr)}${e.ibc ? ` • Índice IBC-Br: ${Number(e.ibc.valor).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}` : ''}):</strong><br>
+            • <strong>Juros × Inflação:</strong> o Banco Central sobe a <strong>Selic</strong> quando a inflação (<strong>IPCA</strong>) foge da meta de <strong>3,0%</strong> (teto de tolerância <strong>4,5%</strong> — Decreto 11.550/2023). Selic alta freia consumo parcelado e encarece a rolagem da <strong>Dívida Pública</strong>, mas premia quem poupa em renda fixa.<br>
+            • <strong>Endividamento × Inadimplência:</strong> <em>Endividamento</em> mede quantos % da renda anual das famílias estão comprometidos com empréstimos/financiamentos; <em>Inadimplência</em> mede a fatia de crédito em atraso acima de 90 dias (quando sobe, bancos travam crédito e exigem juros maiores).
+        </div>
+        <details>
+            <summary>📐 Fórmulas Exatas e Séries Oficiais do Banco Central (SGS)</summary>
+            <div class="body">
+                • <strong>Equação Exata de Fisher (Juro Real ex-post):</strong> muitos erram fazendo apenas <code>Selic − IPCA</code>. A fórmula financeira exata usada no app é <code>[(1 + Selic/100) ÷ (1 + IPCA/100) − 1] × 100</code>.<br>
+                • <strong>Códigos SGS auditáveis em <code>api.bcb.gov.br</code>:</strong> <code>432</code> (Meta Selic COPOM), <code>13522</code> (IPCA acumulado 12m IBGE), <code>1</code> (Dólar PTAX venda), <code>24369</code> (Desocupação PNAD), <code>13762</code> (Dívida Bruta do Governo Geral % PIB), <code>24364</code> (IBC-Br dessazonalizado), <code>29037</code> (Endividamento das famílias com o SFN) e <code>21082</code> (Inadimplência da carteira de crédito PF).
+            </div>
+        </details>
+    `;
+}
+
+function renderEconFlowGuide() {
+    const box = $('econFlowGuide');
+    if (!box || box.dataset.ready === '1') return;
+    box.dataset.ready = '1';
+    box.innerHTML = `
+        <details open>
+            <summary>1. Por que a economia muda tanto de uma cidade para outra?</summary>
+            <div class="body">
+                Toda cidade tem duas camadas: a <strong>economia de base (exportadora)</strong> — que traz dinheiro <em>de fora</em> para dentro da cidade — e a <strong>economia local</strong> (mercado, padaria, barbearia, oficina) que faz esse dinheiro girar lá dentro.<br><br>
+                • <strong>Polo Agroindustrial/Logístico (ex.: Rondonópolis, Sorriso, Rio Verde):</strong> indústrias de esmagamento, terminais ferroviários/rodoviários e insumos vendem para o mundo inteiro. Isso injeta bilhões novos e puxa vagas técnicas em operação, estoque, transporte, mecânica, contabilidade e TI.<br>
+                • <strong>Capital Administrativa e de Serviços (ex.: Cuiabá, Brasília, capitais):</strong> concentra sedes do Governo, Assembleia, Tribunais, universidades e hospitais-polo. O dinheiro entra via orçamento público estadual/federal e consumo de moradores de cidades vizinhas que vão buscar serviços especializados.<br>
+                • <strong>Municípios Pequenos Dependentes de FPM (maioria das ~5 mil cidades até 50 mil hab.):</strong> pouca indústria própria; a prefeitura e as aposentadorias do INSS são os maiores empregadores. Se o FPM cai ou a folha incha com comissionados, a cidade trava.
+            </div>
+        </details>
+        <details>
+            <summary>2. Para onde vai cada imposto que você paga e como ele volta?</summary>
+            <div class="body">
+                • <strong>Fica 100% na sua Prefeitura (Art. 156 CF):</strong> <strong>IPTU</strong> (imóveis urbanos), <strong>ISS</strong> (qualquer serviço prestado: oficina, internet local, faculdade, médico, banco) e <strong>ITBI</strong> (compra de imóvel).<br>
+                • <strong>Vai para o Estado, mas parte volta para a sua Cidade (Arts. 155 e 158 CF):</strong>
+                  <br>— <strong>ICMS</strong> (embutido em mercadorias, luz, combustível e telecom): <strong>75%</strong> fica com o Governo do Estado e <strong>25% volta para as Prefeituras</strong> (pelo menos 65% desse retorno é proporcional ao <em>Valor Adicionado Fiscal</em> — por isso cidades industriais/exportadoras recebem muito mais cota-parte de ICMS!).
+                  <br>— <strong>IPVA</strong> (veículos): <strong>50% Estado</strong> e <strong>50% Prefeitura</strong> onde o veículo está emplacado!<br>
+                • <strong>Vai para Brasília (União), mas retorna em fundos (Arts. 153 e 159 CF):</strong> <strong>IR</strong>, <strong>IPI</strong>, <strong>PIS/COFINS</strong> e <strong>INSS</strong>. Parte do IR + IPI abastece o <strong>FPM</strong> (Fundo de Participação dos Municípios) e o <strong>FPE</strong> (Estados), além dos repasses carimbados do <strong>SUS</strong>, <strong>FUNDEB</strong> e <strong>Emendas Parlamentares</strong>.
+            </div>
+        </details>
+        <details>
+            <summary>3. Como acompanhar a economia sem cair em narrativa política?</summary>
+            <div class="body">
+                Olhe sempre <strong>4 números juntos</strong> em vez de um número isolado:<br>
+                <strong>1. Renda Real vs. IPCA:</strong> seu salário subiu acima do IPCA de 12 meses? Se não, você empobreceu mesmo com aumento nominal.<br>
+                <strong>2. Desocupação + Salário Médio Formal:</strong> emprego crescendo com salário médio caindo indica vagas precarizadas; ambos subindo indicam crescimento saudável.<br>
+                <strong>3. Juro Real (Selic vs. IPCA) + Dívida/PIB:</strong> quando o governo gasta mal e a dívida/PIB dispara, o mercado cobra juros maiores e a Selic demora a cair — encarecendo crédito para todo mundo.<br>
+                <strong>4. Superávit + Investimento Real na Cidade:</strong> caixa cheio sem obra entregue ou sem remédio não é "boa gestão" — é omissão administrativa.
+            </div>
+        </details>
+        <div class="btn-wrap">
+            <a class="btn-link" href="https://www.bcb.gov.br/estatisticas" target="_blank" rel="noopener noreferrer">Banco Central (SGS) ↗</a>
+            <a class="btn-link" href="https://cidades.ibge.gov.br/" target="_blank" rel="noopener noreferrer">IBGE Cidades ↗</a>
+            <a class="btn-link" href="https://sidra.ibge.gov.br/" target="_blank" rel="noopener noreferrer">IBGE SIDRA ↗</a>
+            <a class="btn-link" href="https://www.tesourotransparente.gov.br/" target="_blank" rel="noopener noreferrer">Tesouro Transparente ↗</a>
+            <a class="btn-link" href="https://siconfi.tesouro.gov.br/" target="_blank" rel="noopener noreferrer">SICONFI Contas ↗</a>
+        </div>
+    `;
+}
+
+// ==================== ENCICLOPÉDIA GLOBAL: EXPLICAÇÕES DE TODOS OS CÁLCULOS, FONTES E LEIS ====================
+function openMethodologyModal() {
+    modalSeq++;
+    $('modalTitle').textContent = '📖 Guia Completo: Cálculos, Fontes e Leis';
+    $('modalSub').textContent = 'Transparência total sobre como cada número, alerta e modelo jurídico do Cidadão BR funciona.';
+    $('modalBody').innerHTML = `
+        <div class="insight ok">
+            <strong>Princípio Zero Números Inventados:</strong> nenhum indicador fiscal, populacional, eleitoral ou econômico é "chutado". Tudo vem ao vivo de <strong>7 APIs oficiais (.gov.br)</strong> ou das bases públicas auditáveis em <code>data/</code> (TSE e Tesouro Nacional), com fórmulas matemáticas determinísticas no seu próprio navegador.
+        </div>
+
+        <details open>
+            <summary>🧮 1. Fórmulas das 6 Calculadoras Cidadãs</summary>
+            <div class="body">
+                • <strong>Salário Líquido CLT 2026:</strong> INSS progressivo por fatias (<code>7,5%</code> até R$ 1.621; <code>9%</code> até R$ 2.902,84; <code>12%</code> até R$ 4.354,27; <code>14%</code> até o teto de R$ 8.475,55 — EC 103/2019). IRRF 2026 com isenção até R$ 5.000, redutor linear <code>978,62 − 0,133145 × Bruto</code> até R$ 7.350 e escolha automática entre deduções legais (<code>INSS + R$ 189,59/dep</code>) e desconto simplificado (<code>R$ 607,20</code>). Vale-Transporte limitado a <code>6%</code> do bruto (Lei 7.418/1985).<br><br>
+                • <strong>Rescisão CLT:</strong> Saldo <code>(Salário/30 × dias)</code> + Aviso Prévio Indenizado <code>30 + 3d/ano completo até 90d</code> (Lei 12.506/2011) + Férias prop. acrescidas de <code>1/3</code> (Art. 7º, XVII CF) + 13º prop. (Lei 4.090/1962) + FGTS <code>8%/mês</code> acrescido de multa de <code>40%</code> na dispensa sem justa causa (Lei 8.036/1990, art. 18, § 1º).<br><br>
+                • <strong>Imposto & Subsídio:</strong> carga média brasileira de <code>~33%</code> sobre renda/consumo (Lei 12.741/2012) comparada ao subsídio parlamentar federal de <code>R$ 46.366,19</code> (Dec. Legislativo 172/2022 / teto Art. 37, XI CF).<br><br>
+                • <strong>SVA em Faturas:</strong> perda anual <code>12 × SVA</code> e repetição do indébito <strong>em dobro</strong> (<code>24 × SVA</code> em 1 ano — CDC art. 39, III e art. 42, parágrafo único).<br><br>
+                • <strong>Conta de Luz (kWh):</strong> <code>(Watts × Horas/dia × 30) ÷ 1.000 × Tarifa</code> (direitos de ressarcimento na REN ANEEL 1.000/2021 e Tarifa Social Lei 12.212/2010).<br><br>
+                • <strong>Juros de Parcelamento (Tabela Price):</strong> busca binária da taxa mensal <code>i</code> em <code>PV = PMT × [1 − (1 + i)^(−n)] ÷ i</code> e direito ao CET e desconto na antecipação (CDC art. 52, § 2º).
+            </div>
+        </details>
+
+        <details>
+            <summary>📊 2. Pisos Constitucionais, LRF e Diagnóstico da Cidade</summary>
+            <div class="body">
+                • <strong>Saúde (LC 141/2012):</strong> mínimo de <strong>15%</strong> dos impostos/transferências nos Municípios e <strong>12%</strong> nos Estados (fonte ao vivo: API SIOPS/Ministério da Saúde, ind. 3.2 e 2.1–2.5).<br>
+                • <strong>Educação (Art. 212 CF) & FUNDEB (Art. 212-A CF / Lei 14.113/2020):</strong> mínimo de <strong>25%</strong> em MDE (Municípios/Estados, 18% União) e mínimo de <strong>70%</strong> do FUNDEB na remuneração dos profissionais da educação (fonte ao vivo: API SIOPE/FNDE, ind. 1.1 e 1.2).<br>
+                • <strong>Folha de Pessoal — LRF (LC 101/2000, arts. 19 a 23):</strong> no Executivo Municipal o teto é <strong>54,0% da RCL</strong> (Alerta 48,6% · Prudencial 51,3%); no Executivo Estadual e no DF o teto é <strong>49,0% da RCL</strong> (Alerta 44,1% · Prudencial 46,55% — fonte: SICONFI/Tesouro Nacional, RGF Anexo 01).<br>
+                • <strong>Saneamento Básico (Lei 14.026/2020, art. 11-B):</strong> universalização obrigatória de <strong>99%</strong> de água potável e <strong>90%</strong> de coleta/tratamento de esgoto até 2033.<br>
+                • <strong>LC 237/2026 (cidades até 65 mil hab.):</strong> flexibilizou exigências de adimplência/prestação de contas anterior para recebimento de transferências voluntárias da União, sem extinguir a fiscalização de TCEs, TCU e MP.
+            </div>
+        </details>
+
+        <details>
+            <summary>🔎 3. Radar de Inconsistências, Emendas Pix e Licitações</summary>
+            <div class="body">
+                • <strong>Emendas Pix (TransfereGov — Art. 166-A da CF e ADPF 854/STF):</strong> audita planos de ação pelo CNPJ oficial da prefeitura, checando: 1) mínimo constitucional de <strong>70% em despesas de capital/investimento</strong> (Art. 166-A, § 5º CF); 2) vedação de classificar eventos/festas como investimento permanente (Lei 4.320/1964, art. 12, § 4º); 3) gestão em conta bancária específica rastreável; 4) entrega de Relatório de Gestão após o fim da vigência.<br><br>
+                • <strong>Limites de Licitações e Contratos (Lei 14.133/2021 + Decreto 12.807/2025 — vigência 2026):</strong>
+                  <br>— Aditivos contratuais (art. 125): até <strong>25%</strong> para obras, serviços e compras; até <strong>50%</strong> para reforma de edifício ou equipamento.
+                  <br>— Dispensa de licitação por valor (art. 75, I e II): até <strong>R$ 130.984,20</strong> para obras, serviços de engenharia e manutenção de veículos; até <strong>R$ 65.492,11</strong> para compras e demais serviços (vedado fracionar várias compras no mesmo ano para escapar da licitação — art. 75, § 1º).
+                  <br>— Garantia legal de obras públicas: <strong>5 anos</strong> pela solidez e segurança da obra (Código Civil art. 618 e Lei 14.133/2021 art. 140, § 6º).
+            </div>
+        </details>
+
+        <details>
+            <summary>📈 4. Economia (Cidade, Estado e País)</summary>
+            <div class="body">
+                • <strong>PIB e Setores (IBGE SIDRA Tabela 5938):</strong> decompõe o Valor Adicionado Bruto da cidade, do estado e do país em Agropecuária (var. 516), Indústria (520), Serviços Privados (6574) e Administração Pública (528), além dos impostos líquidos sobre produtos (543) e participação na UF (497) e no Brasil (496).<br>
+                • <strong>Trabalho Estadual (PNAD Contínua 4099 e 5436):</strong> taxa trimestral de desocupação e rendimento médio real habitual de todos os trabalhos na UF comparados à média nacional.<br>
+                • <strong>Macroeconomia Nacional (BCB SGS):</strong> Equação Exata de Fisher <code>((1 + Selic) ÷ (1 + IPCA) − 1) × 100</code>, Câmbio PTAX, Dívida Bruta/PIB, IBC-Br, Endividamento e Inadimplência das famílias.
+            </div>
+        </details>
+
+        <details>
+            <summary>⚖️ 5. Leis do Cotidiano, Prazos e Privacidade</summary>
+            <div class="body">
+                • <strong>LAI (Lei 12.527/2011):</strong> qualquer cidadão pode exigir dados públicos sem precisar justificar o motivo (art. 10); prazo de <strong>20 dias + 10 dias</strong> (art. 11) e Recurso em <strong>10 dias</strong> (art. 15).<br>
+                • <strong>Ouvidorias (Lei 13.460/2017):</strong> prazo máximo de <strong>30 + 30 dias</strong>.<br>
+                • <strong>Juizado Especial Cível (Lei 9.099/1995, art. 9º):</strong> causas cíveis de até <strong>20 salários mínimos</strong> são gratuitas em 1ª instância e não exigem advogado.<br>
+                • <strong>Perturbação do Sossego (Decreto-Lei 3.688/1941 — LCP art. 42):</strong> vale em qualquer horário do dia ou da noite (não existe "liberado até as 22h").<br>
+                • <strong>Educação e Estágio:</strong> proibida retenção de documentos escolares por inadimplência (Lei 9.870/1999, art. 6º); 1ª via de diploma gratuita (Portaria MEC 1.095/2018); jornada máxima de estágio de 6h/dia e 30h/semana com recesso remunerado de 30 dias (Lei 11.788/2008).<br>
+                • <strong>Privacidade e Código Aberto:</strong> 100% <em>client-side</em>, zero cookies de rastreamento e zero servidores intermediários.
+            </div>
+        </details>
+    `;
+    openModalUI();
+}
+
 // Inicialização dos módulos do Portal
 setPolGuia('mun', document.querySelector('#polGuiaPills .pill-btn'));
 setDirCat('consumidor', document.querySelector('#dirPills .pill-btn'));
@@ -5708,6 +6292,7 @@ renderMural();
 renderFieldChecklist();
 montaAuditoriaCampo();
 runContractVerifier();
+renderEconFlowGuide();
 updateOnboardHint();
 const initHash = (location.hash || '').replace(/^#/, '');
 openModule(MOD_TITLES[initHash] ? initHash : 'home', true);

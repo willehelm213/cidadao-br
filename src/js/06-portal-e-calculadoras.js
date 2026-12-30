@@ -1,5 +1,7 @@
 // ==================== 8. PORTAL DE CIDADANIA (v7): BUSCA, DIREITOS, CONVIVÊNCIA, EDUCAÇÃO, CUIDADOS E MURAL ====================
 const SEARCH_INDEX = [
+    { k: 'economia pib emprego renda desemprego estado cidade pais brasil inflacao selic dolar agro industria servicos icms ipva fpm como dinheiro circula', t: '📈 Economia: Cidade, Estado e País (PIB Setorial, Empregos, Renda e Juros)', d: 'Entenda e acompanhe ao vivo o DNA econômico da sua cidade, do seu estado e do Brasil (IBGE + BCB)', go: () => openModule('economia') },
+    { k: 'como funciona calculos formulas leis metodologia fontes explicacao regras transparencia', t: '📖 Guia Completo do App: Todos os Cálculos, Fórmulas, Fontes e Leis', d: 'Veja passo a passo como cada conta do aplicativo é feita e qual artigo de lei fundamenta cada regra', go: () => openMethodologyModal() },
     { k: 'inconsistencia auditoria irregularidade obra parada placa superavit falta remedio escola sem professor emenda pix aditivo dispensa licitacao superfaturamento fantasma', t: '🔎 Radar de Inconsistências Públicas (Cidade, Obras, Educação, Saúde e Contratos)', d: 'Cruze 7 APIs oficiais, audite Emendas Pix, inspecione obras/escolas/UBS e cheque limites da Lei 14.133', go: () => openModule('auditoria') },
     { k: 'emenda pix transferencia especial prestacao de contas plano de trabalho impedido transferegov', t: 'Auditoria ao Vivo de Emendas Pix (TransfereGov)', d: 'Veja quem enviou Emendas Pix para sua prefeitura, se há verba travada ou prazo vencido sem prestação de contas', go: () => { openModule('auditoria'); setAuditFilter('infra', document.querySelectorAll('#auditFilterRow .pill-btn')[1]); } },
     { k: 'aditivo contrato licitacao dispensa fracionamento 25% 50% lei 14133 sobrepreco obra reforma', t: 'Verificador de Aditivos e Dispensas sem Licitação (Lei 14.133/2021)', d: 'Teste valores de placas de obras e contratos contra os tetos legais de 2026', go: () => { openModule('auditoria'); setTimeout(() => $('audContTipo')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100); } },
@@ -398,6 +400,15 @@ function calcLiq() {
         ${vtDesc > 0 ? `<div class="expense-row"><span>(-) Vale-Transporte (teto 6%)</span><strong style="color:var(--no)">- ${fmtBRL(vtDesc)}</strong></div>` : ''}
         ${outros > 0 ? `<div class="expense-row"><span>(-) Outros descontos</span><strong style="color:var(--no)">- ${fmtBRL(outros)}</strong></div>` : ''}
         <div class="expense-row"><span>(+) FGTS depositado pela empresa (8%)</span><strong style="color:var(--accent)">${fmtBRL(fgtsMes)}/mês</strong></div>
+        <details style="margin-top:8px;">
+            <summary>📐 Como este cálculo é feito + Base Legal</summary>
+            <div class="body">
+                • <strong>INSS Progressivo 2026 (EC 103/2019, art. 28):</strong> calculado faixa por faixa (não aplica a alíquota cheia sobre tudo!): <code>7,5%</code> até R$ 1.621,00 + <code>9%</code> de R$ 1.621,01 a R$ 2.902,84 + <code>12%</code> de R$ 2.902,85 a R$ 4.354,27 + <code>14%</code> até o teto previdenciário de R$ 8.475,55 = <strong>${fmtBRL(inss)}</strong>.<br>
+                • <strong>IRRF 2026:</strong> isenção efetiva total até <strong>R$ 5.000,00</strong> mensais. Entre R$ 5.000,01 e R$ 7.350,00 aplica o redutor gradual linear <code>max(0; 978,62 − 0,133145 × Bruto)</code>. O sistema compara automaticamente a dedução legal (<code>INSS + R$ 189,59 × dependentes</code>) com o desconto simplificado mensal de <code>R$ 607,20</code> e usa o mais vantajoso para você.<br>
+                • <strong>Vale-Transporte (Lei 7.418/1985, art. 4º, parágrafo único):</strong> desconto limitado a <code>min(6% × Salário Bruto; custo do VT entregue)</code>.<br>
+                • <strong>FGTS (Lei 8.036/1990, art. 15):</strong> <code>8% × Bruto</code> pago pela empresa em conta vinculada (não é descontado do seu salário) e <strong>Vale-Alimentação/Refeição (CLT art. 457, § 2º)</strong> não sofre incidência de INSS nem IRRF.
+            </div>
+        </details>
     `;
 }
 
@@ -418,12 +429,22 @@ function calcClt() {
     const total = saldoSal + avisoVal + ferias + dec13 + (semJC ? fgtsAcum + multaFgts : 0);
 
     $('cltRes').innerHTML = `
-        <div class="insight ok"><strong>Estimativa bruta total: ${fmtBRL(total)}</strong><br><span style="color:var(--muted)">Valores aproximados antes de descontos de INSS/IRRF.</span></div>
+        <div class="insight ok"><strong>Estimativa bruta total: ${fmtBRL(total)}</strong><br><span style="color:var(--muted)">Valores aproximados antes de descontos de INSS/IRRF (prazo legal de pagamento: até 10 dias corridos — CLT art. 477, § 6º).</span></div>
         <div class="expense-row"><span>Saldo de salário (${dias}d)</span><strong>${fmtBRL(saldoSal)}</strong></div>
         <div class="expense-row"><span>Aviso prévio indenizado (${avisoDias}d)</span><strong>${fmtBRL(avisoVal)}</strong></div>
         <div class="expense-row"><span>Férias proporcionais + 1/3</span><strong>${fmtBRL(ferias)}</strong></div>
         <div class="expense-row"><span>13º proporcional</span><strong>${fmtBRL(dec13)}</strong></div>
         <div class="expense-row"><span>FGTS estimado (${meses}m)${semJC ? ' + Multa 40%' : ' (retido)'}</span><strong>${semJC ? fmtBRL(fgtsAcum + multaFgts) : fmtBRL(fgtsAcum) + ' (não saca)'}</strong></div>
+        <details style="margin-top:8px;">
+            <summary>📐 Como este cálculo é feito + Base Legal</summary>
+            <div class="body">
+                • <strong>Saldo de Salário (CLT art. 64):</strong> <code>(${fmtBRL(sal)} ÷ 30) × ${dias} dias = ${fmtBRL(saldoSal)}</code>.<br>
+                • <strong>Aviso Prévio Proporcional (Lei 12.506/2011):</strong> na dispensa sem justa causa, <code>30 dias + (3 dias × ${anos} ano(s) completo(s)) = ${avisoDias} dias</code> (teto 90 dias). No pedido de demissão não há aviso indenizado a receber.<br>
+                • <strong>Férias + 1/3 Constitucional (Art. 7º, XVII CF e CLT art. 146):</strong> <code>(${fmtBRL(sal)} × ${mProp}/12) × 4/3 = ${fmtBRL(ferias)}</code>.<br>
+                • <strong>13º Proporcional (Lei 4.090/1962):</strong> <code>${fmtBRL(sal)} × ${mProp}/12 = ${fmtBRL(dec13)}</code> (fração ≥ 15 dias no mês conta como 1/12 inteiro).<br>
+                • <strong>FGTS + Multa Rescisória (Lei 8.036/1990, arts. 15 e 18, § 1º):</strong> saldo estimado <code>8% × ${fmtBRL(sal)} × ${meses}m = ${fmtBRL(fgtsAcum)}</code>${semJC ? ` + multa de <code>40% = ${fmtBRL(multaFgts)}</code> liberados para saque` : ' (no pedido de demissão o saldo continua na sua conta do FGTS, sem multa de 40%)'}.
+            </div>
+        </details>
     `;
 }
 
@@ -439,6 +460,13 @@ function calcImp() {
             <div class="metric-box"><div class="metric-label">Salário Dep. Federal</div><div class="metric-value">${mult}x o seu</div><div class="metric-note">Subsídio: R$ 46.366,19</div></div>
         </div>
         <div class="insight">Com uma renda de <strong>${fmtBRL(sal)}/mês</strong>, cerca de <strong>${fmtBRL(impAno / 12)}/mês</strong> (embutido em comida, energia, internet, combustível e folha) vai para o Estado. Por isso fiscalizar prefeitura, estado e Congresso é cuidar do seu próprio dinheiro.</div>
+        <details>
+            <summary>📐 Como este cálculo é feito + Base Legal</summary>
+            <div class="body">
+                • <strong>Carga Tributária Média (~33% do PIB — Tesouro Nacional / OCDE):</strong> soma estimada de tributos sobre o consumo embutidos nos preços (ICMS, ISS, PIS/COFINS, IPI — cuja exibição na nota fiscal é obrigatória pela <strong>Lei 12.741/2012</strong>) + encargos sobre renda e folha: <code>${fmtBRL(anual)} × 0,33 = ${fmtBRL(impAno)}/ano</code>.<br>
+                • <strong>Subsídio Parlamentar Federal (R$ 46.366,19):</strong> valor vigente fixado pelo <strong>Decreto Legislativo nº 172/2022</strong> (última parcela em fev/2025), equivalente ao teto constitucional do funcionalismo público (<strong>Art. 37, XI da Constituição Federal</strong> — subsídio dos Ministros do STF), sem contar cota parlamentar (CEAP) e verba de gabinete.
+            </div>
+        </details>
     `;
 }
 
@@ -449,8 +477,16 @@ function calcSva() {
     $('svaRes').innerHTML = `
         <div class="metrics">
             <div class="metric-box"><div class="metric-label">Peso do SVA na fatura</div><div class="metric-value" style="color:var(--no)">${pct}%</div><div class="metric-note">${fmtBRL(sva)} / mês</div></div>
-            <div class="metric-box"><div class="metric-label">Prejuízo em 1 ano</div><div class="metric-value" style="color:var(--no)">${fmtBRL(sva * 12)}</div><div class="metric-note">Em 3 anos: ${fmtBRL(sva * 36)}</div></div>
+            <div class="metric-box"><div class="metric-label">Prejuízo em 1 ano</div><div class="metric-value" style="color:var(--no)">${fmtBRL(sva * 12)}</div><div class="metric-note">Em dobro (CDC): ${fmtBRL(sva * 24)}</div></div>
         </div>
+        <details>
+            <summary>📐 Como este cálculo é feito + Base Legal</summary>
+            <div class="body">
+                • <strong>Fórmula:</strong> <code>Peso = (${fmtBRL(sva)} ÷ ${fmtBRL(tot)}) × 100 = ${pct}%</code>; acumulado anual <code>12 × ${fmtBRL(sva)} = ${fmtBRL(sva * 12)}</code>.<br>
+                • <strong>Por que aparece na conta?</strong> Operadoras costumam embutir "Serviços de Valor Adicionado" (revistas, audiobooks, cursos, antivírus — <strong>Lei 9.472/1997, art. 61</strong>) para pagar menos ICMS ou empurrar serviços extras.<br>
+                • <strong>Seu Direito (CDC — Lei 8.078/1990, art. 39, I e III + art. 42, parágrafo único):</strong> é proibida venda casada ou cobrança por serviço não solicitado; o valor pago indevidamente deve ser devolvido <strong>em dobro</strong> acrescido de correção e juros (12m em dobro = <strong>${fmtBRL(sva * 24)}</strong>), além do direito à readequação da oferta (Resolução Anatel 632/2014 / RGC).
+            </div>
+        </details>
         <button onclick="openModule('direitos'); $('dirModel').value='sva'; montaDireito();">📝 Gerar contestação na Anatel / Consumidor.gov</button>
     `;
 }
@@ -468,6 +504,14 @@ function calcLuz() {
             <div class="metric-box"><div class="metric-label">Custo por ano</div><div class="metric-value">${fmtBRL(rsMes * 12)}</div><div class="metric-note">${fmtBRL(kwhDia * tar)}/dia</div></div>
         </div>
         <div class="insight">Referência rápida: chuveiro elétrico (~5500W), ar-condicionado (~1000–1400W), PC gamer (~350W), geladeira (~150W média).</div>
+        <details>
+            <summary>📐 Como este cálculo é feito + Base Legal</summary>
+            <div class="body">
+                • <strong>Fórmula Física de Energia:</strong> <code>Consumo Mensal (kWh) = (${w} W × ${h} h/dia × 30 dias) ÷ 1.000 = ${kwhMes.toFixed(2)} kWh</code>. Custo = <code>${kwhMes.toFixed(2)} × R$ ${tar.toFixed(2)} = ${fmtBRL(rsMes)}</code>.<br>
+                • <strong>O que compõe a Tarifa na conta:</strong> Tarifa de Energia (TE) + Uso do Sistema de Distribuição (TUSD) + Bandeira Tarifária + Tributos (ICMS, PIS/COFINS) + Contribuição de Iluminação Pública (COSIP — <strong>Art. 149-A da CF</strong>).<br>
+                • <strong>Seus Direitos (Resolução Normativa ANEEL nº 1.000/2021):</strong> ressarcimento gratuito de aparelhos elétricos queimados por oscilação da rede (prazo de até 90 dias para pedir — arts. 609 a 622) e Tarifa Social de Energia Elétrica (desconto de até 65% para inscritos no CadÚnico — <strong>Lei 12.212/2010</strong>).
+            </div>
+        </details>
     `;
 }
 
@@ -494,7 +538,14 @@ function calcParc() {
             <div class="metric-box"><div class="metric-label">Total parcelado</div><div class="metric-value">${fmtBRL(total)}</div><div class="metric-note">${n}x de ${fmtBRL(p)}</div></div>
             <div class="metric-box"><div class="metric-label">Juros embutidos</div><div class="metric-value" style="color:${diff > 0 ? 'var(--no)' : 'var(--yes)'}">${diff > 0 ? '+' + fmtBRL(diff) : 'Sem juros'}</div><div class="metric-note">${diff > 0 ? `${pct.toFixed(1)}% a mais (~${taxaMes.toFixed(2)}% a.m.)` : 'Mesmo preço à vista'}</div></div>
         </div>
-        <div class="insight ${cls}">${diff > 0 ? `Você paga <strong>${fmtBRL(diff)}</strong> só de juros (equivalente a ~<strong>${taxaMes.toFixed(2)}% ao mês</strong>). Se puder negociar desconto à vista, geralmente vale muito mais.` : 'Parcelamento sem juros reais em relação ao preço à vista.'}</div>
+        <div class="insight ${cls}">${diff > 0 ? `Você paga <strong>${fmtBRL(diff)}</strong> só de juros (equivalente a ~<strong>${taxaMes.toFixed(2)}% ao mês</strong> ou <strong>${((Math.pow(1 + taxaMes / 100, 12) - 1) * 100).toFixed(1)}% ao ano</strong>). Se puder negociar desconto à vista, geralmente vale muito mais.` : 'Parcelamento sem juros reais em relação ao preço à vista.'}</div>
+        <details>
+            <summary>📐 Como este cálculo é feito + Base Legal</summary>
+            <div class="body">
+                • <strong>Equação da Tabela Price (Valor Presente):</strong> encontramos a taxa mensal exata <code>i</code> (por busca binária de 35 iterações) que satisfaz <code>Preço à Vista = Parcela × [1 − (1 + i)^(−n)] ÷ i</code>, e convertemos para taxa anual composta por <code>((1 + i)^12 − 1) × 100</code>.<br>
+                • <strong>Seus Direitos no Crédito (CDC — Lei 8.078/1990, art. 52 e Resolução CMN 3.517/2007):</strong> toda loja ou banco é obrigado a informar previamente o <strong>CET (Custo Efetivo Total)</strong> com taxas, seguros e IOF, e o <strong>§ 2º do art. 52 do CDC</strong> garante seu direito à <strong>liquidação antecipada de parcelas com redução proporcional dos juros</strong>!
+            </div>
+        </details>
     `;
 }
 

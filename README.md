@@ -18,18 +18,19 @@ Portal de cidadania **100% client-side** (sem servidor pago, sem rastreadores e 
 
 ---
 
-## Os 10 Módulos do Portal
+## Os 11 Módulos do Portal (com Memória de Cálculo & Leis em Tudo)
 
-1. **🏠 Menu Inicial (Hub) + Busca Rápida:** manifesto prático de cidadania, busca instantânea por **problema, irregularidade ou nome de político**, card **⚡ Consulta Rápida da Cidade** e **✍️ Minha Assinatura Rápida**.
-2. **🔎 Radar de Inconsistências Públicas (Novo):** cruzamento automático de **7 bases oficiais** (IBGE × SIOPS × SIOPE × SICONFI × **TransfereGov Emendas Pix ao vivo**) para achar contradições entre verba e entrega real (caixa com superávit × falta de esgoto, saúde "verde no papel" × falta de remédio, Emendas Pix vencidas sem prestação de contas ou fora de conta específica), **Auditoria de Campo** interativa em 6 setores (Obras, Educação, Saúde/UBS, Transporte/Luz, Contratos/Pessoal, Água/Lixo) e **Verificador de Contratos, Aditivos e Dispensas** (Lei 14.133/2021 + Decreto 12.807/2025).
-3. **🏛️ Política & Poder:** Prefeito, Vice, Vereadores (ordenáveis por votos ou patrimônio TSE), Governador e Dep. Estaduais (com Folha LRF estadual), Deputados Federais e Senadores (gastos, projetos, comissões, votos recentes e **Comparador de Votos & Alinhamento na Câmara e no Senado**), Diagnóstico completo da cidade (com **Folha LRF 54%/49%**, alerta LC 237/2026, **Deep-Link compartilhável** e **Infográfico PNG**), e-mail em lote (CCO), pedidos LAI/Ouvidoria/MP e **Manual do Jogo Político** em 4 abas.
-4. **⚖️ Direitos do Dia a Dia:** guias práticos em 6 áreas (Consumidor/SVA, Trabalho CLT, SUS/Planos, Moradia, Polícia/Juizado sem advogado e LGPD/Nome sujo) + gerador de notificações fundamentadas em lei.
-5. **🤝 Convivência & Comunidade:** Escada da Resolução, lei do barulho (art. 42 LCP), condomínio/síndico, audiências públicas e gerador de avisos, mediação e **Abaixo-Assinado imprimível em PDF**.
-6. **🎓 Educação & Universidades:** Universidades Públicas e IFs do seu estado (`data/ies-uf.json`), checklist de fiscalização escolar/acadêmica, direitos de estágio (Lei 11.788), PNAES e gerador de cobranças.
-7. **🏥 Cuidados & Emergência:** discagem em 1 toque (`190`, `192`, `193`, `199`, `188`, `180`, `100`, `136`, `1331`, `151`), Primeiros Socorros Rápidos (Heimlich, AVC/SAMU), Farmácia Popular, Guia Anti-Golpes e checklist preventivo.
-8. **📢 Mural de Críticas Públicas:** estruturador de cobranças regionais baseadas em fatos com exportação de **Card PNG** (Quadrado `1080×1080` ou Stories `1080×1920` em 3 temas) e conversão direta em protocolo.
-9. **🧮 Calculadoras Cidadãs (6 calculadoras 100% offline):** Salário Líquido CLT 2026 (INSS progressivo + isenção/redutor IRRF + Vale), Rescisão CLT, Imposto no Bolso vs. Subsídio Parlamentar, Prejuízo com SVA, Conta de Luz (kWh) e Juros Reais em Parcelamento (Price).
-10. **📋 Meus Protocolos e Prazos:** central unificada com barra visual de contagem regressiva (20d LAI / 30d Ouvidoria), exportação para agenda (`.ics`), gerador de Recurso (art. 15 LAI), impressão PDF e Backup Completo `.json`.
+1. **🏠 Menu Inicial (Hub) + Busca Rápida + 📖 Guia Global:** manifesto prático de cidadania, busca instantânea por **problema, irregularidade, economia ou nome de político**, botão **`📖` (Guia Completo de Cálculos, Fontes e Leis)** no topo, card **⚡ Consulta Rápida da Cidade** e **✍️ Minha Assinatura Rápida**.
+2. **🔎 Radar de Inconsistências Públicas:** cruzamento automático de **7 bases oficiais** (IBGE × SIOPS × SIOPE × SICONFI × **TransfereGov Emendas Pix ao vivo**) para achar contradições entre verba e entrega real, **Auditoria de Campo** interativa em 6 setores e **Verificador de Contratos, Aditivos e Dispensas** (Lei 14.133/2021 + Decreto 12.807/2025).
+3. **📈 Economia: Cidade, Estado e País (Novo):** acompanhamento ao vivo das 3 esferas — **Cidade** (PIB total/per capita, participação na UF/Brasil, empregos formais, salário médio e DNA setorial Agro/Indústria/Serviços/Adm. Pública via IBGE SIDRA 5938), **Estado** (PIB estadual, taxa de desemprego e renda média real da PNAD Contínua + Folha LRF estadual), **País** (8 séries SGS do Banco Central: Selic, IPCA 12m, Juro Real ex-post de Fisher, Dólar PTAX, Desocupação, Dívida/PIB, IBC-Br, Endividamento e Inadimplência) e **Guia de Circulação do Dinheiro e Impostos** (IPTU, ISS, ICMS, IPVA, FPM, FUNDEB e SUS).
+4. **🏛️ Política & Poder:** Prefeito, Vice, Vereadores (ordenáveis por votos ou patrimônio TSE), Governador e Dep. Estaduais (com Folha LRF estadual), Deputados Federais e Senadores (gastos, projetos, comissões, votos recentes e **Comparador de Votos & Alinhamento na Câmara e no Senado**), Diagnóstico completo da cidade (com **Folha LRF 54%/49%**, alerta LC 237/2026, **Deep-Link compartilhável** e **Infográfico PNG**), e-mail em lote (CCO), pedidos LAI/Ouvidoria/MP e **Manual do Jogo Político** em 4 abas.
+5. **⚖️ Direitos do Dia a Dia:** guias práticos em 6 áreas (Consumidor/SVA, Trabalho CLT, SUS/Planos, Moradia, Polícia/Juizado sem advogado e LGPD/Nome sujo) + gerador de notificações fundamentadas em lei.
+6. **🤝 Convivência & Comunidade:** Escada da Resolução, lei do barulho (art. 42 LCP), condomínio/síndico, audiências públicas e gerador de avisos, mediação e **Abaixo-Assinado imprimível em PDF**.
+7. **🎓 Educação & Universidades:** Universidades Públicas e IFs do seu estado (`data/ies-uf.json`), checklist de fiscalização escolar/acadêmica, direitos de estágio (Lei 11.788), PNAES e gerador de cobranças.
+8. **🏥 Cuidados & Emergência:** discagem em 1 toque (`190`, `192`, `193`, `199`, `188`, `180`, `100`, `136`, `1331`, `151`), Primeiros Socorros Rápidos (Heimlich, AVC/SAMU), Farmácia Popular, Guia Anti-Golpes e checklist preventivo.
+9. **📢 Mural de Críticas Públicas:** estruturador de cobranças regionais baseadas em fatos com exportação de **Card PNG** (Quadrado `1080×1080` ou Stories `1080×1920` em 3 temas) e conversão direta em protocolo.
+10. **🧮 Calculadoras Cidadãs (6 calculadoras 100% offline com Memória de Cálculo):** Salário Líquido CLT 2026 (INSS progressivo + isenção/redutor IRRF + Vale), Rescisão CLT, Imposto no Bolso vs. Subsídio Parlamentar, Prejuízo com SVA (devolução em dobro CDC), Conta de Luz (kWh) e Juros Reais em Parcelamento (Tabela Price).
+11. **📋 Meus Protocolos e Prazos:** central unificada com barra visual de contagem regressiva (20d LAI / 30d Ouvidoria), exportação para agenda (`.ics`), gerador de Recurso (art. 15 LAI), impressão PDF e Backup Completo `.json`.
 
 ---
 
@@ -38,7 +39,7 @@ Portal de cidadania **100% client-side** (sem servidor pago, sem rastreadores e 
 | Caminho | Descrição |
 | --- | --- |
 | [`index.html`](./index.html) | Artefato final Single-File gerado por `scripts/build.mjs` (pronto para GitHub Pages, PWA e `.zip`/`file://`) |
-| `src/` (`shell.html`, `styles.css`, `body.html`, `js/01..07`) | Código-fonte modularizado por responsabilidade |
+| `src/` (`shell.html`, `styles.css`, `body.html`, `js/01..08`) | Código-fonte modularizado por responsabilidade |
 | [`sw.js`](./sw.js) / [`manifest.webmanifest`](./manifest.webmanifest) | Service Worker offline (cache inteligente) e manifesto PWA |
 | `data/eleitos/<UF>.json` | **5.568 municípios** (Prefeitos, Vices e **58.174 Vereadores** de 2024 com votos, patrimônio e redes sociais) + eleitos estaduais 2022/2026 |
 | `data/siconfi-entes.json` | **5.598 CNPJs oficiais** de Prefeituras e Estados (Tesouro Nacional / SICONFI) |

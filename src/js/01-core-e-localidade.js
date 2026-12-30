@@ -36,6 +36,7 @@ function lsSetJSON(key, val) {
 let allDeps = [], allSens = [], munMap = {}, cmpMunMap = {};
 let depLimit = 25, modalSeq = 0;
 let cityDiag = {};
+let natEcon = {};
 let cobrancas = lsGetJSON('cid_cob', []);
 if (!Array.isArray(cobrancas)) cobrancas = [];
 let ufSeq = 0, diagSeq = 0, cmpUfSeq = 0, cmpSeq = 0;
@@ -104,7 +105,8 @@ const MOD_TITLES = {
     mural: '📢 Mural Público',
     calc: '🧮 Calculadoras',
     protocolos: '📋 Meus Protocolos',
-    auditoria: '🔎 Inconsistências'
+    auditoria: '🔎 Inconsistências',
+    economia: '📈 Economia'
 };
 let currentModule = 'home';
 let suppressHistory = false;
@@ -179,6 +181,7 @@ function openModule(mod, fromPop = false) {
     if (currentModule === 'calc') { calcClt(); calcLiq(); calcImp(); calcSva(); calcLuz(); calcParc(); }
     if (currentModule === 'protocolos') renderMinhasCob();
     if (currentModule === 'auditoria') { renderFieldChecklist(); montaAuditoriaCampo(); runContractVerifier(); renderCityAuditPanel(); }
+    if (currentModule === 'economia') { renderEconNationalPanel(); loadLocalAndStateEconomy($('gUf').value, $('gMun').value); }
 
     if (!fromPop && !suppressHistory) {
         const targetHash = currentModule === 'home' ? '#home' : '#' + currentModule;
@@ -460,6 +463,7 @@ async function onMunChange() {
     renderLocalRepBox(uf, mun);
     await loadCityDiagnosis(uf, mun);
     await runCityInconsistencyAudit(uf, mun);
+    if (typeof loadLocalAndStateEconomy === 'function') loadLocalAndStateEconomy(uf, mun);
     montaCobranca();
     montaDireito();
     montaConvivencia();

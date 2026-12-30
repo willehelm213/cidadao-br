@@ -280,14 +280,14 @@ async function loadCityDiagnosis(uf, mun) {
         box.innerHTML = `
             ${chips.length ? `<div class="semaforo-row">${chips.join('')}</div>
             <details style="margin-bottom:10px;">
-                <summary>ℹ️ O que significam essas porcentagens e cores?</summary>
+                <summary>📐 Como cada porcentagem é calculada e qual é a lei?</summary>
                 <div class="body">
-                    • <strong>Saúde (%):</strong> fatia dos impostos da prefeitura gasta no SUS (piso legal: <strong>15%</strong> — SIOPS).<br>
-                    • <strong>Educação (%):</strong> fatia dos impostos gasta em ensino (piso legal: <strong>25%</strong> — SIOPE).<br>
-                    • <strong>FUNDEB (%):</strong> fatia do fundo gasta com salários de professores/educação (piso legal: <strong>70%</strong>).<br>
-                    • <strong>Folha (%):</strong> fatia da Receita Corrente Líquida gasta com pessoal na Prefeitura (alerta <strong>48,6%</strong> · prudencial <strong>51,3%</strong> · teto máximo LRF: <strong>54%</strong> — SICONFI/Tesouro).<br>
-                    • <strong>Água / Esgoto (%):</strong> casas com rede geral de água (meta 99%) e esgoto adequado (meta 90% — IBGE).<br>
-                    • <strong>Superávit / Déficit:</strong> se entrou mais dinheiro do que saiu no ano (Superávit) ou o contrário (Déficit).
+                    • <strong>Saúde (SIOPS ind. 3.2 — LC 141/2012, art. 7º):</strong> <code>Despesas em Ações e Serviços Públicos de Saúde ÷ Receita de Impostos e Transferências Constitucionais × 100</code>. Piso mínimo: <strong>15%</strong> nos municípios (12% nos estados). Os subindicadores <code>2.1 a 2.5</code> medem gasto/habitante e fatias de pessoal, remédios, terceirizados PJ e investimentos.<br>
+                    • <strong>Educação (SIOPE ind. 1.1 — Art. 212 da CF):</strong> <code>Gasto em Manutenção e Desenvolvimento do Ensino (MDE) ÷ Receita Resultante de Impostos × 100</code>. Piso mínimo: <strong>25%</strong> em municípios e estados (18% na União).<br>
+                    • <strong>FUNDEB (SIOPE ind. 1.2 — Art. 212-A, XI da CF e Lei 14.113/2020):</strong> <code>Remuneração dos Profissionais da Educação Básica ÷ Receita Anual do FUNDEB × 100</code>. Piso mínimo: <strong>70%</strong>.<br>
+                    • <strong>Folha LRF (SICONFI RGF Anexo 01 — LC 101/2000, arts. 19–23):</strong> <code>Despesa Total com Pessoal nos últimos 12 meses (DTP) ÷ Receita Corrente Líquida Ajustada (RCL) × 100</code>. Na Prefeitura: Alerta <strong>48,6%</strong> · Prudencial <strong>51,3%</strong> · Teto <strong>54,0%</strong> (no Estado/DF: 44,1% · 46,55% · 49,0%).<br>
+                    • <strong>Receita/hab & Caixa (IBGE Pesquisas 29749 e 29751):</strong> <code>Receita Bruta ÷ População</code> e <code>Saldo = Receitas Realizadas − Despesas Empenhadas</code>.<br>
+                    • <strong>Água e Esgoto (IBGE Censo 2022 / Marco Legal Lei 14.026/2020, art. 11-B):</strong> metas obrigatórias de universalização até 31/12/2033: <strong>99%</strong> de água potável e <strong>90%</strong> de coleta e tratamento de esgoto.
                 </div>
             </details>` : ''}
             <div class="metrics">
@@ -524,16 +524,25 @@ async function fetchBCB(serie) {
 
 async function loadEcon() {
     setApiHealth('bcb', 'carregando', 'Consultando indicadores...');
-    const [selic, ipca, dolar, desemp, divida] = await Promise.allSettled([
-        fetchBCB(432), fetchBCB(13522), fetchBCB(1), fetchBCB(24369), fetchBCB(13762)
+    const [selic, ipca, dolar, desemp, divida, ibc, endiv, inad] = await Promise.allSettled([
+        fetchBCB(432), fetchBCB(13522), fetchBCB(1), fetchBCB(24369), fetchBCB(13762),
+        fetchBCB(24364), fetchBCB(29037), fetchBCB(21082)
     ]);
     const getV = r => (r.status === 'fulfilled' && r.value) ? r.value : null;
     const s = getV(selic), i = getV(ipca), d = getV(dolar), u = getV(desemp), dv = getV(divida);
+    const ibcV = getV(ibc), endV = getV(endiv), inaV = getV(inad);
     const loadedCount = [s, i, d, u, dv].filter(Boolean).length;
 
-    if (loadedCount === 5) setApiHealth('bcb', 'ok', 'Todos os 5 indicadores atualizados');
-    else if (loadedCount > 0) setApiHealth('bcb', 'cache', `${loadedCount}/5 indicadores disponíveis`);
+    if (loadedCount === 5) setApiHealth('bcb', 'ok', 'Séries SGS do Banco Central atualizadas');
+    else if (loadedCount > 0) setApiHealth('bcb', 'cache', `${loadedCount}/5 séries principais disponíveis`);
     else setApiHealth('bcb', 'erro', 'Banco Central indisponível');
+
+    let jrNum = null;
+    if (s && i) {
+        const sVal = Number(s.valor), iVal = Number(i.valor);
+        jrNum = (((1 + sVal / 100) / (1 + iVal / 100)) - 1) * 100;
+    }
+    natEcon = { selic: s, ipca: i, dolar: d, desemp: u, divida: dv, ibc: ibcV, endiv: endV, inad: inaV, juroReal: jrNum };
 
     if (s) { $('vSelic').textContent = Number(s.valor).toLocaleString('pt-BR') + '%'; $('dSelic').textContent = s.data; }
     if (i) { $('vIpca').textContent = Number(i.valor).toLocaleString('pt-BR') + '%'; $('dIpca').textContent = i.data; }
@@ -542,12 +551,11 @@ async function loadEcon() {
     if (dv) { $('vDivida').textContent = Number(dv.valor).toLocaleString('pt-BR') + '%'; $('dDivida').textContent = dv.data; }
 
     const notes = [];
-    if (s && i) {
+    if (s && i && jrNum != null) {
         const sVal = Number(s.valor), iVal = Number(i.valor);
-        const jrNum = (((1 + sVal / 100) / (1 + iVal / 100)) - 1) * 100;
         const jrStr = jrNum.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         $('vJuroReal').textContent = jrStr + '%';
-        notes.push(`<div class="insight ${sVal >= 11 ? 'warn' : 'ok'}"><strong>💳 Selic (${sVal.toLocaleString('pt-BR')}%) & Juro Real (${jrStr}%):</strong><br><strong>No seu bolso:</strong> Com a Selic ${sVal >= 11 ? 'alta' : 'moderada'}, <strong>financiamento de moto/carro, empréstimo e rotativo do cartão ficam caríssimos</strong> — evite parcelar com juros! Por outro lado, dinheiro guardado em <strong>Tesouro Selic ou CDB 100% CDI</strong> rende muito acima da inflação.</div>`);
+        notes.push(`<div class="insight ${sVal >= 11 ? 'warn' : 'ok'}"><strong>💳 Selic (${sVal.toLocaleString('pt-BR')}%) & Juro Real de Fisher (${jrStr}%):</strong><br><strong>No seu bolso:</strong> Com a Selic ${sVal >= 11 ? 'alta' : 'moderada'}, <strong>financiamento de moto/carro, empréstimo e rotativo do cartão ficam caríssimos</strong> — evite parcelar com juros! Por outro lado, dinheiro guardado em <strong>Tesouro Selic ou CDB 100% CDI</strong> rende muito acima da inflação.<br><span class="metric-note">Fórmula de Fisher: <code>((1 + Selic) ÷ (1 + IPCA) − 1) × 100</code></span></div>`);
         notes.push(`<div class="insight ${iVal > 4.5 ? 'alert' : ''}"><strong>🛒 Inflação — IPCA (${iVal.toLocaleString('pt-BR')}% em 12 meses):</strong><br><strong>No seu bolso:</strong> Se o seu salário não subiu pelo menos <strong>${iVal.toLocaleString('pt-BR')}%</strong> no último ano, você perdeu poder de compra no mercado e no aluguel. Use esse número para negociar reajuste salarial!</div>`);
     }
     if (d) {
@@ -560,6 +568,8 @@ async function loadEcon() {
     if (dv) {
         notes.push(`<div class="insight warn"><strong>🏛️ Dívida Pública (${Number(dv.valor).toLocaleString('pt-BR')}% do PIB):</strong><br><strong>Por que importa:</strong> Dívida alta + Selic alta significa que uma fatia gigante do seu imposto vai só para pagar juros da dívida federal, sobrando menos para estradas, saúde e universidades.</div>`);
     }
+    notes.push(`<button class="outline" onclick="openModule('economia')">📈 Abrir Painel de Economia (Cidade, Estado e País) ›</button>`);
     $('econInsights').innerHTML = notes.join('');
+    if (typeof renderEconNationalPanel === 'function') renderEconNationalPanel();
     renderMetas();
 }

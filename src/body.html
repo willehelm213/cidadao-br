@@ -10,6 +10,7 @@
             </div>
             <div style="display:flex; gap:6px; align-items:center;">
                 <button class="badge-btn" id="apiStatus" onclick="openApiStatusModal()" title="Ver status das APIs">Carregando...</button>
+                <button class="icon-btn" onclick="openMethodologyModal()" title="Como tudo é calculado, fontes e leis" aria-label="Abrir guia de cálculos, fontes e leis">📖</button>
                 <button class="icon-btn" onclick="toggleTheme()" title="Alternar tema" aria-label="Alternar tema claro e escuro">🌓</button>
             </div>
         </h1>
@@ -94,16 +95,22 @@
                 <span class="hub-desc">Estruture críticas regionais e gere card PNG ou texto pronto para publicar.</span>
                 <span class="hub-tag" id="hubMuralTag">Público · Card PNG</span>
             </button>
+            <button class="hub-card" onclick="openModule('economia')">
+                <span class="hub-icon">📈</span>
+                <span class="hub-title">Economia (3 Níveis)</span>
+                <span class="hub-desc">PIB setorial, empregos, renda, juros, inflação e impostos da Cidade, Estado e País.</span>
+                <span class="hub-tag" id="hubEconTag">Cidade · UF · País</span>
+            </button>
             <button class="hub-card" onclick="openModule('calc')">
                 <span class="hub-icon">🧮</span>
                 <span class="hub-title">Calculadoras</span>
-                <span class="hub-desc">Salário Líquido CLT, Rescisão, Imposto, SVA, Luz e Juros de Parcela.</span>
+                <span class="hub-desc">Salário Líquido CLT, Rescisão, Imposto, SVA, Luz e Juros (com fórmulas e leis).</span>
                 <span class="hub-tag">6 offline</span>
             </button>
-            <button class="hub-card" style="grid-column: span 2;" onclick="openModule('protocolos')">
+            <button class="hub-card" onclick="openModule('protocolos')">
                 <span class="hub-icon">📋</span>
-                <span class="hub-title">Meus Protocolos e Prazos Legais</span>
-                <span class="hub-desc" id="hubProtSummary">Acompanhe seus prazos de LAI (20d), Ouvidoria, TCE, Anatel e Procon com alerta de vencimento e agenda (.ics).</span>
+                <span class="hub-title">Meus Protocolos</span>
+                <span class="hub-desc" id="hubProtSummary">Acompanhe seus prazos de LAI (20d), Ouvidoria, TCE, Anatel e Procon.</span>
                 <span class="hub-tag" id="hubProtTag">Prazos & .ics</span>
             </button>
         </div>
@@ -172,6 +179,15 @@
             <select id="cmpDepB" aria-label="Segundo parlamentar ou bancada para comparar"><option value="__uf__">🏛️ Maioria da Bancada do Estado (UF)</option></select>
             <button class="outline" id="btnRunVoteCmp" onclick="runVoteComparison(this)">Comparar votos nominais ao vivo</button>
             <div id="voteCmpBox" class="subtitle" style="margin-top:8px;">Escolha um parlamentar acima e toque em "Comparar votos nominais ao vivo".</div>
+            <details style="margin-top:8px; margin-bottom:0;">
+                <summary>📐 Como calculamos o Alinhamento, a Maioria e os Gastos?</summary>
+                <div class="body">
+                    • <strong>Taxa de Alinhamento (%):</strong> <code>(Pautas em que A e B deram o mesmo voto nominal ÷ Total de pautas recentes com voto nominal válido de ambos) × 100</code>. Ausências justificadas, licenças ou presidência da mesa (art. 17 RI) são exibidas separadamente para não distorcer a concordância de mérito.<br>
+                    • <strong>Maioria da Bancada do Estado:</strong> soma os votos nominais dos parlamentares da UF naquela pauta (<code>Sim</code>, <code>Não</code> ou <code>Obstrução</code>) e aponta a posição vencedora (ou <code>Empate</code>).<br>
+                    • <strong>Subsídio vs. Cota (CEAP) vs. Verba de Gabinete:</strong> <em>Subsídio</em> (R$ 46.366,19 — Dec. Leg. 172/2022) é o salário do parlamentar; <em>Cota Parlamentar (CEAP/CEAPS)</em> reembolsa passagens, escritório, combustível e divulgação (cujas notas fiscais exibimos agrupadas por mês); <em>Verba de Gabinete</em> paga exclusivamente os salários dos secretários parlamentares.<br>
+                    • <strong>Patrimônio TSE (Lei 9.504/1997, art. 11, § 1º, IV):</strong> reflete a soma dos bens declarados pelo candidato pelo <em>custo histórico de aquisição</em> no Imposto de Renda (sem atualização automática a valor de mercado).
+                </div>
+            </details>
         </div>
 
         <div class="card">
@@ -826,6 +842,14 @@ Nome, cidade e UF:</textarea>
                 <button class="outline" onclick="$('impFile').click()">📂 Importar Backup</button>
                 <input type="file" id="impFile" accept="application/json,.json" style="display:none;" onchange="importarCobs(this)">
             </div>
+            <details style="margin-top:10px; margin-bottom:0;">
+                <summary>📐 Como funcionam os prazos legais (20+10d e 30+30d) e o Recurso?</summary>
+                <div class="body">
+                    • <strong>Lei de Acesso à Informação (Lei 12.527/2011, arts. 11 e 15):</strong> após o protocolo, o órgão tem <strong>20 dias corridos</strong> para entregar a informação, prorrogáveis por mais <strong>10 dias</strong> mediante justificativa expressa antes do vencimento. Negado o acesso ou vencido o prazo sem resposta, o cidadão tem <strong>10 dias</strong> para protocolar <strong>Recurso à autoridade hierarquicamente superior</strong> (gerado automaticamente no botão <em>Gerar Recurso</em>).<br>
+                    • <strong>Ouvidorias e Reguladores (Lei 13.460/2017, art. 16):</strong> prazo legal de <strong>30 dias</strong> para resposta conclusiva, prorrogável uma única vez por mais <strong>30 dias</strong> de forma fundamentada.<br>
+                    • <strong>Privacidade 100% Local:</strong> nenhum protocolo, nome ou backup sai do seu aparelho — tudo fica salvo apenas no <code>localStorage</code> do seu navegador.
+                </div>
+            </details>
         </div>
     </div>
 
@@ -845,6 +869,16 @@ Nome, cidade e UF:</textarea>
             </div>
             <div id="cityAuditBox" class="insight">Selecione seu <strong>Estado (UF)</strong> e <strong>Cidade</strong> no topo para rodar a varredura automática de inconsistências.</div>
             <div id="emendasPixBox" style="margin-top:8px;"></div>
+            <details style="margin-top:8px; margin-bottom:0;">
+                <summary>📐 Como o Radar detecta cada inconsistência + Base Legal</summary>
+                <div class="body">
+                    • <strong>Caixa × Saneamento:</strong> dispara quando <code>Receita − Despesa &gt; 0</code> (Superávit) coexistindo com <code>Esgoto &lt; 85%</code> ou <code>Água &lt; 95%</code> (metas Lei 14.026/2020: 90% e 99%).<br>
+                    • <strong>Saúde no Papel × Ponta (SIOPS):</strong> dispara se <code>Saúde &lt; 15%</code> (LC 141/2012), ou se <code>Saúde ≥ 15%</code> mas <code>Medicamentos &lt; 4%</code> / <code>Investimentos &lt; 2,5%</code>, ou se <code>Terceirizados PJ ≥ 15%</code>.<br>
+                    • <strong>Educação × Aprendizado (SIOPE × IDEB):</strong> dispara se <code>MDE &lt; 25%</code> (Art. 212 CF), <code>FUNDEB &lt; 70%</code> (Art. 212-A CF), ou se <code>MDE ≥ 25%</code> com <code>IDEB Iniciais &lt; 5,5</code> ou <code>Finais &lt; 4,8</code> (meta nacional: 6,0).<br>
+                    • <strong>Emendas Pix (TransfereGov — Art. 166-A CF e ADPF 854/STF):</strong> verifica prazo de execução encerrado sem Relatório de Gestão homologado, planos <code>IMPEDIDOS</code>, recursos fora de conta específica, investimento de capital <code>&lt; 70%</code> (Art. 166-A, § 5º CF) e objetos festivos lançados como despesa de capital (vedado pela Lei 4.320/1964, art. 12, § 4º).<br>
+                    • <strong>Contratos e Dispensas (Lei 14.133/2021 + Decreto 12.807/2025):</strong> aditivo <code>((Atual − Original) ÷ Original) × 100</code> acima de <strong>25%</strong> (obras/compras) ou <strong>50%</strong> (reformas — art. 125), e dispensas por valor acima de <strong>R$ 130.984,20</strong> (obras/engenharia/veículos — art. 75, I) ou <strong>R$ 65.492,11</strong> (compras/serviços — art. 75, II), observada a soma anual para coibir fracionamento (art. 75, § 1º).
+                </div>
+            </details>
         </div>
 
         <div class="card">
@@ -893,6 +927,38 @@ Nome, cidade e UF:</textarea>
                 <input type="text" id="audObjCont" placeholder="Objeto / Empresa (opcional)" aria-label="Objeto ou empresa contratada" oninput="runContractVerifier()">
             </div>
             <div id="audContRes"></div>
+        </div>
+    </div>
+
+    <!-- ==================== MÓDULO 10: ECONOMIA (CIDADE, ESTADO E PAÍS) ==================== -->
+    <div id="mod-economia" class="module-view">
+        <div class="card">
+            <h2>📈 Economia: Cidade, Estado e País <span class="badge" id="econScopeBadge">Ao vivo</span></h2>
+            <div class="subtitle">
+                Entenda de onde vem a riqueza, os empregos, a renda e os impostos na sua <strong>Cidade</strong>, no seu <strong>Estado</strong> e no <strong>Brasil</strong> — com dados oficiais do <strong>IBGE (SIDRA / PNAD)</strong>, <strong>SICONFI</strong> e <strong>Banco Central (SGS)</strong>.
+            </div>
+            <div class="pill-row" id="econScopePills">
+                <button class="pill-btn active" onclick="setEconScope('cidade', this)">🏙️ Cidade</button>
+                <button class="pill-btn" onclick="setEconScope('estado', this)">🏛️ Estado (UF)</button>
+                <button class="pill-btn" onclick="setEconScope('pais', this)">🇧🇷 País (Brasil)</button>
+                <button class="pill-btn" onclick="setEconScope('fluxo', this)">🧠 Como Funciona</button>
+            </div>
+
+            <div id="econScope-cidade">
+                <div id="econCityPanel" class="insight">Selecione seu <strong>Estado (UF)</strong> e <strong>Cidade</strong> no topo para carregar o PIB setorial, empregos, salários e vocação econômica do município.</div>
+            </div>
+
+            <div id="econScope-estado" style="display:none;">
+                <div id="econStatePanel" class="insight">Selecione seu <strong>Estado (UF)</strong> no topo para carregar o PIB estadual, taxa de desemprego (PNAD), renda média do trabalhador e peso no Brasil.</div>
+            </div>
+
+            <div id="econScope-pais" style="display:none;">
+                <div id="econCountryPanel">Carregando indicadores macroeconômicos do Banco Central...</div>
+            </div>
+
+            <div id="econScope-fluxo" style="display:none;">
+                <div id="econFlowGuide"></div>
+            </div>
         </div>
     </div>
 

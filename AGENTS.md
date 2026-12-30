@@ -6,7 +6,7 @@ Este arquivo define a arquitetura, regras de modificação, comandos de verifica
 - **Tipo:** Aplicação Web estática 100% *client-side* (Single-File SPA + PWA offline), sem backend e sem segredos em runtime.
 - **Hospedagem:** GitHub Pages (`https://willehelm213.github.io/cidadao-br/`).
 - **Arquivos principais:**
-  - `src/` (`shell.html`, `styles.css`, `body.html` e `js/01..07`) — Código-fonte modular do aplicativo.
+  - `src/` (`shell.html`, `styles.css`, `body.html` e `js/01..08`) — Código-fonte modular do aplicativo.
   - `scripts/build.mjs` — Empacotador determinístico zero-dependências que gera o `index.html` único (validado via `--check`).
   - `index.html` — Artefato final Single-File distribuído no GitHub Pages e via `.zip` (`file://`).
   - `sw.js` e `manifest.webmanifest` — Service Worker para uso offline real (HTTP/HTTPS) e manifesto PWA.

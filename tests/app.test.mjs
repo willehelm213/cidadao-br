@@ -131,7 +131,7 @@ function loadAppSandbox() {
   // Evita disparo assíncrono de init() durante testes unitários puros
   const code =
     scriptMatch[1].replace(/\binit\(\);\s*$/, '') +
-    '\n;globalThis.__exports = { esc, safeUrl, toHttps, normMunKey, ibgeSlug, fmtCnpj, cleanEmailAddr, linkLote, buildGmailComposeUrl, particionarLotes, calcClt, calcParc, calcInss2026, calcIrrf2026, calcLiq, normVoteGroup, normSenadoVote, majorityVoteForUf, buildCityShareUrl, detectCityInconsistencies, auditPublicContract, LICIT_LIMITS_2026 };';
+    '\n;globalThis.__exports = { esc, safeUrl, toHttps, normMunKey, ibgeSlug, fmtCnpj, cleanEmailAddr, linkLote, buildGmailComposeUrl, particionarLotes, calcClt, calcParc, calcInss2026, calcIrrf2026, calcLiq, normVoteGroup, normSenadoVote, majorityVoteForUf, buildCityShareUrl, detectCityInconsistencies, auditPublicContract, LICIT_LIMITS_2026, calcFisherRealRate, classifyEconomicProfile, extractSidraSeries, openMethodologyModal };';
   vm.createContext(sandbox);
   vm.runInContext(code, sandbox);
   return { api: sandbox.__exports, getEl };
@@ -342,6 +342,62 @@ test('Radar de Inconsistências Públicas (v19): cruzamento de APIs, Emendas Pix
   const fracionamento = api.auditPublicContract('disp_compra', 65000, 92000, 3);
   assert.equal(fracionamento.estourou, true);
   assert.equal(fracionamento.fracionamento, true);
+});
+
+test('Economia em 3 Níveis & Metodologia Transparente (v20): Fisher, perfil setorial IBGE e memória de cálculo', () => {
+  // 1. Equação Exata de Fisher: Selic 13.25% e IPCA 4.50% -> ((1.1325 / 1.045) - 1) * 100 = 8.37% (e não 8.75%)
+  assert.equal(api.calcFisherRealRate(13.25, 4.5), 8.37);
+
+  // 2. Classificação de DNA Econômico Setorial (IBGE SIDRA 5938)
+  const rondonopolis = api.classifyEconomicProfile(
+    { agro: 4.05, ind: 28.59, serv: 55.7, adm: 11.66 },
+    'Rondonópolis/MT'
+  );
+  assert.ok(rondonopolis.tag.includes('Industrial'));
+
+  const matoGrosso = api.classifyEconomicProfile(
+    { agro: 37.98, ind: 15.3, serv: 34.84, adm: 11.89 },
+    'Estado de MT'
+  );
+  assert.ok(matoGrosso.tag.includes('Agroindustrial'));
+
+  const cuiaba = api.classifyEconomicProfile(
+    { agro: 0.17, ind: 18.86, serv: 63.2, adm: 17.78 },
+    'Cuiabá/MT'
+  );
+  assert.ok(cuiaba.tag.includes('Administrativo'));
+
+  const munDependente = api.classifyEconomicProfile(
+    { agro: 12, ind: 6, serv: 34, adm: 48 },
+    'Município Pequeno'
+  );
+  assert.equal(munDependente.cls, 'warn');
+  assert.ok(munDependente.tag.includes('Dependente do Setor Público'));
+
+  // 3. Extração de série SIDRA multi-nível
+  const mockSidra = [
+    {
+      id: 37,
+      resultados: [
+        {
+          series: [
+            { localidade: { id: '5107602' }, serie: { '2022': '15869902', '2023': '16568250' } },
+            { localidade: { id: '51' }, serie: { '2023': '273008586' } }
+          ]
+        }
+      ]
+    }
+  ];
+  const ext = api.extractSidraSeries(mockSidra, '5107602');
+  assert.equal(ext['37'].ano, '2023');
+  assert.equal(ext['37'].val, 16568250);
+
+  // 4. Enciclopédia global de cálculos e leis + memória de cálculo inline nas calculadoras
+  api.openMethodologyModal();
+  assert.ok(getEl('modalTitle').textContent.includes('Cálculos, Fontes e Leis'));
+  assert.ok(getEl('modalBody').innerHTML.includes('Lei 14.133/2021'));
+  assert.ok(getEl('liqRes').innerHTML.includes('Como este cálculo é feito + Base Legal'));
+  assert.ok(getEl('cltRes').innerHTML.includes('Lei 12.506/2011'));
 });
 
 test('Integridade do DOM, Acessibilidade WCAG e ausência de padrões inseguros', () => {

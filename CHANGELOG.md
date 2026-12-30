@@ -5,6 +5,17 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 
 ## [Unreleased]
 
+## [v20] — 2026-12-29
+### Adicionado
+- **Módulo 10 — 📈 Economia: Cidade, Estado e País (`mod-economia` / `src/js/08-economia-e-metodologia.js`):**
+  - **🏙️ Economia da Cidade (IBGE SIDRA Tabela 5938 + CEMPRE):** PIB municipal total e per capita, participação exata no PIB do Estado (`% UF`) e do Brasil (`% BR`), impostos líquidos sobre produtos, empregos formais, salário médio (convertido em SM 2026 `R$ 1.621,00`), barras visuais do **DNA Econômico Setorial** (*Serviços Privados*, *Indústria*, *Agropecuária* e *Administração Pública*) comparadas com Estado e País, e classificação automática da vocação econômica local (incluindo alerta de dependência da máquina pública quando `Adm. Pública ≥ 35%`).
+  - **🏛️ Economia do Estado (`UF` — IBGE SIDRA 5938 + PNAD Contínua `4099`/`5436` + SICONFI):** PIB estadual, participação nacional, **Taxa Trimestral de Desocupação da UF** vs. Brasil, **Rendimento Médio Real Habitual do Trabalhador na UF** vs. Brasil e Folha LRF do Governo Estadual (teto 49%).
+  - **🇧🇷 Economia do País (8 Séries SGS do Banco Central):** Meta Selic (`432`), IPCA 12m (`13522`), Juro Real ex-post pela Equação de Fisher, Dólar PTAX (`1`), Desocupação (`24369`), Dívida Bruta/PIB (`13762`), IBC-Br (`24364`), Endividamento das Famílias (`29037`) e Inadimplência Pessoa Física (`21082`).
+  - **🧠 Guia Prático de Circulação do Dinheiro e Impostos:** explica por que os empregos e salários mudam de cidade para cidade e o caminho completo dos impostos municipais (`IPTU`, `ISS`, `ITBI`), estaduais com partilha (`ICMS` 25% pelo Valor Adicionado e `IPVA` 50%) e federais (`IR`/`IPI` → `FPM`, `FPE`, `SUS`, `FUNDEB`).
+- **Transparência Total de Cálculos, Fórmulas e Leis em Todo o App:**
+  - **Botão Global `📖` no cabeçalho (`openMethodologyModal`):** enciclopédia rápida cobrindo todas as fórmulas matemáticas, fontes oficiais e artigos de lei dos módulos do portal.
+  - **Memória de Cálculo Viva (`📐 Como este cálculo é feito + Base Legal`)** em todas as **6 Calculadoras Cidadãs**, no **Diagnóstico da Cidade**, no **Comparador de Votos**, no **Radar de Inconsistências** e em **Meus Protocolos**.
+
 ## [v19] — 2026-12-29
 ### Adicionado
 - **Módulo 9 — 🔎 Radar de Inconsistências Públicas (`mod-auditoria` / `src/js/07-auditor-inconsistencias.js`):**
