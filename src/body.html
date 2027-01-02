@@ -199,12 +199,15 @@
         </div>
 
         <div class="card">
-            <h2>🚨 Radar de "Canetadas" Fora do Plenário</h2>
-            <div class="subtitle">Reajustes de auxílios, cota parlamentar e regras internas muitas vezes <strong>não passam por votação nominal</strong> — são assinados pela <strong>Mesa Diretora / Presidência</strong> via Ato Administrativo (Boletim Administrativo / Recesso).</div>
-            <div id="atosMesaAlertBox" class="insight alert">
-                <strong>⚠️ Destaque recente — Ato da Mesa do Senado (Dez/2026 · vigência 01/02/2027):</strong><br>
-                Assinado durante o recesso parlamentar sem votação nominal em Plenário: reajuste de ~<strong>90% no Auxílio-Moradia</strong> (de R$ 5.500 para <strong>R$ 10.400/mês</strong>, corrigido pelo IPCA desde 2015) e <strong>+7,35% na Cota Parlamentar</strong> (tetos de R$ 39,3 mil a <strong>R$ 56,7 mil/mês</strong>, incluindo uso da verba para contratar ferramentas de IA e serviços em nuvem).<br>
-                <span style="color:var(--muted); font-size:11px;">Por ser ato administrativo interno, não aparece no placar de votações nominais do Senado — mas qualquer senador pode requerer revogação ou submissão ao Plenário.</span>
+            <h2>🚨 Radar de "Canetadas" Fora do Plenário <span class="badge" id="radarAutoMeta">Robô Diário</span></h2>
+            <div class="subtitle">Reajustes de auxílios, cota parlamentar, penduricalhos acima do teto e regras internas muitas vezes <strong>não passam por votação nominal</strong> — são decididos por <strong>Ato da Mesa / Presidência</strong> ou fora do Plenário. Este radar é <strong>atualizado automaticamente todo dia às 06h</strong> via GitHub Actions.</div>
+            <div id="atosMesaAlertBox">
+                <div class="pill-row" id="radarAutoPills">
+                    <button class="pill-btn active" onclick="setRadarCanetadasFilter('all', this)">🔥 Todos</button>
+                    <button class="pill-btn" onclick="setRadarCanetadasFilter('congresso', this)">🏛️ Congresso & Mesa</button>
+                    <button class="pill-btn" onclick="setRadarCanetadasFilter('jud', this)">⚖️ Judiciário & Teto</button>
+                </div>
+                <div id="radarAutoList" class="subtitle">Carregando alertas automáticos do radar diário...</div>
                 <div class="btn-wrap" style="margin-top:8px;">
                     <button onclick="cobrarSenadoresAtoMesa()">📣 Cobrar os 3 Senadores do meu Estado</button>
                     <a class="btn-link" href="https://www12.senado.leg.br/transparencia" target="_blank" rel="noopener noreferrer">Transparência Senado ↗</a>
@@ -212,7 +215,7 @@
                     <a class="btn-link" href="https://www.in.gov.br/servicos/diario-oficial-da-uniao" target="_blank" rel="noopener noreferrer">Diário Oficial (DOU) ↗</a>
                 </div>
             </div>
-            <div id="atosMesaBox" class="subtitle" style="margin-top:8px;">Toque abaixo para consultar ao vivo as Resoluções Internas recentes da Câmara (PRC) e do Senado (PRS).</div>
+            <div id="atosMesaBox" class="subtitle" style="margin-top:10px;">Toque abaixo para consultar ao vivo as Resoluções Internas recentes da Câmara (PRC) e do Senado (PRS).</div>
             <button class="outline" id="btnLoadAtosMesa" onclick="loadAtosForaPlenario(this)">Carregar resoluções internas (Câmara e Senado) ao vivo</button>
         </div>
 

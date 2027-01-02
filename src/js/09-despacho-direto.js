@@ -1096,6 +1096,7 @@ renderEconFlowGuide();
 updateOnboardHint();
 getOrgaosUf().then(() => refreshAllDispatchCards());
 getIesUf().then(() => renderEducacaoDispatch());
+if (typeof renderRadarCanetadas === 'function') renderRadarCanetadas();
 const initHash = (location.hash || '').replace(/^#/, '');
 openModule(MOD_TITLES[initHash] ? initHash : 'home', true);
 

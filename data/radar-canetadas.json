@@ -1,0 +1,160 @@
+{
+  "updatedAt": "2027-01-02T03:31:59.879Z",
+  "fontesAtivas": 5,
+  "alertas": [
+    {
+      "titulo": "Fachin defende fim de penduricalhos e julgamentos colegiados em 2027",
+      "fonte": "Jornal de Brasília",
+      "data": "2026-12-31",
+      "cat": "⚖️ Judiciário / Teto",
+      "casa": "jud",
+      "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxOWG10XzNBLXdZclAyeTFBZGZBR3dqTnhXa29NQ3dxejBWX2Mzd2o5UVh3RUJLZEZaMjlYdnRTSDRNRFJ4eVl1Qk5yZGVMYVEtYXlqeTE5Rm5CN2wzdFlwb25YcVZlTFdUMjd3Wjd5VWp4QzhCYkRXUjZLR0J0bFNSb0FpcHN1aXhSY1JWMFo0ZzdYWGVDdE5DelRYbGpmSVhURFN4aTVQc2t2SVhHYlJobHBSalI0ZXhzQnpCMHc5R3V2ejJWUUE?oc=5"
+    },
+    {
+      "titulo": "Cleitinho aciona TCU contra aumento de auxílio-moradia no Senado e auxílio-mudança a reeleitos",
+      "fonte": "Estadão",
+      "data": "2026-12-30",
+      "cat": "🏛️ Senado / Mesa",
+      "casa": "senado",
+      "url": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxQNm9oZUlHdi1TR1o0R0NKRm1zMjc2R1RWX1R4OWxGRklaaHAzQzFFZk5GUklNMjAtV3pYczRzWXozcDEzVjN3TC1ZZ1hRMFV0bW5DNk01T1dSVUVUX25NRHh5REd6VVZ0c2ZTNVdwVk10RGFvR2pKaWU4M3FhRnlScXc2Sm5BYUV0czU5N0ZNdnczSXpiWW1fdXE4Z0NuQmRFcWtWdFVKS3ozSjM5TFVWamJzNk1lc1FiSDhQdlQxU3NVcnJhVzFUZ0UxN2E4UGdJZ2hhY3RPNklGLW5PS25MZmNVMkNPbnRSZnY4YUNB?oc=5"
+    },
+    {
+      "titulo": "99% dos procuradores do MPF recebem acima do teto após decisão do STF",
+      "fonte": "Metrópoles",
+      "data": "2026-12-30",
+      "cat": "⚖️ Judiciário / Teto",
+      "casa": "jud",
+      "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxOOHJsUUg5TlF3MlBVVkdNeUo4T3NPNUNtYzVtb2FBZDM1cDNYRk5sZ081ZTV6VTVFVmhmWVZ6TWJHcE1ZZC1zR1F3N0pNa2xuOWUtMVh1SjB2bjVmalY2R2tRdjZ5MkRUZnd4TDNabjV4WkI1bWFZeVhwWWlaVG5aczdyMmJFeHpJMHhYSnFLdEpLbThISDYxNXNnMHUtdHJYWlJVVUllUkFTeWlMblBpek1LYW4?oc=5"
+    },
+    {
+      "titulo": "TCDF: Gilmar Mendes pede explicação sobre pagamento de penduricalhos",
+      "fonte": "Agência Brasil",
+      "data": "2026-12-29",
+      "cat": "⚖️ Judiciário / Teto",
+      "casa": "jud",
+      "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNTWJYM2l4ejBZUmNuRGtQMWNsSnlKTVQ0ajVjaXRiOVFBdnE4amROa21zTlJ3UXVvLWF5UEF6Mmd2NHBaZm5nQkNKTl92a0trY2p5RmhZRUQ1Y2JCTDRwbHptNi0wc3RRU2tXVFBjTTRudjFmaEZkcHdBamstYklia0g5NEd3aW92X2hEZFd4U3Vsem5La3JmcWFGaE5nQktGSkZlQ25ZNFg4aTF1Q2lZZEw3Uy1uZHhVcUoxTTJIbmllQQ?oc=5"
+    },
+    {
+      "titulo": "Senado autoriza uso de cota parlamentar para contratação de serviços de inteligência artificial",
+      "fonte": "G1",
+      "data": "2026-12-29",
+      "cat": "🏛️ Senado / Mesa",
+      "casa": "senado",
+      "url": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxPQVdQME9WcTA0YXloUS1IUHRyalNtQl81eDFqbEFndWRpYVFCZnF1VlF6MW5WaUc3N3JvUXY5MFVGZWUwd3E1WjRyczFNSk9vTHpkWmJQZXNxcUxfdklYRlFtUVM3eTkzTEt6bl80ZUxmUEg1TFBKdmhyYzBvTzV4bHJrak9XWldIcEt0NEc0UkxUOEc2aDRwLWE0THY1ODQ1WVg4Z3BDYmdsdS1jSV82TWJTcUNzWUx5QU5PVGZLTmIweXNkQ1NyZFNuTDlBQzhwcERMOUM0Snk2NUlrQWhMVmRxOUfSAfMBQVVfeXFMUEZjaTVOMWM0dlpyRk5MYzhaNEVOam9tV2lKOEdRODV0cUl4UEVYVWtTaTNseUtfVzRKcGprR0Y1dzZyOEJPNmo5MG52SWNaU2psLVg2NW5BanE4VjZkMjA0dDhKWFhKUEc3WHU0WlA1UzE5OGJTX25QVm45cmRVVURsdkZjM2ZILWNLcFdaR21KN21STGQ5b3VmYXV6cUtiVWJsNHo3Zi12UnA5WnZGRmhqMzhpcTVfNmRJc3dyS3UxS3dIZXpNR3I0UHBGQUx0dTNSVDNUR0w0UEJIamswVi1YRFktdHRCXzNyYmRKUjJNbG9R?oc=5"
+    },
+    {
+      "titulo": "Supersalários: tribunais pagaram R$ 534 milhões em penduricalhos em um único mês, segundo CNJ",
+      "fonte": "R7",
+      "data": "2026-12-24",
+      "cat": "⚖️ Judiciário / Teto",
+      "casa": "jud",
+      "url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxOUV9OWmRNdHhDT2VaaWdTbW1NOFh3U1g2NG9hYTEtSWtiWTc2cnFPTFU5QTNYc0I0Q09mdi11V1d5OTJscTdBSmlGTDY4bkFpM3lHamhLYmV3MXg4bU5aM1NUR2ptT3FveWNpNlZDaXA4Nm5ta0FSd2JSSm1vWFQ5VmJrNEpGUjh6REtic1d4cXk0RG1IXzhKQ0Q0Ni1OVEc1Y0lJR2xvaERRZjJMUmlDandFYWs3dzYwUWpuNkVGUFpCRmVZV2E1UTd2ZkI3ZG1UX3lJLThmTEhQUFE?oc=5"
+    },
+    {
+      "titulo": "Prometido há 8 meses, portal do CNJ sobre penduricalhos não saiu do papel",
+      "fonte": "Metrópoles",
+      "data": "2026-12-18",
+      "cat": "⚖️ Judiciário / Teto",
+      "casa": "jud",
+      "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPZ29zS3NFa1RocjNiVllxTGFKTmxaa0dGSUxYRnUwZkJ6bW5JUVBiaG5zQ2ZPLTFMYmVvdzhQOXRDZ0w3cmswUUJCdFBDaHRXNVV4UFJPSk9VazRyQTlUV0ktVXVQVmNkSm5GZldvSXlRWm5scEZuY3ROZGJpUTkwdnBwemc1cl8xcjRjTjRHd281SklUT2p0a3h3RzJvNW9rd0x6ZmJUZGt2b0lCc0lvTzYtQWhPeTI3N2ZyWA?oc=5"
+    },
+    {
+      "titulo": "Fazenda defende limitar verbas indenizatórias a 20% acima do teto",
+      "fonte": "Agência Brasil",
+      "data": "2026-12-17",
+      "cat": "⚖️ Judiciário / Teto",
+      "casa": "jud",
+      "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPbF9LaEFNQm91a3dhNEMzQWwzOTIxOUItaHpLRFZmaTR5NW9Bb0thaGt6NW8xVXIwQ0ROVEQ3ZUlUT2JQdU5wNlljM1BIUEpkZlJXeUc4eUxVcmh6Sjg4MDRWZDRfZE5faFJ3YW5mRGlNaE10X1A0dGdOZUlsc01rRVk1anpuTUx3UVB5V2xUMDhpVXFleC1PeXhiNnZJbFRMM0FTTTBGTndjdFAzTjZlZVQtNk9MOVBYVVBFbQ?oc=5"
+    },
+    {
+      "titulo": "Câmara aumenta verba de gabinete e amplia uso da cota para pagar Airbnb e assento VIP em avião",
+      "fonte": "UOL Notícias",
+      "data": "2026-12-17",
+      "cat": "🏛️ Câmara / Mesa",
+      "casa": "camara",
+      "url": "https://news.google.com/rss/articles/CBMi_gFBVV95cUxOUmNKNGVqUVdMSFNkcmRoTkdBa1BHSFZxZjdOLXlkRkRieFJOYnh5UjRUNDNIVjJSWGhPOERfT1RZZXFSVC04Z1dwa1hwWElMUnZmd3p4azNDeWIzaWVPRHFyOFNncm41dkxJVmFFdUg0TnpkTWRqS3lNMUtNaFBhak9IMGRwUjZPX0ROQ1UxVkwwRUxVUHFfc0VVTm0xSTZ0dGFITF9jdFRCVUdjOXB1RmdOdkoxRGhrOVFxR2gzU1kyUWtlMjExd25ZQldSTE0yWTJRSWJYaFc1QzJpREhXLVJxa3Ywd3NQX2llbTRtWEdGRWRoelNPTF9GS09odw?oc=5"
+    },
+    {
+      "titulo": "Em meio a debate sobre salário, Fachin defende responsabilidade fiscal",
+      "fonte": "Agência Brasil",
+      "data": "2026-12-15",
+      "cat": "🏛️ Congresso / Atos",
+      "casa": "congresso",
+      "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQcE9FNy1pTzZLZjJOVDZTUnVaeFczSExRNGN0aG8wT1d4SVhZZFFlVmVfWkN0TUs3ZEtxaGM0OHJsamNRWGQ0SHFzVTRGbWtzeHZLYW1QTkZnTFl2V3pEUE4wcUF5eWZMTVBWUHl5VVRZdDZyYmh4ZUs0T09jb0RfXzlhOGNfa05PWjk2TjA3NGJNWi0tcGEteVluTURBLTdUQ2xxX3JJSXFJVzg2Rmt5OHBUVUFtSEFKanloczhjb3F5Zw?oc=5"
+    },
+    {
+      "titulo": "Ardis para inflar supersalários não encontram limites",
+      "fonte": "O GLOBO",
+      "data": "2026-12-15",
+      "cat": "🏛️ Congresso / Atos",
+      "casa": "congresso",
+      "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxQVmI2WTcxSTdMaWdmaXVYSl8xYzZmR2FmbjFnem44cXFoVFYxb01qakd2Sm1yMTRiTWFRdFZoblBhVWlwRGZha2xHeGN6LUxXWW5iTjYtajliTVFIV2Z5cWJ3R054N19yazJWYzljc1cwUTF0bTlRcFExaTh1cV81QnBfLXY0WnloQzR5RElSRm5Ebm9nbHlPUmdUNGhaRXl3elBFODhxV3owc05OT2xRaDl4dWJ0bTZt0gHHAUFVX3lxTE5zbXdkSUhIall4bzF6VUxTT0JWTEp2c3FURTBNYlptaUQ2czlCUTNZS3E0T0xUWF9zUVB4UWZ2LVd1UEk5N3o0akFSYTNzUGJWSDJ5MHFXV0pxODFNN1U3NWRRVExiVnFlaVFuMWI1cWpXLVZzanIyeE9fc29Hd3ZHdGlzNDJocnJEd2tnaGh6SjNDNUctUHJKSUdXemNEUzJIZ1pZUWNjTnJOMVQzOC1tRE9pN0xDdzVnR3F4d2V3YjRGd1A1OTQ?oc=5"
+    },
+    {
+      "titulo": "Salários de juízes aumentaram em 23 tribunais após decisão do STF sobre penduricalhos, diz estudo",
+      "fonte": "G1",
+      "data": "2026-12-14",
+      "cat": "⚖️ Judiciário / Teto",
+      "casa": "jud",
+      "url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxNRklLSzFCWjhPWmdLNjNFU0xTcEF3R25NenJYeVF1aDUtVERHWGVyMUJBTzJLT2R1d1VEbzZKRWg3NWFlSjRzdlQyRUd3ckRLWkZUN2hFT19HX29hZS11QXlIcG9fX3lDVENXb2pILTBjZy1kck0wc0NjNWFCUVFHTWV3dHQ2d2xGc1I5NmZwWGd4bnQzUDVfVGJTZEtpRzA1QUtfSHVPeVlNT00xanVRdC1YMVVRS19sOXktOVlZZ1EwdFFubWdqTUVsYU1aa3BUQWZJdTc2S2EyMTlpUUZmTldQM042d9IB9AFBVV95cUxOUWcyOFdTc01sRmpsWE5HV1VZNzJfVU9KS3hYMVFzR3dJN25SQ29mOTBqWlc2RkczZDZkV0QzckFuYjV1UzhqLW56NWtNY2JUcHBWZG9tLU40ejVOZG42SEtxN1hlN1NmUEhhMDQxdTRfLVlpLThqNm5GNEg5NGVJWmRoUGxidjV2QnhLVmdoaTZpTU5nT0E0RnU5SXpSUUhOSmhNd1RscUJpMFduQVBHT0JYNC1hUVhHMUNVbExTLW14dGdWdGZYaG5zN0tuWVp3ZDVYQkprRFRqbzREMkctTlpqaFlDcC0tcU1rdktabmo2dFpO?oc=5"
+    }
+  ],
+  "resolucoes": [
+    {
+      "casa": "SENADO",
+      "sigla": "PRS 86/2026",
+      "data": "2026-12-22",
+      "ementa": "Altera a Resolução do Senado Federal nº 3, de 2019, para assegurar aos empregados terceirizados alocados em contratos com regime de dedicação exclusiva de mão de obra o recebimento integral ",
+      "url": "https://www25.senado.leg.br/web/atividade/materias/-/materia/177242"
+    },
+    {
+      "casa": "SENADO",
+      "sigla": "PRS 85/2026",
+      "data": "2026-12-22",
+      "ementa": "Altera a Resolução do Senado Federal nº 9, de 5 de maio de 1992, para fixar em 16% (dezesseis por cento) a alíquota máxima do Imposto sobre Transmissão Causa Mortis e Doação de Quaisquer Ben",
+      "url": "https://www25.senado.leg.br/web/atividade/materias/-/materia/177232"
+    },
+    {
+      "casa": "SENADO",
+      "sigla": "PRS 84/2026",
+      "data": "2026-12-21",
+      "ementa": "Altera o art. 102-E do Regimento Interno do Senado Federal para incluir as sugestões legislativas decorrentes das deliberações das Conferências Nacionais de Políticas Públicas.",
+      "url": "https://www25.senado.leg.br/web/atividade/materias/-/materia/177210"
+    },
+    {
+      "casa": "SENADO",
+      "sigla": "PRS 83/2026",
+      "data": "2026-12-21",
+      "ementa": "Autoriza a contratação de operação de crédito externo, com a garantia da República Federativa do Brasil, no valor de US$ 540.000.000,00 (quinhentos e quarenta milhões de dólares dos Estados ",
+      "url": "https://www25.senado.leg.br/web/atividade/materias/-/materia/177204"
+    },
+    {
+      "casa": "CÂMARA",
+      "sigla": "PRC 64/2026",
+      "data": "2026",
+      "ementa": "Altera o Regimento Interno da Câmara dos Deputados, aprovado pela Resolução nº 17, de 1989, para instituir a votação ostensiva e nominal na eleição dos membros da Mesa.",
+      "url": "https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=2668236"
+    },
+    {
+      "casa": "CÂMARA",
+      "sigla": "PRC 63/2026",
+      "data": "2026",
+      "ementa": "Altera o Regimento Interno da Câmara dos Deputados para dispor sobre o procedimento de elaboração e apreciação da redação final e da redação do vencido das proposições.",
+      "url": "https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=2667396"
+    },
+    {
+      "casa": "CÂMARA",
+      "sigla": "PRC 62/2026",
+      "data": "2026",
+      "ementa": "Cria a Bancada do Povo de Terreiro e das Comunidades Tradicionais da Câmara dos Deputados e dá outras providências",
+      "url": "https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=2667238"
+    },
+    {
+      "casa": "CÂMARA",
+      "sigla": "PRC 61/2026",
+      "data": "2026",
+      "ementa": "Institui o Prêmio Raoni Metuktire, a ser concedido anualmente pela Câmara dos Deputados.",
+      "url": "https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=2666987"
+    }
+  ]
+}

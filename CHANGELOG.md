@@ -5,6 +5,12 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 
 ## [Unreleased]
 
+## [v25] — 2027-01-02
+### Adicionado
+- **🤖 Robô Diário Automático do Radar de "Canetadas" (`scripts/sync-radar-canetadas.mjs` + `.github/workflows/sync-radar.yml` + `data/radar-canetadas.json`):**
+  - Substitui o aviso estático por um feed **100% automático atualizado todos os dias às 06h (Brasília)** via GitHub Actions, varrendo Atos da Mesa, reajustes de auxílio-moradia, cota parlamentar, verba de gabinete, penduricalhos acima do teto constitucional, Emendas Pix e resoluções internas (`PRC`/`PRS`) com deduplicação inteligente e priorização de veículos nacionais/oficiais.
+  - Filtros rápidos no card (**🔥 Todos** · **🏛️ Congresso & Mesa** · **⚖️ Judiciário & Teto**), selo de data da última varredura automática e botão **📣 Cobrar Senadores** individual em cada alerta já preenchendo o assunto e o texto com o fato específico.
+
 ## [v24] — 2027-01-02
 ### Adicionado
 - **🚨 Radar de "Canetadas" Fora do Plenário (Atos da Mesa & Recesso) em `🏛️ Política & Poder → Representantes`:**

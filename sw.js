@@ -1,5 +1,5 @@
-const CACHE_STATIC = 'cidadao-br-static-v24';
-const CACHE_DATA = 'cidadao-br-data-v24';
+const CACHE_STATIC = 'cidadao-br-static-v25';
+const CACHE_DATA = 'cidadao-br-data-v25';
 
 const CORE_ASSETS = [
   './',
@@ -10,7 +10,8 @@ const CORE_ASSETS = [
   './data/ies-uf.json',
   './data/siconfi-rgf.json',
   './data/cgu-sancoes.json',
-  './data/cgu-emendas.json'
+  './data/cgu-emendas.json',
+  './data/radar-canetadas.json'
 ];
 
 self.addEventListener('install', (event) => {

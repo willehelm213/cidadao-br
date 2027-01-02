@@ -131,7 +131,7 @@ function loadAppSandbox() {
   // Evita disparo assíncrono de init() durante testes unitários puros
   const code =
     scriptMatch[1].replace(/\binit\(\);\s*$/, '') +
-    '\n;globalThis.__exports = { esc, safeUrl, toHttps, normMunKey, ibgeSlug, fmtCnpj, cleanEmailAddr, linkLote, buildGmailComposeUrl, particionarLotes, calcClt, calcImp, calcParc, calcInss2026, calcIrrf2026, calcLiq, normVoteGroup, normSenadoVote, majorityVoteForUf, buildCityShareUrl, detectCityInconsistencies, auditPublicContract, LICIT_LIMITS_2026, calcFisherRealRate, classifyEconomicProfile, extractSidraSeries, openMethodologyModal, UF_DIRECT_CHANNELS, resolveComplaintTargets, buildDirectMailtoUrl, buildDirectGmailUrl, registrarEnvioDireto, cobrancas, getSignatureLine, saveSignature, montaCobranca, lookupCguSancao, lookupCguEmendaAutor, getStateSenatorsEmails };';
+    '\n;globalThis.__exports = { esc, safeUrl, toHttps, normMunKey, ibgeSlug, fmtCnpj, cleanEmailAddr, linkLote, buildGmailComposeUrl, particionarLotes, calcClt, calcImp, calcParc, calcInss2026, calcIrrf2026, calcLiq, normVoteGroup, normSenadoVote, majorityVoteForUf, buildCityShareUrl, detectCityInconsistencies, auditPublicContract, LICIT_LIMITS_2026, calcFisherRealRate, classifyEconomicProfile, extractSidraSeries, openMethodologyModal, UF_DIRECT_CHANNELS, resolveComplaintTargets, buildDirectMailtoUrl, buildDirectGmailUrl, registrarEnvioDireto, cobrancas, getSignatureLine, saveSignature, montaCobranca, lookupCguSancao, lookupCguEmendaAutor, getStateSenatorsEmails, filterRadarCanetadas };';
   vm.createContext(sandbox);
   vm.runInContext(code, sandbox);
   return { api: sandbox.__exports, getEl };
@@ -524,7 +524,18 @@ test('Integração CGU Portal da Transparência (v23): Lista Negra CNEP/CEIS e E
   assert.ok(hitAutor && Array.isArray(hitAutor.stats) && hitAutor.stats[0] >= 1);
 });
 
-test('Radar de Canetadas Fora do Plenário (v24): filtro dos 3 senadores da UF e Pacote Real Parlamentar', () => {
+test('Radar de Canetadas Fora do Plenário (v24/v25): robô diário JSON, filtro por categoria, 3 senadores e Pacote Real', () => {
+  const radarPath = path.join(ROOT, 'data', 'radar-canetadas.json');
+  assert.ok(fs.existsSync(radarPath), 'data/radar-canetadas.json deve existir');
+  const radar = JSON.parse(fs.readFileSync(radarPath, 'utf8'));
+  assert.ok(Array.isArray(radar.alertas) && radar.alertas.length >= 3, 'Radar deve conter alertas deduplicados');
+  assert.ok(Array.isArray(radar.resolucoes) && radar.resolucoes.length >= 2, 'Radar deve conter resoluções PRC/PRS');
+  assert.ok(radar.alertas.every((a) => /^https:\/\//.test(a.url)), 'Todos os alertas do radar devem ter URL HTTPS');
+
+  const onlyJud = api.filterRadarCanetadas(radar.alertas, 'jud');
+  const onlyCong = api.filterRadarCanetadas(radar.alertas, 'congresso');
+  assert.equal(onlyJud.length + onlyCong.length, radar.alertas.length);
+
   const mockSens = [
     { NomeParlamentar: 'Senador A', UfParlamentar: 'MT', EmailParlamentar: 'sen.a@senado.leg.br' },
     { NomeParlamentar: 'Senador B', UfParlamentar: 'MT', EmailParlamentar: 'sen.b@senado.leg.br' },

@@ -1144,7 +1144,68 @@ async function runVoteComparison(btn) {
     }
 }
 
-// ==================== RADAR DE "CANETADAS" FORA DO PLENÁRIO (v24) ====================
+// ==================== RADAR DE "CANETADAS" FORA DO PLENÁRIO (v24/v25) ====================
+let radarCanetadasCache = null;
+let radarCanetadasFilter = 'all';
+
+async function getRadarCanetadas() {
+    if (radarCanetadasCache) return radarCanetadasCache;
+    const j = await fetchLocalOrGhJson('radar-canetadas.json');
+    if (j) radarCanetadasCache = j;
+    return radarCanetadasCache || null;
+}
+
+function filterRadarCanetadas(alertas, filter = 'all') {
+    const arr = Array.isArray(alertas) ? alertas : [];
+    if (filter === 'jud') return arr.filter(a => a.casa === 'jud');
+    if (filter === 'congresso') return arr.filter(a => a.casa !== 'jud');
+    return arr;
+}
+
+function setRadarCanetadasFilter(filter, btn) {
+    radarCanetadasFilter = filter || 'all';
+    document.querySelectorAll('#radarAutoPills .pill-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderRadarCanetadas();
+}
+
+async function renderRadarCanetadas() {
+    const box = $('radarAutoList');
+    const meta = $('radarAutoMeta');
+    if (!box) return;
+    const data = await getRadarCanetadas();
+    if (!data || !Array.isArray(data.alertas) || !data.alertas.length) {
+        box.innerHTML = '<div class="insight warn">Radar diário temporariamente indisponível offline. Use os links oficiais abaixo ou toque em "Carregar resoluções internas".</div>';
+        return;
+    }
+    if (meta && data.updatedAt) {
+        const dt = new Date(data.updatedAt);
+        if (!Number.isNaN(dt.getTime())) {
+            meta.textContent = `🤖 ${dt.toLocaleDateString('pt-BR')}`;
+        }
+    }
+    const items = filterRadarCanetadas(data.alertas, radarCanetadasFilter);
+    if (!items.length) {
+        box.innerHTML = '<div class="subtitle">Nenhum alerta recente nesta categoria.</div>';
+        return;
+    }
+    box.innerHTML = items.slice(0, 8).map(a => {
+        const dtBr = String(a.data || '').split('-').reverse().join('/');
+        const u = safeUrl(a.url);
+        return `<div class="list-item">
+            <div style="display:flex; justify-content:space-between; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:3px;">
+                <span class="sem-chip ${a.casa === 'jud' ? 'warn' : 'alert'}" style="font-size:10px; padding:2px 6px;">${esc(a.cat || '🏛️ Alerta')}</span>
+                <span style="color:var(--muted); font-size:11px;">${esc(dtBr)} • ${esc(a.fonte || '')}</span>
+            </div>
+            <strong>${esc(a.titulo || '')}</strong>
+            <div class="btn-wrap" style="margin-top:5px;">
+                ${u ? lk('Ler matéria / fonte', u) : ''}
+                <button class="outline" style="width:auto; margin:0; padding:4px 9px; font-size:11px;" data-act="${regAction(() => cobrarSenadoresAtoMesa(a.titulo, dtBr))}">📣 Cobrar Senadores</button>
+            </div>
+        </div>`;
+    }).join('');
+}
+
 function getStateSenatorsEmails(sensList, uf) {
     const u = String(uf || '').toUpperCase().trim();
     if (!u || !Array.isArray(sensList)) return { uf: u, senators: [], emails: [] };
@@ -1155,7 +1216,7 @@ function getStateSenatorsEmails(sensList, uf) {
     return { uf: u, senators, emails };
 }
 
-function cobrarSenadoresAtoMesa() {
+function cobrarSenadoresAtoMesa(customTema = '', customData = '') {
     const uf = $('gUf')?.value || '';
     const mun = $('gMun')?.value || '';
     if (!uf) {
@@ -1168,8 +1229,24 @@ function cobrarSenadoresAtoMesa() {
     }
     const { senators, emails } = getStateSenatorsEmails(allSens, uf);
     const local = mun ? `${mun}/${uf}` : uf;
-    const assunto = `Pedido de posicionamento e revogação do Ato da Mesa (Auxílio-Moradia e Cota Parlamentar) — ${uf}`;
-    const corpo = `Excelentíssimos(as) Senadores(as) representantes de ${uf},
+    const temaFoco = String(customTema || '').trim();
+    const assunto = temaFoco
+        ? `Cobrança de eleitor(a) de ${uf}: ${temaFoco.slice(0, 85)}`
+        : `Pedido de posicionamento e revogação do Ato da Mesa (Auxílio-Moradia e Cota Parlamentar) — ${uf}`;
+    const corpo = temaFoco
+        ? `Excelentíssimos(as) Senadores(as) representantes de ${uf},
+
+Como eleitor(a) de ${local}, solicito posicionamento público formal deste mandato sobre o tema recente monitorado no Radar Cidadão (${customData || 'recente'}):
+"${temaFoco}"
+
+Peço que Vossa Excelência informe objetivamente:
+1. Qual é a sua posição oficial sobre esse assunto e sobre o uso de recursos públicos / verbas fora do teto constitucional;
+2. Se apoiará requerimento ou projeto para submeter decisões de benefícios e verbas parlamentares à votação nominal aberta em Plenário, com transparência total ao contribuinte.
+
+Aguardo resposta oficial deste mandato.
+
+${getSignatureLine(false)}`
+        : `Excelentíssimos(as) Senadores(as) representantes de ${uf},
 
 Como eleitor(a) de ${local}, venho solicitar posicionamento público formal sobre o Ato Administrativo da Mesa Diretora do Senado (publicado em dezembro de 2026, com vigência prevista para 1º de fevereiro de 2027), que autorizou sem votação nominal em Plenário:
 1. O reajuste de aproximadamente 90% no Auxílio-Moradia (de R$ 5.500 para R$ 10.400/mês);

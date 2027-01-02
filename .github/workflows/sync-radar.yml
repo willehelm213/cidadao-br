@@ -1,0 +1,38 @@
+name: Sync — Radar Diário de Canetadas Fora do Plenário
+
+on:
+  schedule:
+    # Roda automaticamente todos os dias às 09:00 UTC (06:00 horário de Brasília)
+    - cron: '0 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-radar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Executar varredura diária de atos, auxílios e resoluções
+        run: node scripts/sync-radar-canetadas.mjs
+
+      - name: Commitar se houver novos alertas
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet data/radar-canetadas.json; then
+            git add data/radar-canetadas.json
+            git commit -m "chore(data): atualizar radar diario de canetadas fora do plenario"
+            git pull --rebase origin main
+            git push origin main
+          else
+            echo "Nenhuma alteração em data/radar-canetadas.json."
+          fi
