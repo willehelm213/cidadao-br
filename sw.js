@@ -1,5 +1,5 @@
-const CACHE_STATIC = 'cidadao-br-static-v26';
-const CACHE_DATA = 'cidadao-br-data-v26';
+const CACHE_STATIC = 'cidadao-br-static-v27';
+const CACHE_DATA = 'cidadao-br-data-v27';
 
 const CORE_ASSETS = [
   './',
@@ -41,8 +41,25 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // 1. Arquivos estáticos locais e JSONs de data/ -> Stale-While-Revalidate
+  // 1. HTML principal (navegação) -> Network-First (sempre mostra a versão nova de 1ª; offline cai no cache)
   if (url.origin === self.location.origin) {
+    const isHtmlNav = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
+    if (isHtmlNav) {
+      event.respondWith(
+        caches.open(CACHE_STATIC).then(async (cache) => {
+          try {
+            const netRes = await fetch(req);
+            if (netRes && netRes.status === 200) cache.put(req, netRes.clone());
+            return netRes;
+          } catch (_) {
+            return (await cache.match(req)) || (await cache.match('./index.html'));
+          }
+        })
+      );
+      return;
+    }
+
+    // Demais arquivos locais e JSONs de data/ -> Stale-While-Revalidate
     const targetCache = url.pathname.includes('/data/') ? CACHE_DATA : CACHE_STATIC;
     event.respondWith(
       caches.open(targetCache).then(async (cache) => {

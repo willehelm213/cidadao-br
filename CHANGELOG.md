@@ -5,6 +5,12 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 
 ## [Unreleased]
 
+## [v27] — 2027-01-02
+### Alterado
+- **Service Worker `Network-First` para o HTML principal (`sw.js` v27):** atualizações publicadas no GitHub Pages agora aparecem já no **primeiro carregamento/F5** (sem exibir o layout da versão anterior em cache `Stale-While-Revalidate`), mantendo 100% do suporte offline como fallback.
+- **Hierarquia "Acima da Dobra" em `🏛️ Política & Poder → Diagnóstico`:** `Diagnóstico da sua Cidade` e `Raio-X da Câmara Municipal` subiram para o topo da aba, colocando os dados vivos da cidade antes da lista de referência `Metas de qualidade`.
+- **Mapa de Arquitetura de Informação (`UX_MAP.md`):** criado mapa vivo de todas as telas e cards do portal para manter a regra Anti-Frankenstein em todas as próximas versões.
+
 ## [v26] — 2027-01-02
 ### Alterado
 - **Unificação de Layout em `🏛️ Política & Poder → Representantes`:** o **🚨 Radar de "Canetadas" Fora do Plenário** foi integrado como 3ª aba dentro do card **`🗳️ Decisões & Votações do Congresso`** (`🏛️ Câmara` · `🏛️ Senado` · `🚨 Fora do Plenário`), eliminando o card duplicado mais abaixo e reunindo no mesmo ponto tudo o que o Congresso decidiu no painel e fora dele.
