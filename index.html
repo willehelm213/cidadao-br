@@ -404,6 +404,24 @@
         </div>
 
         <div class="card">
+            <h2>🚨 Radar de "Canetadas" Fora do Plenário</h2>
+            <div class="subtitle">Reajustes de auxílios, cota parlamentar e regras internas muitas vezes <strong>não passam por votação nominal</strong> — são assinados pela <strong>Mesa Diretora / Presidência</strong> via Ato Administrativo (Boletim Administrativo / Recesso).</div>
+            <div id="atosMesaAlertBox" class="insight alert">
+                <strong>⚠️ Destaque recente — Ato da Mesa do Senado (Dez/2026 · vigência 01/02/2027):</strong><br>
+                Assinado durante o recesso parlamentar sem votação nominal em Plenário: reajuste de ~<strong>90% no Auxílio-Moradia</strong> (de R$ 5.500 para <strong>R$ 10.400/mês</strong>, corrigido pelo IPCA desde 2015) e <strong>+7,35% na Cota Parlamentar</strong> (tetos de R$ 39,3 mil a <strong>R$ 56,7 mil/mês</strong>, incluindo uso da verba para contratar ferramentas de IA e serviços em nuvem).<br>
+                <span style="color:var(--muted); font-size:11px;">Por ser ato administrativo interno, não aparece no placar de votações nominais do Senado — mas qualquer senador pode requerer revogação ou submissão ao Plenário.</span>
+                <div class="btn-wrap" style="margin-top:8px;">
+                    <button onclick="cobrarSenadoresAtoMesa()">📣 Cobrar os 3 Senadores do meu Estado</button>
+                    <a class="btn-link" href="https://www12.senado.leg.br/transparencia" target="_blank" rel="noopener noreferrer">Transparência Senado ↗</a>
+                    <a class="btn-link" href="https://www.camara.leg.br/legislacao" target="_blank" rel="noopener noreferrer">Atos e Legislação Câmara ↗</a>
+                    <a class="btn-link" href="https://www.in.gov.br/servicos/diario-oficial-da-uniao" target="_blank" rel="noopener noreferrer">Diário Oficial (DOU) ↗</a>
+                </div>
+            </div>
+            <div id="atosMesaBox" class="subtitle" style="margin-top:8px;">Toque abaixo para consultar ao vivo as Resoluções Internas recentes da Câmara (PRC) e do Senado (PRS).</div>
+            <button class="outline" id="btnLoadAtosMesa" onclick="loadAtosForaPlenario(this)">Carregar resoluções internas (Câmara e Senado) ao vivo</button>
+        </div>
+
+        <div class="card">
             <h2>Presidência e Governo Federal</h2>
             <div class="btn-wrap">
                 <a class="btn-link" href="https://www.gov.br/planalto/pt-br" target="_blank" rel="noopener noreferrer">Planalto ↗</a>
@@ -2880,6 +2898,137 @@ async function runVoteComparison(btn) {
     }
 }
 
+// ==================== RADAR DE "CANETADAS" FORA DO PLENÁRIO (v24) ====================
+function getStateSenatorsEmails(sensList, uf) {
+    const u = String(uf || '').toUpperCase().trim();
+    if (!u || !Array.isArray(sensList)) return { uf: u, senators: [], emails: [] };
+    const senators = sensList.filter(s => String(s?.UfParlamentar || '').toUpperCase().trim() === u);
+    const emails = senators
+        .map(s => cleanEmailAddr(s?.EmailParlamentar || ''))
+        .filter((e, i, arr) => e && arr.indexOf(e) === i);
+    return { uf: u, senators, emails };
+}
+
+function cobrarSenadoresAtoMesa() {
+    const uf = $('gUf')?.value || '';
+    const mun = $('gMun')?.value || '';
+    if (!uf) {
+        modalSeq++;
+        $('modalTitle').textContent = 'Escolha seu Estado primeiro';
+        $('modalSub').textContent = 'Selecione sua UF no seletor do topo para identificar automaticamente seus 3 Senadores.';
+        $('modalBody').innerHTML = '<div class="insight warn">Sem a UF selecionada, o app não sabe quais são os <strong>3 Senadores</strong> que representam o seu estado. Selecione seu estado lá em cima e toque novamente.</div>';
+        openModalUI();
+        return;
+    }
+    const { senators, emails } = getStateSenatorsEmails(allSens, uf);
+    const local = mun ? `${mun}/${uf}` : uf;
+    const assunto = `Pedido de posicionamento e revogação do Ato da Mesa (Auxílio-Moradia e Cota Parlamentar) — ${uf}`;
+    const corpo = `Excelentíssimos(as) Senadores(as) representantes de ${uf},
+
+Como eleitor(a) de ${local}, venho solicitar posicionamento público formal sobre o Ato Administrativo da Mesa Diretora do Senado (publicado em dezembro de 2026, com vigência prevista para 1º de fevereiro de 2027), que autorizou sem votação nominal em Plenário:
+1. O reajuste de aproximadamente 90% no Auxílio-Moradia (de R$ 5.500 para R$ 10.400/mês);
+2. O reajuste de 7,35% na Cota Parlamentar (CEAPS) e ampliação de despesas custeadas com recursos públicos (como serviços de IA e nuvem).
+
+Peço que Vossa Excelência informe objetivamente:
+• Se concorda ou discorda desse reajuste decidido por ato administrativo durante o recesso;
+• Se irá assinar ou apoiar requerimento para suspender/revogar o ato e submeter qualquer reajuste de verbas parlamentares à votação nominal aberta em Plenário;
+• Se pretende abrir mão do valor adicional caso a medida entre em vigor.
+
+Aguardo resposta oficial deste mandato.
+
+${getSignatureLine(false)}`;
+
+    const mailtoUrl = typeof buildDirectMailtoUrl === 'function' ? buildDirectMailtoUrl(emails, assunto, corpo) : '';
+    const gmailUrl = typeof buildDirectGmailUrl === 'function' ? buildDirectGmailUrl(emails, assunto, corpo) : '';
+    const senHtml = senators.length
+        ? senators.map(s => `<div class="expense-row"><div><strong>${esc(s.NomeParlamentar)}</strong> <span style="color:var(--muted)">(${esc(s.SiglaPartidoParlamentar || 'S/P')}-${esc(uf)})</span></div><span style="font-size:11px; color:var(--muted);">${esc(s.EmailParlamentar || 'Sem e-mail na API')}</span></div>`).join('')
+        : '<div class="insight warn">A lista de senadores ainda está carregando ou indisponível. Tente recarregar a página.</div>';
+
+    modalSeq++;
+    $('modalTitle').textContent = `📣 Cobrar os 3 Senadores de ${uf}`;
+    $('modalSub').textContent = 'Pressão direta e nominal contra reajustes decididos fora do Plenário.';
+    $('modalBody').innerHTML = `
+        <div class="insight">
+            <strong>Destinatários (${senators.length} Senadores de ${esc(uf)}):</strong>
+            <div style="margin-top:6px;">${senHtml}</div>
+        </div>
+        <textarea class="js-ato-mesa-txt" rows="10" aria-label="Mensagem aos senadores">${esc(corpo)}</textarea>
+        <div class="btn-wrap" style="margin-top:8px;">
+            ${mailtoUrl ? `<a class="btn-link" href="${esc(mailtoUrl)}" data-act="${regAction(() => { if (typeof registrarEnvioDireto === 'function') registrarEnvioDireto(`Senadores ${uf} • Ato da Mesa`, document.querySelector('#modalBody .js-ato-mesa-txt')?.value || corpo, 'ouv'); })}">📧 Enviar E-mail aos 3 Senadores</a>` : ''}
+            ${gmailUrl ? `<a class="btn-link" href="${esc(gmailUrl)}" target="_blank" rel="noopener noreferrer" data-act="${regAction(() => { if (typeof registrarEnvioDireto === 'function') registrarEnvioDireto(`Senadores ${uf} • Ato da Mesa`, document.querySelector('#modalBody .js-ato-mesa-txt')?.value || corpo, 'ouv'); })}">🌐 Abrir no Gmail Web ↗</a>` : ''}
+            <button class="outline" data-act="${regAction(async () => { const txt = document.querySelector('#modalBody .js-ato-mesa-txt')?.value || corpo; await copiar(txt); if (typeof registrarEnvioDireto === 'function') registrarEnvioDireto(`Senadores ${uf} • Ato da Mesa`, txt, 'ouv'); })}">📋 Copiar e salvar protocolo</button>
+            <button class="wa" data-act="${regAction(() => waTexto(`🚨 *VOCÊ SABIA?* O Senado autorizou por *Ato da Mesa* (sem votação nominal em Plenário) aumento de 90% no Auxílio-Moradia (R$ 5,5 mil → R$ 10,4 mil/mês) e +7,35% no Cotão a partir de fev/2027.\n\nCobre os 3 Senadores de ${uf} em 1 toque pelo Cidadão BR:\n${buildCityShareUrl('politica', 'rep')}`))}">📲 Mobilizar WhatsApp</button>
+        </div>
+    `;
+    openModalUI();
+}
+
+async function loadAtosForaPlenario(btn) {
+    const box = $('atosMesaBox');
+    if (!box) return;
+    if (btn) { btn.disabled = true; btn.textContent = 'Consultando Câmara e Senado...'; }
+    box.innerHTML = 'Buscando Resoluções Internas recentes na Câmara (PRC) e no Senado (PRS)...';
+    const curYear = new Date().getFullYear();
+    const prevYear = curYear - 1;
+
+    const fetchCamPrc = async ano => {
+        const r = await fetch(`https://dadosabertos.camara.leg.br/api/v2/proposicoes?siglaTipo=PRC&ano=${ano}&ordem=DESC&ordenarPor=id&itens=6`);
+        if (!r.ok) return [];
+        return ((await r.json()).dados || []).map(p => ({
+            casa: 'CÂMARA',
+            sigla: `PRC ${p.numero}/${p.ano}`,
+            dt: String(p.ano || ano),
+            ementa: p.ementa || 'Projeto de Resolução da Câmara (regra interna / mesa / estrutura).',
+            url: `https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=${encodeURIComponent(p.id)}`
+        }));
+    };
+    const fetchSenPrs = async ano => {
+        const r = await fetch(`https://legis.senado.leg.br/dadosabertos/materia/pesquisa/lista?sigla=PRS&ano=${ano}`, { headers: { Accept: 'application/json' } });
+        if (!r.ok) return [];
+        const j = await r.json();
+        const raw = j?.PesquisaBasicaMateria?.Materias?.Materia || [];
+        const arr = Array.isArray(raw) ? raw : (raw ? [raw] : []);
+        return arr.slice(-6).reverse().map(m => ({
+            casa: 'SENADO',
+            sigla: m.DescricaoIdentificacao || `PRS/${ano}`,
+            dt: String(m.Data || '').split('-').reverse().join('/'),
+            ementa: m.Ementa || 'Projeto de Resolução do Senado (regimento / norma interna).',
+            url: m.Codigo ? `https://www25.senado.leg.br/web/atividade/materias/-/materia/${encodeURIComponent(m.Codigo)}` : 'https://www12.senado.leg.br/transparencia'
+        }));
+    };
+
+    try {
+        let [camRes, senRes] = await Promise.allSettled([fetchCamPrc(curYear), fetchSenPrs(curYear)]);
+        let camList = camRes.status === 'fulfilled' ? camRes.value : [];
+        let senList = senRes.status === 'fulfilled' ? senRes.value : [];
+        if (camList.length < 3) {
+            try { camList = [...camList, ...(await fetchCamPrc(prevYear))].slice(0, 6); } catch (_) {}
+        }
+        if (senList.length < 3) {
+            try { senList = [...senList, ...(await fetchSenPrs(prevYear))].slice(0, 6); } catch (_) {}
+        }
+        const all = [...senList.slice(0, 5), ...camList.slice(0, 5)];
+        if (!all.length) {
+            box.innerHTML = '<div class="subtitle">Nenhuma resolução interna retornada agora. Use os links oficiais acima (Transparência Senado, Legislação Câmara e DOU).</div>';
+            return;
+        }
+        box.innerHTML = `
+            <div class="subtitle" style="margin-bottom:6px;">Resoluções internas recentes que alteram regimento, estrutura, benefícios ou despesas das Casas:</div>
+            ${all.map(item => `
+                <div class="list-item">
+                    <strong>${esc(item.casa)} • ${esc(item.sigla)}</strong>${item.dt ? ` <span style="color:var(--muted); font-size:11px;">(${esc(item.dt)})</span>` : ''}<br>
+                    <span>${esc(item.ementa.slice(0, 175))}${item.ementa.length > 175 ? '...' : ''}</span><br>
+                    <a class="inline-link" href="${esc(safeUrl(item.url))}" target="_blank" rel="noopener noreferrer">Ler íntegra oficial ↗</a>
+                </div>
+            `).join('')}
+        `;
+    } catch (_) {
+        box.innerHTML = '<div class="subtitle">Erro ao consultar resoluções internas agora.</div>';
+    } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Atualizar resoluções internas'; }
+    }
+}
+
 const MESES_PT = ['', 'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 
 async function loadDepGastos(id, anoSel, mesSel) {
@@ -4249,6 +4398,7 @@ const SEARCH_INDEX = [
     { k: 'abaixo assinado condominio sindico vazamento obra audiencia publica', t: 'Condomínio, Audiência Pública e Abaixo-Assinado', d: 'Regras de convivência + gerador de abaixo-assinado pronto', go: () => { openModule('convivencia'); $('convTipo').value = 'abaixo'; montaConvivencia(); } },
     { k: 'estagio bolsa auxilio pnaes meia entrada id jovem diploma', t: 'Estágio (Lei 11.788), Auxílios PNAES, Meia-Entrada e IES', d: 'Direitos do estudante + Universidades Públicas e IFs do seu estado', go: () => openModule('educacao') },
     { k: 'votacao votacoes plenario camara senado como votou deputado senador', t: 'Últimas Votações do Plenário (Câmara e Senado)', d: 'Veja como os deputados e senadores do seu estado votaram (Sim/Não)', go: () => { openModule('politica'); switchTab('rep', document.querySelectorAll('#nav-politica .nav-btn')[0]); loadVotacoesAtivas($('btnLoadVot')); setTimeout(() => $('votacoesBox')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100); } },
+    { k: 'ato mesa canetada recesso auxilio moradia cotao privilegio senador boletim administrativo fora do plenario aumento', t: '🚨 Radar de "Canetadas" Fora do Plenário (Atos da Mesa & Auxílio-Moradia)', d: 'Entenda reajustes decididos no recesso sem votação nominal e cobre os 3 Senadores do seu estado em 1 toque', go: () => { openModule('politica'); switchTab('rep', document.querySelectorAll('#nav-politica .nav-btn')[0]); setTimeout(() => $('atosMesaAlertBox')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100); } },
     { k: 'veto pec mp jabuti emenda pix lrf stf tce comissionado plano diretor debate lideranca lc 237 como funciona politica', t: 'Entenda o Jogo Político (Cargos, Merdas Comuns e Tradutor)', d: 'Municipal, Estadual, União, Tradutor sem juridiquês e leitura de debates', go: () => { openModule('politica'); switchTab('temas', document.querySelectorAll('#nav-politica .nav-btn')[3]); setPolGuia('trad', document.querySelectorAll('#polGuiaPills .pill-btn')[3]); } }
 ];
 
@@ -4676,18 +4826,24 @@ function calcImp() {
     const anual = sal * 12;
     const impAno = anual * 0.33; // Carga tributária média Brasil (consumo + renda)
     const depSal = 46366.19;
+    const auxMoradiaSen = 10400.00; // Ato da Mesa do Senado Dez/2026 (vigência 01/02/2027)
+    const cotaoMaxSen = 56700.00;   // Teto CEAPS reajustado (+7,35%, vigência 01/02/2027)
+    const pacoteMax = depSal + auxMoradiaSen + cotaoMaxSen;
     const mult = sal > 0 ? (depSal / sal).toFixed(1) : '--';
+    const multPac = sal > 0 ? (pacoteMax / sal).toFixed(1) : '--';
     $('impRes').innerHTML = `
         <div class="metrics">
             <div class="metric-box"><div class="metric-label">Imposto est. / ano (~33%)</div><div class="metric-value">${fmtBRL(impAno)}</div><div class="metric-note">~149 dias/ano (IBPT)</div></div>
-            <div class="metric-box"><div class="metric-label">Salário Dep. Federal</div><div class="metric-value">${mult}x o seu</div><div class="metric-note">Subsídio: R$ 46.366,19</div></div>
+            <div class="metric-box"><div class="metric-label">Subsídio Parlamentar</div><div class="metric-value">${mult}x o seu</div><div class="metric-note">Salário base: R$ 46.366,19</div></div>
+            <div class="metric-box"><div class="metric-label">Pacote Real (c/ Verbas)</div><div class="metric-value">${multPac}x o seu</div><div class="metric-note">Até ~R$ 113,5k/mês (fora gabinete)</div></div>
         </div>
-        <div class="insight">Com uma renda de <strong>${fmtBRL(sal)}/mês</strong>, cerca de <strong>${fmtBRL(impAno / 12)}/mês</strong> (embutido em comida, energia, internet, combustível e folha) vai para o Estado. Por isso fiscalizar prefeitura, estado e Congresso é cuidar do seu próprio dinheiro.</div>
+        <div class="insight">Com uma renda de <strong>${fmtBRL(sal)}/mês</strong>, cerca de <strong>${fmtBRL(impAno / 12)}/mês</strong> (embutido em comida, energia, internet, combustível e folha) vai para o Estado. Enquanto o salário oficial (subsídio) de um parlamentar federal é <strong>R$ 46.366,19</strong>, somando Auxílio-Moradia (até <strong>R$ 10.400/mês</strong> no Senado a partir de fev/2027) e teto da Cota Parlamentar (até <strong>R$ 56.700/mês</strong>), o pacote chega a <strong>${fmtBRL(pacoteMax)}/mês</strong> — sem contar a Verba de Gabinete (assessores).</div>
         <details>
             <summary>📐 Como este cálculo é feito + Base Legal</summary>
             <div class="body">
                 • <strong>Carga Tributária Média (~33% do PIB — Tesouro Nacional / OCDE):</strong> soma estimada de tributos sobre o consumo embutidos nos preços (ICMS, ISS, PIS/COFINS, IPI — cuja exibição na nota fiscal é obrigatória pela <strong>Lei 12.741/2012</strong>) + encargos sobre renda e folha: <code>${fmtBRL(anual)} × 0,33 = ${fmtBRL(impAno)}/ano</code>.<br>
-                • <strong>Subsídio Parlamentar Federal (R$ 46.366,19):</strong> valor vigente fixado pelo <strong>Decreto Legislativo nº 172/2022</strong> (última parcela em fev/2025), equivalente ao teto constitucional do funcionalismo público (<strong>Art. 37, XI da Constituição Federal</strong> — subsídio dos Ministros do STF), sem contar cota parlamentar (CEAP) e verba de gabinete.
+                • <strong>Subsídio Parlamentar Federal (R$ 46.366,19):</strong> valor vigente fixado pelo <strong>Decreto Legislativo nº 172/2022</strong> (última parcela em fev/2025), equivalente ao teto constitucional (<strong>Art. 37, XI da CF</strong> — Ministros do STF).<br>
+                • <strong>Verbas Indenizatórias Fora do Teto (Ato da Mesa do Senado Dez/2026 — vigência fev/2027):</strong> Auxílio-Moradia reajustado de R$ 5.500 para <strong>R$ 10.400/mês</strong> (~90% IPCA desde 2015) e Cota Parlamentar (CEAPS) reajustada em +7,35% (teto de até <strong>R$ 56.700/mês</strong> conforme a UF), além da Verba de Gabinete que paga assessores. Por terem natureza indenizatória/administrativa, não entram no teto salarial do Art. 37, XI e frequentemente são alteradas por Ato da Mesa sem votação nominal em Plenário.
             </div>
         </details>
     `;
@@ -5110,15 +5266,15 @@ const POL_GUIA = {
         ['Presidente, Ministros e os 2 Palcos de Brasília',
          '<strong>O que faz:</strong> Orçamento federal, PF, Receita, INSS, Bolsa Família, Universidades Federais, BRs, bancos públicos e indicações para STF/STJ/PGR/BC.<br><strong>Os 2 palcos reais:</strong> <em>Palco 1 (Plenário/Redes)</em> = gritos e cortes de 30s que raramente mudam voto. <em>Palco 2 (Bastidores, ter–qui)</em> = quem manda de verdade são os <strong>Presidentes da Câmara e Senado</strong> (controlam a pauta), <strong>Colégio de Líderes</strong>, <strong>Relatores</strong> e o <strong>Centrão</strong> (bloco pivô que troca votos por cargos e emendas).'],
         ['Deputados Federais (513) e Senadores (81)',
-         '• <strong>Deputados (4 anos):</strong> Leis nacionais, orçamento, bilhões em emendas e abertura de impeachment. Merdas: autoaumento salarial (R$ 46.366,19), fundo eleitoral bilionário, "jabutis", votação simbólica/madrugada.<br>• <strong>Senadores (3 por UF — mandato de 8 anos):</strong> Revisam leis, sabatinam indicados (STF, PGR, BC) e julgam impeachment de Presidente e Ministros do STF. Como são só 3 por estado, pressão concentrada pesa muito.'],
+         '• <strong>Deputados (4 anos):</strong> Leis nacionais, orçamento, bilhões em emendas e abertura de impeachment. Merdas: autoaumento salarial (R$ 46.366,19), fundo eleitoral bilionário, "jabutis", votação simbólica/madrugada.<br>• <strong>Senadores (3 por UF — mandato de 8 anos):</strong> Revisam leis, sabatinam indicados (STF, PGR, BC) e julgam impeachment de Presidente e Ministros do STF. Como são só 3 por estado, pressão concentrada pesa muito.<br>• <strong>Manobra "Ato da Mesa no Recesso":</strong> aumentos de <em>auxílio-moradia</em> (ex.: R$ 5,5 mil → R$ 10,4 mil/mês no Senado em dez/2026), cota parlamentar (CEAP/CEAPS) e benefícios internos muitas vezes são assinados pela Presidência/Mesa Diretora em boletim administrativo, sem votação nominal em Plenário — evitando desgaste individual no painel.'],
         ['STF (11 Ministros), Cortes Superiores e Controle (PF, MPF, CGU, TCU)',
          '• <strong>STF:</strong> Indicados pelo Presidente + sabatina no Senado (até 75 anos). Guardiões da Constituição; críticas comuns: ativismo judicial, decisões monocráticas travando leis e pedidos de vista longos. O freio formal sobre o STF é o <strong>Senado Federal</strong>.<br>• <strong>PF / MPF / CGU / TCU:</strong> Servidores concursados, mas a cúpula (PGR, Diretor da PF, Ministro da CGU e Ministros do TCU) tem forte indicação política. Denúncias: Ouvidoria MPF, Fala.BR (CGU) e Ouvidoria TCU.'],
         ['Teoria dos Jogos no Congresso (incentivos reais)',
          '• <strong>Presidente/Base:</strong> quer aprovação, entrega e reeleição.<br>• <strong>Oposição:</strong> quer enfraquecer o governo e gerar cortes de rede.<br>• <strong>Centrão/Fisiológicos:</strong> maximizam cargos e emendas.<br>• <strong>Dilema do Prisioneiro:</strong> reformas difíceis custam voto no curto prazo; sabotar permite culpar o adversário.<br>• <strong>Benefício concentrado vs. custo espalhado:</strong> grandes setores financiam ambos os lados; direita e esquerda brigam na TV mas votam juntas em fundo eleitoral, emendas e blindagens.']
     ],
     trad: [
-        ['Tradutor sem juridiquês (Sanção, Veto, PEC, LC, MP, Emenda Pix)',
-         '• <strong>Sanção vs. Veto:</strong> Congresso aprova → Presidente assina (sanciona) ou barra (veta). Maioria absoluta no Congresso <strong>derruba o veto</strong> e vira lei mesmo contra o Presidente.<br>• <strong>Lei Ordinária / LC / PEC / MP:</strong> <em>Ordinária</em> = maioria simples. <em>LC</em> = maioria absoluta (ex.: LRF). <em>PEC</em> = muda a Constituição (3/5 em 2 turnos nas 2 Casas). <em>MP</em> = decreto imediato do Presidente válido por até 120 dias.<br>• <strong>Emenda Pix:</strong> dinheiro federal que parlamentar manda direto para prefeitura sem convênio detalhado prévio.<br>• <strong>LRF:</strong> o "limite do cartão" dos governos (receita vs. despesa e teto de folha).<br>• <strong>Fundo Eleitoral (pós-2015):</strong> após o STF proibir doação empresarial, o poder concentrou nos caciques que distribuem o FEFC.'],
+        ['Tradutor sem juridiquês (Sanção, Veto, PEC, LC, MP, Ato da Mesa)',
+         '• <strong>Sanção vs. Veto:</strong> Congresso aprova → Presidente assina (sanciona) ou barra (veta). Maioria absoluta no Congresso <strong>derruba o veto</strong> e vira lei mesmo contra o Presidente.<br>• <strong>Lei Ordinária / LC / PEC / MP:</strong> <em>Ordinária</em> = maioria simples. <em>LC</em> = maioria absoluta (ex.: LRF). <em>PEC</em> = muda a Constituição (3/5 em 2 turnos nas 2 Casas). <em>MP</em> = decreto imediato do Presidente válido por até 120 dias.<br>• <strong>Ato da Mesa / Boletim Administrativo:</strong> canetada administrativa assinada pelo Presidente ou Mesa Diretora da Câmara/Senado que altera auxílios, cotas e regras internas <em>sem passar por votação nominal em Plenário</em>.<br>• <strong>Emenda Pix:</strong> dinheiro federal que parlamentar manda direto para prefeitura sem convênio detalhado prévio.<br>• <strong>LRF:</strong> o "limite do cartão" dos governos (receita vs. despesa e teto de folha).<br>• <strong>Fundo Eleitoral (pós-2015):</strong> após o STF proibir doação empresarial, o poder concentrou nos caciques que distribuem o FEFC.'],
         ['A Tradução Brutal: 3 perguntas para ler qualquer debate',
          '95% de qualquer discurso político complexo se desmonta com 3 perguntas objetivas:<br><br><strong>1. De onde sai o dinheiro?</strong> (imposto novo, corte em outra área ou dívida/inflação)<br><strong>2. Para quem vai o dinheiro ou o poder?</strong> (qual grupo, empresa ou cargo lucra)<br><strong>3. Quem paga o pato se der errado?</strong> (sem punição, o abuso vira regra)'],
         ['Cobrança Simétrica vs. "Passar Pano" Tribal',
@@ -6472,7 +6628,8 @@ function openMethodologyModal() {
             <div class="body">
                 • <strong>Salário Líquido CLT 2026:</strong> INSS progressivo por fatias (<code>7,5%</code> até R$ 1.621; <code>9%</code> até R$ 2.902,84; <code>12%</code> até R$ 4.354,27; <code>14%</code> até o teto de R$ 8.475,55 — EC 103/2019). IRRF 2026 com isenção até R$ 5.000, redutor linear <code>978,62 − 0,133145 × Bruto</code> até R$ 7.350 e escolha automática entre deduções legais (<code>INSS + R$ 189,59/dep</code>) e desconto simplificado (<code>R$ 607,20</code>). Vale-Transporte limitado a <code>6%</code> do bruto (Lei 7.418/1985).<br><br>
                 • <strong>Rescisão CLT:</strong> Saldo <code>(Salário/30 × dias)</code> + Aviso Prévio Indenizado <code>30 + 3d/ano completo até 90d</code> (Lei 12.506/2011) + Férias prop. acrescidas de <code>1/3</code> (Art. 7º, XVII CF) + 13º prop. (Lei 4.090/1962) + FGTS <code>8%/mês</code> acrescido de multa de <code>40%</code> na dispensa sem justa causa (Lei 8.036/1990, art. 18, § 1º).<br><br>
-                • <strong>Imposto & Subsídio:</strong> carga média brasileira de <code>~33%</code> sobre renda/consumo (Lei 12.741/2012) comparada ao subsídio parlamentar federal de <code>R$ 46.366,19</code> (Dec. Legislativo 172/2022 / teto Art. 37, XI CF).<br><br>
+                • <strong>Imposto & Pacote Parlamentar:</strong> carga média brasileira de <code>~33%</code> sobre renda/consumo (Lei 12.741/2012) comparada ao subsídio parlamentar federal de <code>R$ 46.366,19</code> (Dec. Legislativo 172/2022 / teto Art. 37, XI CF) e ao pacote real somando Auxílio-Moradia (R$ 10.400/mês no Senado a partir de fev/2027) e teto de Cota Parlamentar (até R$ 56.700/mês).<br><br>
+                • <strong>Votações Nominais vs. Atos da Mesa (Fora do Plenário):</strong> as APIs de votações (Câmara e Senado) registram apenas votações em Plenário. Benefícios indenizatórios (auxílio-moradia, cotão, verba de gabinete) podem ser reajustados por <strong>Ato Administrativo da Mesa Diretora</strong> (publicado em Boletim Administrativo, frequentemente no recesso), por isso o app mantém o <strong>Radar de "Canetadas" Fora do Plenário</strong> com consulta de resoluções internas (PRC/PRS) e cobrança direta aos 3 Senadores da sua UF.<br><br>
                 • <strong>SVA em Faturas:</strong> perda anual <code>12 × SVA</code> e repetição do indébito <strong>em dobro</strong> (<code>24 × SVA</code> em 1 ano — CDC art. 39, III e art. 42, parágrafo único).<br><br>
                 • <strong>Conta de Luz (kWh):</strong> <code>(Watts × Horas/dia × 30) ÷ 1.000 × Tarifa</code> (direitos de ressarcimento na REN ANEEL 1.000/2021 e Tarifa Social Lei 12.212/2010).<br><br>
                 • <strong>Juros de Parcelamento (Tabela Price):</strong> busca binária da taxa mensal <code>i</code> em <code>PV = PMT × [1 − (1 + i)^(−n)] ÷ i</code> e direito ao CET e desconto na antecipação (CDC art. 52, § 2º).

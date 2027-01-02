@@ -131,7 +131,7 @@ function loadAppSandbox() {
   // Evita disparo assíncrono de init() durante testes unitários puros
   const code =
     scriptMatch[1].replace(/\binit\(\);\s*$/, '') +
-    '\n;globalThis.__exports = { esc, safeUrl, toHttps, normMunKey, ibgeSlug, fmtCnpj, cleanEmailAddr, linkLote, buildGmailComposeUrl, particionarLotes, calcClt, calcParc, calcInss2026, calcIrrf2026, calcLiq, normVoteGroup, normSenadoVote, majorityVoteForUf, buildCityShareUrl, detectCityInconsistencies, auditPublicContract, LICIT_LIMITS_2026, calcFisherRealRate, classifyEconomicProfile, extractSidraSeries, openMethodologyModal, UF_DIRECT_CHANNELS, resolveComplaintTargets, buildDirectMailtoUrl, buildDirectGmailUrl, registrarEnvioDireto, cobrancas, getSignatureLine, saveSignature, montaCobranca, lookupCguSancao, lookupCguEmendaAutor };';
+    '\n;globalThis.__exports = { esc, safeUrl, toHttps, normMunKey, ibgeSlug, fmtCnpj, cleanEmailAddr, linkLote, buildGmailComposeUrl, particionarLotes, calcClt, calcImp, calcParc, calcInss2026, calcIrrf2026, calcLiq, normVoteGroup, normSenadoVote, majorityVoteForUf, buildCityShareUrl, detectCityInconsistencies, auditPublicContract, LICIT_LIMITS_2026, calcFisherRealRate, classifyEconomicProfile, extractSidraSeries, openMethodologyModal, UF_DIRECT_CHANNELS, resolveComplaintTargets, buildDirectMailtoUrl, buildDirectGmailUrl, registrarEnvioDireto, cobrancas, getSignatureLine, saveSignature, montaCobranca, lookupCguSancao, lookupCguEmendaAutor, getStateSenatorsEmails };';
   vm.createContext(sandbox);
   vm.runInContext(code, sandbox);
   return { api: sandbox.__exports, getEl };
@@ -522,6 +522,25 @@ test('Integração CGU Portal da Transparência (v23): Lista Negra CNEP/CEIS e E
   const [sampleAutor] = Object.keys(emendas.autores);
   const hitAutor = api.lookupCguEmendaAutor(emendas, sampleAutor.toLowerCase());
   assert.ok(hitAutor && Array.isArray(hitAutor.stats) && hitAutor.stats[0] >= 1);
+});
+
+test('Radar de Canetadas Fora do Plenário (v24): filtro dos 3 senadores da UF e Pacote Real Parlamentar', () => {
+  const mockSens = [
+    { NomeParlamentar: 'Senador A', UfParlamentar: 'MT', EmailParlamentar: 'sen.a@senado.leg.br' },
+    { NomeParlamentar: 'Senador B', UfParlamentar: 'MT', EmailParlamentar: 'sen.b@senado.leg.br' },
+    { NomeParlamentar: 'Senador C', UfParlamentar: 'MT', EmailParlamentar: 'sen.c@senado.leg.br' },
+    { NomeParlamentar: 'Senador D', UfParlamentar: 'SP', EmailParlamentar: 'sen.d@senado.leg.br' }
+  ];
+  const resMt = api.getStateSenatorsEmails(mockSens, 'mt');
+  assert.equal(resMt.uf, 'MT');
+  assert.equal(resMt.senators.length, 3);
+  assert.deepEqual(resMt.emails, ['sen.a@senado.leg.br', 'sen.b@senado.leg.br', 'sen.c@senado.leg.br']);
+
+  getEl('impSal').value = '3000';
+  api.calcImp();
+  const impHtml = getEl('impRes').innerHTML;
+  assert.ok(impHtml.includes('Pacote Real (c/ Verbas)'), 'calcImp deve exibir o Pacote Real com Auxílio-Moradia e Cotão');
+  assert.ok(impHtml.includes('10.400'), 'calcImp deve refletir o Auxílio-Moradia de R$ 10.400/mês');
 });
 
 test('Integridade do DOM, Acessibilidade WCAG e ausência de padrões inseguros', () => {

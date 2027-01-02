@@ -199,6 +199,24 @@
         </div>
 
         <div class="card">
+            <h2>🚨 Radar de "Canetadas" Fora do Plenário</h2>
+            <div class="subtitle">Reajustes de auxílios, cota parlamentar e regras internas muitas vezes <strong>não passam por votação nominal</strong> — são assinados pela <strong>Mesa Diretora / Presidência</strong> via Ato Administrativo (Boletim Administrativo / Recesso).</div>
+            <div id="atosMesaAlertBox" class="insight alert">
+                <strong>⚠️ Destaque recente — Ato da Mesa do Senado (Dez/2026 · vigência 01/02/2027):</strong><br>
+                Assinado durante o recesso parlamentar sem votação nominal em Plenário: reajuste de ~<strong>90% no Auxílio-Moradia</strong> (de R$ 5.500 para <strong>R$ 10.400/mês</strong>, corrigido pelo IPCA desde 2015) e <strong>+7,35% na Cota Parlamentar</strong> (tetos de R$ 39,3 mil a <strong>R$ 56,7 mil/mês</strong>, incluindo uso da verba para contratar ferramentas de IA e serviços em nuvem).<br>
+                <span style="color:var(--muted); font-size:11px;">Por ser ato administrativo interno, não aparece no placar de votações nominais do Senado — mas qualquer senador pode requerer revogação ou submissão ao Plenário.</span>
+                <div class="btn-wrap" style="margin-top:8px;">
+                    <button onclick="cobrarSenadoresAtoMesa()">📣 Cobrar os 3 Senadores do meu Estado</button>
+                    <a class="btn-link" href="https://www12.senado.leg.br/transparencia" target="_blank" rel="noopener noreferrer">Transparência Senado ↗</a>
+                    <a class="btn-link" href="https://www.camara.leg.br/legislacao" target="_blank" rel="noopener noreferrer">Atos e Legislação Câmara ↗</a>
+                    <a class="btn-link" href="https://www.in.gov.br/servicos/diario-oficial-da-uniao" target="_blank" rel="noopener noreferrer">Diário Oficial (DOU) ↗</a>
+                </div>
+            </div>
+            <div id="atosMesaBox" class="subtitle" style="margin-top:8px;">Toque abaixo para consultar ao vivo as Resoluções Internas recentes da Câmara (PRC) e do Senado (PRS).</div>
+            <button class="outline" id="btnLoadAtosMesa" onclick="loadAtosForaPlenario(this)">Carregar resoluções internas (Câmara e Senado) ao vivo</button>
+        </div>
+
+        <div class="card">
             <h2>Presidência e Governo Federal</h2>
             <div class="btn-wrap">
                 <a class="btn-link" href="https://www.gov.br/planalto/pt-br" target="_blank" rel="noopener noreferrer">Planalto ↗</a>

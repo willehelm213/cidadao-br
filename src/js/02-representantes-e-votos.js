@@ -1144,6 +1144,137 @@ async function runVoteComparison(btn) {
     }
 }
 
+// ==================== RADAR DE "CANETADAS" FORA DO PLENÁRIO (v24) ====================
+function getStateSenatorsEmails(sensList, uf) {
+    const u = String(uf || '').toUpperCase().trim();
+    if (!u || !Array.isArray(sensList)) return { uf: u, senators: [], emails: [] };
+    const senators = sensList.filter(s => String(s?.UfParlamentar || '').toUpperCase().trim() === u);
+    const emails = senators
+        .map(s => cleanEmailAddr(s?.EmailParlamentar || ''))
+        .filter((e, i, arr) => e && arr.indexOf(e) === i);
+    return { uf: u, senators, emails };
+}
+
+function cobrarSenadoresAtoMesa() {
+    const uf = $('gUf')?.value || '';
+    const mun = $('gMun')?.value || '';
+    if (!uf) {
+        modalSeq++;
+        $('modalTitle').textContent = 'Escolha seu Estado primeiro';
+        $('modalSub').textContent = 'Selecione sua UF no seletor do topo para identificar automaticamente seus 3 Senadores.';
+        $('modalBody').innerHTML = '<div class="insight warn">Sem a UF selecionada, o app não sabe quais são os <strong>3 Senadores</strong> que representam o seu estado. Selecione seu estado lá em cima e toque novamente.</div>';
+        openModalUI();
+        return;
+    }
+    const { senators, emails } = getStateSenatorsEmails(allSens, uf);
+    const local = mun ? `${mun}/${uf}` : uf;
+    const assunto = `Pedido de posicionamento e revogação do Ato da Mesa (Auxílio-Moradia e Cota Parlamentar) — ${uf}`;
+    const corpo = `Excelentíssimos(as) Senadores(as) representantes de ${uf},
+
+Como eleitor(a) de ${local}, venho solicitar posicionamento público formal sobre o Ato Administrativo da Mesa Diretora do Senado (publicado em dezembro de 2026, com vigência prevista para 1º de fevereiro de 2027), que autorizou sem votação nominal em Plenário:
+1. O reajuste de aproximadamente 90% no Auxílio-Moradia (de R$ 5.500 para R$ 10.400/mês);
+2. O reajuste de 7,35% na Cota Parlamentar (CEAPS) e ampliação de despesas custeadas com recursos públicos (como serviços de IA e nuvem).
+
+Peço que Vossa Excelência informe objetivamente:
+• Se concorda ou discorda desse reajuste decidido por ato administrativo durante o recesso;
+• Se irá assinar ou apoiar requerimento para suspender/revogar o ato e submeter qualquer reajuste de verbas parlamentares à votação nominal aberta em Plenário;
+• Se pretende abrir mão do valor adicional caso a medida entre em vigor.
+
+Aguardo resposta oficial deste mandato.
+
+${getSignatureLine(false)}`;
+
+    const mailtoUrl = typeof buildDirectMailtoUrl === 'function' ? buildDirectMailtoUrl(emails, assunto, corpo) : '';
+    const gmailUrl = typeof buildDirectGmailUrl === 'function' ? buildDirectGmailUrl(emails, assunto, corpo) : '';
+    const senHtml = senators.length
+        ? senators.map(s => `<div class="expense-row"><div><strong>${esc(s.NomeParlamentar)}</strong> <span style="color:var(--muted)">(${esc(s.SiglaPartidoParlamentar || 'S/P')}-${esc(uf)})</span></div><span style="font-size:11px; color:var(--muted);">${esc(s.EmailParlamentar || 'Sem e-mail na API')}</span></div>`).join('')
+        : '<div class="insight warn">A lista de senadores ainda está carregando ou indisponível. Tente recarregar a página.</div>';
+
+    modalSeq++;
+    $('modalTitle').textContent = `📣 Cobrar os 3 Senadores de ${uf}`;
+    $('modalSub').textContent = 'Pressão direta e nominal contra reajustes decididos fora do Plenário.';
+    $('modalBody').innerHTML = `
+        <div class="insight">
+            <strong>Destinatários (${senators.length} Senadores de ${esc(uf)}):</strong>
+            <div style="margin-top:6px;">${senHtml}</div>
+        </div>
+        <textarea class="js-ato-mesa-txt" rows="10" aria-label="Mensagem aos senadores">${esc(corpo)}</textarea>
+        <div class="btn-wrap" style="margin-top:8px;">
+            ${mailtoUrl ? `<a class="btn-link" href="${esc(mailtoUrl)}" data-act="${regAction(() => { if (typeof registrarEnvioDireto === 'function') registrarEnvioDireto(`Senadores ${uf} • Ato da Mesa`, document.querySelector('#modalBody .js-ato-mesa-txt')?.value || corpo, 'ouv'); })}">📧 Enviar E-mail aos 3 Senadores</a>` : ''}
+            ${gmailUrl ? `<a class="btn-link" href="${esc(gmailUrl)}" target="_blank" rel="noopener noreferrer" data-act="${regAction(() => { if (typeof registrarEnvioDireto === 'function') registrarEnvioDireto(`Senadores ${uf} • Ato da Mesa`, document.querySelector('#modalBody .js-ato-mesa-txt')?.value || corpo, 'ouv'); })}">🌐 Abrir no Gmail Web ↗</a>` : ''}
+            <button class="outline" data-act="${regAction(async () => { const txt = document.querySelector('#modalBody .js-ato-mesa-txt')?.value || corpo; await copiar(txt); if (typeof registrarEnvioDireto === 'function') registrarEnvioDireto(`Senadores ${uf} • Ato da Mesa`, txt, 'ouv'); })}">📋 Copiar e salvar protocolo</button>
+            <button class="wa" data-act="${regAction(() => waTexto(`🚨 *VOCÊ SABIA?* O Senado autorizou por *Ato da Mesa* (sem votação nominal em Plenário) aumento de 90% no Auxílio-Moradia (R$ 5,5 mil → R$ 10,4 mil/mês) e +7,35% no Cotão a partir de fev/2027.\n\nCobre os 3 Senadores de ${uf} em 1 toque pelo Cidadão BR:\n${buildCityShareUrl('politica', 'rep')}`))}">📲 Mobilizar WhatsApp</button>
+        </div>
+    `;
+    openModalUI();
+}
+
+async function loadAtosForaPlenario(btn) {
+    const box = $('atosMesaBox');
+    if (!box) return;
+    if (btn) { btn.disabled = true; btn.textContent = 'Consultando Câmara e Senado...'; }
+    box.innerHTML = 'Buscando Resoluções Internas recentes na Câmara (PRC) e no Senado (PRS)...';
+    const curYear = new Date().getFullYear();
+    const prevYear = curYear - 1;
+
+    const fetchCamPrc = async ano => {
+        const r = await fetch(`https://dadosabertos.camara.leg.br/api/v2/proposicoes?siglaTipo=PRC&ano=${ano}&ordem=DESC&ordenarPor=id&itens=6`);
+        if (!r.ok) return [];
+        return ((await r.json()).dados || []).map(p => ({
+            casa: 'CÂMARA',
+            sigla: `PRC ${p.numero}/${p.ano}`,
+            dt: String(p.ano || ano),
+            ementa: p.ementa || 'Projeto de Resolução da Câmara (regra interna / mesa / estrutura).',
+            url: `https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=${encodeURIComponent(p.id)}`
+        }));
+    };
+    const fetchSenPrs = async ano => {
+        const r = await fetch(`https://legis.senado.leg.br/dadosabertos/materia/pesquisa/lista?sigla=PRS&ano=${ano}`, { headers: { Accept: 'application/json' } });
+        if (!r.ok) return [];
+        const j = await r.json();
+        const raw = j?.PesquisaBasicaMateria?.Materias?.Materia || [];
+        const arr = Array.isArray(raw) ? raw : (raw ? [raw] : []);
+        return arr.slice(-6).reverse().map(m => ({
+            casa: 'SENADO',
+            sigla: m.DescricaoIdentificacao || `PRS/${ano}`,
+            dt: String(m.Data || '').split('-').reverse().join('/'),
+            ementa: m.Ementa || 'Projeto de Resolução do Senado (regimento / norma interna).',
+            url: m.Codigo ? `https://www25.senado.leg.br/web/atividade/materias/-/materia/${encodeURIComponent(m.Codigo)}` : 'https://www12.senado.leg.br/transparencia'
+        }));
+    };
+
+    try {
+        let [camRes, senRes] = await Promise.allSettled([fetchCamPrc(curYear), fetchSenPrs(curYear)]);
+        let camList = camRes.status === 'fulfilled' ? camRes.value : [];
+        let senList = senRes.status === 'fulfilled' ? senRes.value : [];
+        if (camList.length < 3) {
+            try { camList = [...camList, ...(await fetchCamPrc(prevYear))].slice(0, 6); } catch (_) {}
+        }
+        if (senList.length < 3) {
+            try { senList = [...senList, ...(await fetchSenPrs(prevYear))].slice(0, 6); } catch (_) {}
+        }
+        const all = [...senList.slice(0, 5), ...camList.slice(0, 5)];
+        if (!all.length) {
+            box.innerHTML = '<div class="subtitle">Nenhuma resolução interna retornada agora. Use os links oficiais acima (Transparência Senado, Legislação Câmara e DOU).</div>';
+            return;
+        }
+        box.innerHTML = `
+            <div class="subtitle" style="margin-bottom:6px;">Resoluções internas recentes que alteram regimento, estrutura, benefícios ou despesas das Casas:</div>
+            ${all.map(item => `
+                <div class="list-item">
+                    <strong>${esc(item.casa)} • ${esc(item.sigla)}</strong>${item.dt ? ` <span style="color:var(--muted); font-size:11px;">(${esc(item.dt)})</span>` : ''}<br>
+                    <span>${esc(item.ementa.slice(0, 175))}${item.ementa.length > 175 ? '...' : ''}</span><br>
+                    <a class="inline-link" href="${esc(safeUrl(item.url))}" target="_blank" rel="noopener noreferrer">Ler íntegra oficial ↗</a>
+                </div>
+            `).join('')}
+        `;
+    } catch (_) {
+        box.innerHTML = '<div class="subtitle">Erro ao consultar resoluções internas agora.</div>';
+    } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Atualizar resoluções internas'; }
+    }
+}
+
 const MESES_PT = ['', 'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 
 async function loadDepGastos(id, anoSel, mesSel) {

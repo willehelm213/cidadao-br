@@ -5,6 +5,14 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 
 ## [Unreleased]
 
+## [v24] — 2027-01-02
+### Adicionado
+- **🚨 Radar de "Canetadas" Fora do Plenário (Atos da Mesa & Recesso) em `🏛️ Política & Poder → Representantes`:**
+  - Expõe decisões administrativas assinadas pela **Mesa Diretora / Presidência** (em Boletim Administrativo e durante o recesso) que alteram auxílios e verbas sem passar por votação nominal em Plenário — destacando o **Ato da Mesa do Senado de Dez/2026 (vigência 01/02/2027)** que elevou o Auxílio-Moradia em ~90% (`R$ 5.500 → R$ 10.400/mês`) e reajustou a Cota Parlamentar em `+7,35%` (teto até `R$ 56.700/mês` + contratação de IA/nuvem).
+  - **Consulta ao vivo de Resoluções Internas (`loadAtosForaPlenario`):** busca diretamente nas APIs oficiais da **Câmara (`PRC`)** e do **Senado (`PRS`)** as propostas recentes que alteram regimento, estrutura e benefícios, com links diretos para **Transparência Senado**, **Atos e Legislação da Câmara** e **Diário Oficial da União (DOU)**.
+  - **Pressão em 1 Toque nos 3 Senadores do seu Estado (`cobrarSenadoresAtoMesa`):** filtra automaticamente os 3 Senadores da UF selecionada e abre e-mail nativo / Gmail Web / WhatsApp já preenchidos pedindo posicionamento público e revogação/submissão ao Plenário aberto.
+- **Pacote Real Parlamentar na Calculadora de Impostos (`calcImp`) + Manual do Jogo Político (`POL_GUIA`) + Guia Global de Metodologia:** agora compara sua renda tanto com o **Subsídio (`R$ 46.366,19/mês`)** quanto com o **Pacote Real com Verbas (até `~R$ 113,5 mil/mês` fora verba de gabinete)** e explica a manobra do **Ato da Mesa no Recesso**.
+
 ## [v23] — 2027-01-01
 ### Adicionado
 - **Integração Segura com a API do Portal da Transparência (CGU — `scripts/sync-cgu-dados.mjs` + `.github/workflows/sync-cgu.yml`):** sincronização automatizada via Secret privado `CGU_API_KEY` no GitHub Actions (zero segredos expostos no frontend!) gerando duas novas bases públicas offline em `data/`:
