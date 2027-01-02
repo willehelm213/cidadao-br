@@ -66,15 +66,48 @@ function showToast(msg) {
 function getSignatureLine(includeDoc = true) {
     const n = (lsGet('cid_sig_nome', '') || '').trim();
     const c = (lsGet('cid_sig_contato', '') || '').trim();
+    const doc = (lsGet('cid_sig_doc', '') || '').trim();
+    const end = (lsGet('cid_sig_end', '') || '').trim();
+    const full = lsGet('cid_sig_full', '0') === '1';
     const uf = $('gUf')?.value || '', mun = $('gMun')?.value || '';
     const loc = mun && uf ? `${mun}/${uf}` : uf;
-    if (!n && !c) return includeDoc ? 'Nome, CPF e contato:' : 'Nome e contato:';
-    return [n, loc, c].filter(Boolean).join(' • ');
+    if (!n && !c && !doc && !end) return includeDoc ? 'Requerente (Nome, CPF/RG, endereço e contato):' : 'Nome, cidade/UF e contato:';
+    const base = [n, loc, c].filter(Boolean).join(' • ');
+    if (includeDoc && full && (doc || end)) {
+        const extras = [];
+        if (doc) extras.push(`Doc. (CPF/RG): ${doc}`);
+        if (end) extras.push(`Endereço: ${end}`);
+        return `Requerente: ${[base, ...extras].filter(Boolean).join(' • ')}`;
+    }
+    return includeDoc ? `Requerente: ${base}` : base;
+}
+
+function syncParlSignature() {
+    const ta = $('lTxt');
+    if (!ta) return;
+    const sig = getSignatureLine(false);
+    if (!sig || sig.startsWith('Nome,')) return;
+    const cur = ta.value || '';
+    if (/Nome, cidade e UF:\s*$/.test(cur)) {
+        ta.value = cur.replace(/Nome, cidade e UF:\s*$/, `Nome, cidade e UF:\n${sig}`);
+        if (typeof montaLotes === 'function') montaLotes();
+    } else if (cur.includes('Nome, cidade e UF:\n')) {
+        const prev = lsGet('cid_sig_last_parl', '');
+        if (prev && cur.endsWith('Nome, cidade e UF:\n' + prev)) {
+            ta.value = cur.slice(0, cur.length - prev.length) + sig;
+            if (typeof montaLotes === 'function') montaLotes();
+        }
+    }
+    lsSet('cid_sig_last_parl', sig);
 }
 
 function saveSignature() {
     lsSet('cid_sig_nome', ($('sigNome')?.value || '').trim());
     lsSet('cid_sig_contato', ($('sigContato')?.value || '').trim());
+    lsSet('cid_sig_doc', ($('sigDoc')?.value || '').trim());
+    lsSet('cid_sig_end', ($('sigEnd')?.value || '').trim());
+    lsSet('cid_sig_full', $('sigFullMode')?.checked ? '1' : '0');
+    syncParlSignature();
     montaCobranca();
     montaDireito();
     montaEducacao();
@@ -305,6 +338,10 @@ async function init() {
     $('lMeuEmail').value = lsGet('cid_meu_email', '');
     if ($('sigNome')) $('sigNome').value = lsGet('cid_sig_nome', '');
     if ($('sigContato')) $('sigContato').value = lsGet('cid_sig_contato', '');
+    if ($('sigDoc')) $('sigDoc').value = lsGet('cid_sig_doc', '');
+    if ($('sigEnd')) $('sigEnd').value = lsGet('cid_sig_end', '');
+    if ($('sigFullMode')) $('sigFullMode').checked = lsGet('cid_sig_full', '0') === '1';
+    syncParlSignature();
     renderMinhasCob();
     montaCobranca();
     montaDireito();
@@ -464,6 +501,7 @@ async function onMunChange() {
     await loadCityDiagnosis(uf, mun);
     await runCityInconsistencyAudit(uf, mun);
     if (typeof loadLocalAndStateEconomy === 'function') loadLocalAndStateEconomy(uf, mun);
+    syncParlSignature();
     montaCobranca();
     montaDireito();
     montaConvivencia();

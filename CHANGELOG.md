@@ -5,6 +5,18 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 
 ## [Unreleased]
 
+## [v22] — 2027-01-01
+### Adicionado
+- **Assinatura Rápida Completa Opcional (exigida por TCEs/Ouvidorias):** novos campos locais opcionais de **CPF/RG** e **Endereço/Bairro** com opção *"Incluir identificação completa nos pedidos oficiais"* (evitando devolução de protocolo por falta de qualificação — ex.: RN nº 20/2022 do TCE-MT) + preenchimento automático da assinatura no **E-mail a Parlamentares**.
+- **Modelos LAI em Padrão Auditável (todos os 7 temas):** exigência expressa de **dados abertos/estruturados (`CSV/XLSX` ou PDF pesquisável — art. 8º, § 3º, III da LAI)**, **data de corte explícita**, itens objetivos por tema (empenhado/liquidado/pago, filas com tempo médio/máximo, estoque REMUME, contratos/aditivos, folha LRF) e cláusula final exigindo **fundamentação legal e indicação de instância recursal** em caso de negativa (arts. 11, § 4º e 15).
+- **URL Direta Oficial do Formulário da Ouvidoria do TCE-MT:** integrada `https://servicos.tce.mt.gov.br/ouvidoria/incluir/outros` em `data/orgaos-uf.json` e na Central de Envio Direto.
+
+### Alterado
+- **Separação Limpa entre Executor e Controle Externo na Central de Envio Direto:** em pedidos **LAI / Ouvidoria municipal**, o botão principal envia exclusivamente à **Ouvidoria da Prefeitura** (evitando abrir protocolo paralelo desnecessário no TCE/MP no dia 0), deixando **MP e TCE** em botões dedicados de escalonamento logo abaixo; no modo **Denúncia MP / TC**, o envio principal continua direto para MP + TCE.
+
+### Corrigido
+- **Workflow `sync-siconfi.yml` (GitHub Actions):** corrigida a ordem de `git commit` antes de `git pull --rebase origin main`, que impedia o salvamento dos +1.500 municípios sincronizados por rodada.
+
 ## [v21] — 2026-12-29
 ### Adicionado
 - **🚀 Central de Envio Direto em 1 Toque (`src/js/09-despacho-direto.js` + `data/orgaos-uf.json`):** elimina o trabalho manual de descobrir *para quem* e *onde* mandar cada reclamação em todos os **5 geradores do aplicativo** (*Política → LAI/Ouvidoria/MP*, *Inconsistências → Auditoria de Campo*, *Direitos do Dia a Dia*, *Educação & Universidades* e *Convivência & Posturas*), além de um **Modal de Envio Imediato em 1 Toque** direto nos cartões do *Radar de Inconsistências* e do *Verificador de Contratos*:

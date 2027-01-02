@@ -131,7 +131,7 @@ function loadAppSandbox() {
   // Evita disparo assíncrono de init() durante testes unitários puros
   const code =
     scriptMatch[1].replace(/\binit\(\);\s*$/, '') +
-    '\n;globalThis.__exports = { esc, safeUrl, toHttps, normMunKey, ibgeSlug, fmtCnpj, cleanEmailAddr, linkLote, buildGmailComposeUrl, particionarLotes, calcClt, calcParc, calcInss2026, calcIrrf2026, calcLiq, normVoteGroup, normSenadoVote, majorityVoteForUf, buildCityShareUrl, detectCityInconsistencies, auditPublicContract, LICIT_LIMITS_2026, calcFisherRealRate, classifyEconomicProfile, extractSidraSeries, openMethodologyModal, UF_DIRECT_CHANNELS, resolveComplaintTargets, buildDirectMailtoUrl, buildDirectGmailUrl, registrarEnvioDireto, cobrancas };';
+    '\n;globalThis.__exports = { esc, safeUrl, toHttps, normMunKey, ibgeSlug, fmtCnpj, cleanEmailAddr, linkLote, buildGmailComposeUrl, particionarLotes, calcClt, calcParc, calcInss2026, calcIrrf2026, calcLiq, normVoteGroup, normSenadoVote, majorityVoteForUf, buildCityShareUrl, detectCityInconsistencies, auditPublicContract, LICIT_LIMITS_2026, calcFisherRealRate, classifyEconomicProfile, extractSidraSeries, openMethodologyModal, UF_DIRECT_CHANNELS, resolveComplaintTargets, buildDirectMailtoUrl, buildDirectGmailUrl, registrarEnvioDireto, cobrancas, getSignatureLine, saveSignature, montaCobranca };';
   vm.createContext(sandbox);
   vm.runInContext(code, sandbox);
   return { api: sandbox.__exports, getEl };
@@ -424,7 +424,7 @@ test('Central de Envio Direto em 1 Toque (v21): resolução automática de desti
   assert.ok(mpAddrs.includes('ouvidoria@tce.mt.gov.br'));
   assert.equal(planMpMt.whatsapp?.num, '5565992710792');
 
-  // 3. Cobrança Municipal em Rondonópolis resolve Ouvidoria Municipal (e-mail + WhatsApp oficial) + fiscalização MP/TCE
+  // 3. Cobrança Municipal LAI em Rondonópolis envia principal SÓ à Prefeitura e separa MP/TCE em escalationEmails
   const planMunRoo = api.resolveComplaintTargets({
     mod: 'politica',
     esf: 'm',
@@ -434,8 +434,29 @@ test('Central de Envio Direto em 1 Toque (v21): resolução automática de desti
     mun: 'Rondonópolis'
   });
   assert.equal(planMunRoo.prazoTipo, 'lai');
+  assert.equal(planMunRoo.emails.length, 1);
   assert.equal(planMunRoo.emails[0].email, 'ouvidoria@rondonopolis.mt.gov.br');
+  assert.ok(planMunRoo.escalationEmails.some((e) => e.email === 'ouvidoria@mpmt.mp.br'));
+  assert.ok(planMunRoo.escalationEmails.some((e) => e.email === 'ouvidoria@tce.mt.gov.br'));
   assert.equal(planMunRoo.whatsapp?.num, '5566984380857');
+  assert.equal(api.UF_DIRECT_CHANNELS.MT.tceOuv, 'https://servicos.tce.mt.gov.br/ouvidoria/incluir/outros');
+
+  // 3b. Assinatura completa (CPF/RG + endereço) + LAI estruturada (CSV/XLSX + data de corte + instância recursal)
+  getEl('gUf').value = 'MT';
+  getEl('gMun').value = 'Rondonópolis';
+  getEl('sigNome').value = 'Guilherme Teste';
+  getEl('sigContato').value = 'teste@exemplo.com';
+  getEl('sigDoc').value = '000.000.000-00';
+  getEl('sigEnd').value = 'Centro, Rondonópolis/MT';
+  getEl('sigFullMode').checked = true;
+  api.saveSignature();
+  const fullSig = api.getSignatureLine(true);
+  assert.ok(fullSig.includes('000.000.000-00') && fullSig.includes('Centro, Rondonópolis/MT'));
+  getEl('cEsf').value = 'm';
+  getEl('cTipo').value = 'lai';
+  getEl('cTema').value = 's';
+  api.montaCobranca();
+  assert.ok(getEl('cTxt').value.includes('CSV/XLSX') && getEl('cTxt').value.includes('instância recursal'));
 
   // 4. Direitos do Dia a Dia: roteamento exato para Anatel (1331), Meu BC (145) e MPT
   const planSva = api.resolveComplaintTargets({ mod: 'direitos', dirModel: 'sva', alvo: 'Vivo' });

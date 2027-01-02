@@ -118,9 +118,17 @@
         <details style="margin-bottom:12px;">
             <summary>✍️ Minha Assinatura Rápida (opcional — preenche todos os modelos)</summary>
             <div class="body">
-                <div class="subtitle" style="margin-top:0;">Salvo apenas neste aparelho. Preenche automaticamente seu nome e contato no final dos pedidos de LAI, Ouvidoria, Procon, Anatel e Educação.</div>
+                <div class="subtitle" style="margin-top:0;">Salvo apenas neste aparelho. Preenche automaticamente sua identificação nos pedidos de LAI, Ouvidoria, TCE, Parlamentares, Procon, Anatel e Educação.</div>
                 <input type="text" id="sigNome" placeholder="Seu nome completo" oninput="saveSignature()">
-                <input type="text" id="sigContato" placeholder="Seu e-mail, telefone ou CPF (opcional)" style="margin-bottom:0;" oninput="saveSignature()">
+                <input type="text" id="sigContato" placeholder="Seu e-mail e/ou telefone com DDD (opcional)" oninput="saveSignature()">
+                <div class="btn-row">
+                    <input type="text" id="sigDoc" placeholder="CPF ou RG (opcional — exigido por TCEs/Ouvidorias)" oninput="saveSignature()">
+                    <input type="text" id="sigEnd" placeholder="Endereço / Bairro (opcional)" oninput="saveSignature()">
+                </div>
+                <label class="check-item" style="cursor:pointer; padding:4px 0 0 0; border-bottom:none;">
+                    <input type="checkbox" id="sigFullMode" onchange="saveSignature()">
+                    <span><strong>Incluir identificação completa (CPF/RG + endereço)</strong> nos pedidos oficiais LAI/Ouvidoria/TCE <span class="metric-note">(evita pedido extra de cadastro; pela LAI art. 10 o órgão pode pedir identificação, mas nunca o motivo)</span></span>
+                </label>
             </div>
         </details>
     </div>

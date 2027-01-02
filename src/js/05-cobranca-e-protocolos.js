@@ -5,13 +5,41 @@ const Q_ESF = {
     n: { quem: 'Presidência e Ministério responsável', fisc: 'Congresso Nacional, TCU e MP Federal' }
 };
 const P_TEMAS = {
-    s: { nome: 'Saúde', base: 'Piso mínimo: 15% municípios e 12% estados (LC 141/2012).', q: 'Qual percentual foi aplicado em saúde no último exercício? Quais são as filas atuais para consultas, exames e cirurgias e o estoque de medicamentos básicos?' },
-    d: { nome: 'Educação', base: 'Piso mínimo: 25% municípios/estados e 18% União (Art. 212 CF).', q: 'Qual percentual foi aplicado em manutenção do ensino? Quantos alunos aguardam vaga e quais escolas precisam de reforma?' },
-    a: { nome: 'Saneamento e Esgoto', base: 'Marco Legal do Saneamento (Lei 14.026/2020) e Art. 225 CF.', q: 'Qual o plano e cronograma oficial para universalizar água tratada e coleta/tratamento de esgoto, e quais obras estão contratadas?' },
-    o: { nome: 'Orçamento e Obras', base: 'Transparência obrigatória (LC 101/2000, art. 48) e Lei 14.133/2021.', q: 'Quais obras públicas estão paralisadas ou atrasadas, quanto já foi pago em cada contrato e qual o novo prazo de entrega?' },
-    f: { nome: 'Folha de Pessoal e Comissionados (LRF)', base: 'Lei de Responsabilidade Fiscal (LC 101/2000, arts. 19 a 23 — teto de 54% da RCL na Prefeitura e 49% no Estado) e Art. 37 CF.', q: 'Qual o percentual atual da Receita Corrente Líquida (RCL) comprometido com a Despesa Total com Pessoal? Quantos servidores efetivos, temporários e cargos comissionados estão ativos hoje na folha e onde está publicada a relação nominal com cargo, lotação e remuneração?' },
-    p: { nome: 'Segurança Pública', base: 'Polícias Civil/Militar (Estado), PF/PRF (União), Guarda (Município) — Art. 144 CF.', q: 'Qual o efetivo atual em atividade, o orçamento executado no último ano e o plano de ação para a região?' },
-    t: { nome: 'Transporte e Mobilidade', base: 'Política Nacional de Mobilidade Urbana (Lei 12.587/2012).', q: 'Qual a planilha de custos da tarifa, os subsídios pagos às operadoras e os índices de cumprimento de horários?' }
+    s: {
+        nome: 'Saúde',
+        base: 'Piso mínimo: 15% municípios e 12% estados (LC 141/2012).',
+        q: '1. Execução orçamentária em saúde: valores empenhados, liquidados e pagos no último exercício encerrado, percentual apurado frente ao piso constitucional e link/identificador do demonstrativo (RREO/SIOPS);\n2. Filas de espera (consultas, exames e cirurgias): quantidade total de pacientes aguardando, discriminada por especialidade/procedimento, unidade/regulador, tempo médio e tempo máximo de espera;\n3. Estoque de medicamentos básicos (REMUME/atenção primária): relação dos itens com status atual (em estoque, abaixo do mínimo ou zerado) e data do último inventário.'
+    },
+    d: {
+        nome: 'Educação',
+        base: 'Piso mínimo: 25% municípios/estados e 18% União (Art. 212 CF) e 70% FUNDEB (Art. 212-A CF).',
+        q: '1. Execução orçamentária em MDE e FUNDEB: valores empenhados, liquidados e pagos no último exercício, percentuais apurados no SIOPE/RREO e saldo remanescente;\n2. Vagas e quadro docente: fila atual de espera por creche/escola (por bairro/etapa) e déficit atual de professores efetivos versus temporários;\n3. Infraestrutura e contratos: lista de unidades com obras, reformas ou climatização pendentes, com número de contrato, valor pago e prazo previsto.'
+    },
+    a: {
+        nome: 'Saneamento e Esgoto',
+        base: 'Marco Legal do Saneamento (Lei 14.026/2020 — metas 99% água e 90% esgoto) e Art. 225 CF.',
+        q: '1. Cobertura atual e déficit por bairro: índices oficiais de atendimento de água tratada, coleta e tratamento de esgoto;\n2. Obras e investimentos contratados: relação dos contratos de expansão de rede (nº do contrato, empresa, valor original, aditivos, valor pago e percentual físico executado);\n3. Cronograma de universalização e metas contratuais pactuadas com a concessionária/autarquia (SNIS/SINISA).'
+    },
+    o: {
+        nome: 'Orçamento e Obras',
+        base: 'Transparência obrigatória (LC 101/2000, art. 48) e Lei de Licitações (Lei 14.133/2021).',
+        q: '1. Obras paralisadas ou atrasadas: relação completa com objeto, localização, nº do contrato, CNPJ da empresa executora, valor original, soma de aditivos, valor já liquidado/pago e motivo oficial da paralisação (art. 115, § 5º da Lei 14.133/2021);\n2. Dispensas e inexigibilidades dos últimos 12 meses: relação por objeto/fornecedor com valor acumulado no exercício;\n3. Novo cronograma físico-financeiro de entrega e identificação do fiscal de cada contrato.'
+    },
+    f: {
+        nome: 'Folha de Pessoal e Comissionados (LRF)',
+        base: 'Lei de Responsabilidade Fiscal (LC 101/2000, arts. 19 a 23 — teto de 54% da RCL na Prefeitura e 49% no Estado) e Art. 37 CF.',
+        q: '1. Despesa Total com Pessoal (DTP) e Receita Corrente Líquida (RCL): percentual apurado no último RGF/SICONFI e demonstrativo detalhado;\n2. Quadro de pessoal ativo: quantitativo discriminado entre servidores efetivos, temporários e cargos em comissão/funções de confiança;\n3. Relação nominal e link direto no Portal da Transparência contendo cargo, lotação física, ato de nomeação e remuneração bruta.'
+    },
+    p: {
+        nome: 'Segurança Pública',
+        base: 'Polícias Civil/Militar (Estado), PF/PRF (União), Guarda Municipal (Município) — Art. 144 CF.',
+        q: '1. Efetivo operacional ativo na região (previsto versus lotado) e distribuição por turno/batalhão ou guarda;\n2. Execução orçamentária em segurança (empenhado, liquidado e pago no último exercício) em equipamentos, viaturas e videomonitoramento;\n3. Indicadores trimestrais de ocorrências e plano de ação preventivo para os pontos críticos.'
+    },
+    t: {
+        nome: 'Transporte e Mobilidade',
+        base: 'Política Nacional de Mobilidade Urbana (Lei 12.587/2012) e Lei de Concessões (Lei 8.987/1995).',
+        q: '1. Planilha tarifária e subsídios públicos: composição do custo da tarifa e valores totais repassados à(s) operadora(s) nos últimos 12 meses;\n2. Frota e cumprimento de horários: idade média da frota, percentual de viagens cumpridas/atrasadas e veículos com acessibilidade PCD operante;\n3. Relação de autuações/glosas aplicadas por descumprimento contratual no último exercício.'
+    }
 };
 
 function chaveCob() {
@@ -20,7 +48,9 @@ function chaveCob() {
 $('cTxt').oninput = () => { rascunhos[chaveCob()] = $('cTxt').value; };
 
 function montaCobranca() {
-    const esf = $('cEsf').value, tipo = $('cTipo').value, p = P_TEMAS[$('cTema').value];
+    const esf = Q_ESF[$('cEsf')?.value] ? $('cEsf').value : 'm';
+    const tipo = $('cTipo')?.value || 'lai';
+    const p = P_TEMAS[$('cTema')?.value] || P_TEMAS.s;
     const uf = $('gUf').value, mun = $('gMun').value;
     const local = esf === 'n' ? 'Brasil' : esf === 'e' ? (uf || '[Seu Estado]') : (mun && uf ? `${mun}/${uf}` : '[Sua Cidade/UF]');
     const dadosExtra = (esf === 'm' && cityDiag.resumo) ? `\n\nDados oficiais de referência (IBGE): ${cityDiag.resumo}.` : '';
@@ -28,13 +58,14 @@ function montaCobranca() {
     $('cQuemBox').innerHTML = `<div class="insight"><strong>Quem executa:</strong> ${Q_ESF[esf].quem}<br><strong>Quem fiscaliza:</strong> ${Q_ESF[esf].fisc}<br>${p.base}</div>`;
 
     const sig = getSignatureLine(true);
+    const hojeBr = new Date().toLocaleDateString('pt-BR');
     let txt = '';
     if (tipo === 'lai') {
-        txt = `À autoridade responsável (${Q_ESF[esf].quem}) - ${local},\n\nCom base na Lei de Acesso à Informação (Lei 12.527/2011), solicito os seguintes dados sobre ${p.nome}:\n\n${p.q}${dadosExtra}\n\nPeço resposta em formato digital no prazo legal de até 20 dias (prorrogáveis por mais 10, art. 11).\n\n${sig}`;
+        txt = `À autoridade responsável (${Q_ESF[esf].quem}) - ${local},\n\nCom base na Lei de Acesso à Informação (Lei nº 12.527/2011), solicito os seguintes dados sobre ${p.nome} em formato aberto/estruturado (planilha CSV/XLSX ou PDF pesquisável — art. 8º, § 3º, III), com indicação expressa da data de corte (posição mais recente disponível até ${hojeBr}):\n\n${p.q}${dadosExtra}\n\nSolicito resposta no prazo legal de até 20 dias (prorrogáveis por mais 10 mediante justificativa expressa, art. 11). Em caso de negativa, parcial ou total, peço a fundamentação legal e a indicação da instância recursal (arts. 11, § 4º e 15).\n\n${sig}`;
     } else if (tipo === 'ouv') {
-        txt = `À Ouvidoria (${Q_ESF[esf].quem}) - ${local},\n\nCom base na Lei 13.460/2017, registro reclamação/pedido de providências sobre ${p.nome}:\n\n${p.q}${dadosExtra}\n\nSituação observada: (descreva aqui)\n\nSolicito resposta conclusiva no prazo legal de 30 dias.\n\n${sig}`;
+        txt = `À Ouvidoria (${Q_ESF[esf].quem}) - ${local},\n\nCom base na Lei nº 13.460/2017 (Código de Defesa do Usuário de Serviços Públicos), registro reclamação/pedido de providências sobre ${p.nome}:\n\n${p.q}${dadosExtra}\n\nSituação observada: (descreva local, data e fato objetivo)\n\nSolicito número de protocolo e resposta conclusiva no prazo legal de 30 dias (art. 16).\n\n${sig}`;
     } else {
-        txt = `Ao Ministério Público / Tribunal de Contas (${Q_ESF[esf].fisc}) - ${local},\n\nApresento notícia de fato sobre ${p.nome} (responsabilidade: ${Q_ESF[esf].quem}), pedindo fiscalização quanto a:\n\n${p.q}${dadosExtra}\n\nFatos/protocolo anterior: (descreva aqui)\n\n${sig}`;
+        txt = `Ao Ministério Público / Tribunal de Contas (${Q_ESF[esf].fisc}) - ${local},\n\nApresento notícia de fato / representação cidadã sobre ${p.nome} (órgão fiscalizado: ${Q_ESF[esf].quem}), solicitando apuração quanto aos pontos abaixo:\n\n${p.q}${dadosExtra}\n\nFatos/protocolo anterior: (descreva evidências ou protocolo LAI sem resposta)\n\n${sig}`;
     }
     $('cTxt').value = rascunhos[chaveCob()] ?? txt;
     if (typeof renderPoliticaDispatch === 'function') renderPoliticaDispatch();
@@ -284,12 +315,15 @@ function baixarIcs(i) {
 function exportarTudo() {
     const payload = {
         app: 'Cidadão BR Backup Completo',
-        versao: 21,
+        versao: 22,
         exportadoEm: new Date().toISOString(),
         uf: lsGet('cid_uf', ''),
         mun: lsGet('cid_mun', ''),
         sigNome: lsGet('cid_sig_nome', ''),
         sigContato: lsGet('cid_sig_contato', ''),
+        sigDoc: lsGet('cid_sig_doc', ''),
+        sigEnd: lsGet('cid_sig_end', ''),
+        sigFull: lsGet('cid_sig_full', '0'),
         cobrancas,
         criticas: muralCriticas,
         cuidados: cuidadosState,

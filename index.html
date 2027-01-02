@@ -323,9 +323,17 @@
         <details style="margin-bottom:12px;">
             <summary>✍️ Minha Assinatura Rápida (opcional — preenche todos os modelos)</summary>
             <div class="body">
-                <div class="subtitle" style="margin-top:0;">Salvo apenas neste aparelho. Preenche automaticamente seu nome e contato no final dos pedidos de LAI, Ouvidoria, Procon, Anatel e Educação.</div>
+                <div class="subtitle" style="margin-top:0;">Salvo apenas neste aparelho. Preenche automaticamente sua identificação nos pedidos de LAI, Ouvidoria, TCE, Parlamentares, Procon, Anatel e Educação.</div>
                 <input type="text" id="sigNome" placeholder="Seu nome completo" oninput="saveSignature()">
-                <input type="text" id="sigContato" placeholder="Seu e-mail, telefone ou CPF (opcional)" style="margin-bottom:0;" oninput="saveSignature()">
+                <input type="text" id="sigContato" placeholder="Seu e-mail e/ou telefone com DDD (opcional)" oninput="saveSignature()">
+                <div class="btn-row">
+                    <input type="text" id="sigDoc" placeholder="CPF ou RG (opcional — exigido por TCEs/Ouvidorias)" oninput="saveSignature()">
+                    <input type="text" id="sigEnd" placeholder="Endereço / Bairro (opcional)" oninput="saveSignature()">
+                </div>
+                <label class="check-item" style="cursor:pointer; padding:4px 0 0 0; border-bottom:none;">
+                    <input type="checkbox" id="sigFullMode" onchange="saveSignature()">
+                    <span><strong>Incluir identificação completa (CPF/RG + endereço)</strong> nos pedidos oficiais LAI/Ouvidoria/TCE <span class="metric-note">(evita pedido extra de cadastro; pela LAI art. 10 o órgão pode pedir identificação, mas nunca o motivo)</span></span>
+                </label>
             </div>
         </details>
     </div>
@@ -1273,15 +1281,48 @@ function showToast(msg) {
 function getSignatureLine(includeDoc = true) {
     const n = (lsGet('cid_sig_nome', '') || '').trim();
     const c = (lsGet('cid_sig_contato', '') || '').trim();
+    const doc = (lsGet('cid_sig_doc', '') || '').trim();
+    const end = (lsGet('cid_sig_end', '') || '').trim();
+    const full = lsGet('cid_sig_full', '0') === '1';
     const uf = $('gUf')?.value || '', mun = $('gMun')?.value || '';
     const loc = mun && uf ? `${mun}/${uf}` : uf;
-    if (!n && !c) return includeDoc ? 'Nome, CPF e contato:' : 'Nome e contato:';
-    return [n, loc, c].filter(Boolean).join(' • ');
+    if (!n && !c && !doc && !end) return includeDoc ? 'Requerente (Nome, CPF/RG, endereço e contato):' : 'Nome, cidade/UF e contato:';
+    const base = [n, loc, c].filter(Boolean).join(' • ');
+    if (includeDoc && full && (doc || end)) {
+        const extras = [];
+        if (doc) extras.push(`Doc. (CPF/RG): ${doc}`);
+        if (end) extras.push(`Endereço: ${end}`);
+        return `Requerente: ${[base, ...extras].filter(Boolean).join(' • ')}`;
+    }
+    return includeDoc ? `Requerente: ${base}` : base;
+}
+
+function syncParlSignature() {
+    const ta = $('lTxt');
+    if (!ta) return;
+    const sig = getSignatureLine(false);
+    if (!sig || sig.startsWith('Nome,')) return;
+    const cur = ta.value || '';
+    if (/Nome, cidade e UF:\s*$/.test(cur)) {
+        ta.value = cur.replace(/Nome, cidade e UF:\s*$/, `Nome, cidade e UF:\n${sig}`);
+        if (typeof montaLotes === 'function') montaLotes();
+    } else if (cur.includes('Nome, cidade e UF:\n')) {
+        const prev = lsGet('cid_sig_last_parl', '');
+        if (prev && cur.endsWith('Nome, cidade e UF:\n' + prev)) {
+            ta.value = cur.slice(0, cur.length - prev.length) + sig;
+            if (typeof montaLotes === 'function') montaLotes();
+        }
+    }
+    lsSet('cid_sig_last_parl', sig);
 }
 
 function saveSignature() {
     lsSet('cid_sig_nome', ($('sigNome')?.value || '').trim());
     lsSet('cid_sig_contato', ($('sigContato')?.value || '').trim());
+    lsSet('cid_sig_doc', ($('sigDoc')?.value || '').trim());
+    lsSet('cid_sig_end', ($('sigEnd')?.value || '').trim());
+    lsSet('cid_sig_full', $('sigFullMode')?.checked ? '1' : '0');
+    syncParlSignature();
     montaCobranca();
     montaDireito();
     montaEducacao();
@@ -1512,6 +1553,10 @@ async function init() {
     $('lMeuEmail').value = lsGet('cid_meu_email', '');
     if ($('sigNome')) $('sigNome').value = lsGet('cid_sig_nome', '');
     if ($('sigContato')) $('sigContato').value = lsGet('cid_sig_contato', '');
+    if ($('sigDoc')) $('sigDoc').value = lsGet('cid_sig_doc', '');
+    if ($('sigEnd')) $('sigEnd').value = lsGet('cid_sig_end', '');
+    if ($('sigFullMode')) $('sigFullMode').checked = lsGet('cid_sig_full', '0') === '1';
+    syncParlSignature();
     renderMinhasCob();
     montaCobranca();
     montaDireito();
@@ -1671,6 +1716,7 @@ async function onMunChange() {
     await loadCityDiagnosis(uf, mun);
     await runCityInconsistencyAudit(uf, mun);
     if (typeof loadLocalAndStateEconomy === 'function') loadLocalAndStateEconomy(uf, mun);
+    syncParlSignature();
     montaCobranca();
     montaDireito();
     montaConvivencia();
@@ -3714,13 +3760,41 @@ const Q_ESF = {
     n: { quem: 'Presidência e Ministério responsável', fisc: 'Congresso Nacional, TCU e MP Federal' }
 };
 const P_TEMAS = {
-    s: { nome: 'Saúde', base: 'Piso mínimo: 15% municípios e 12% estados (LC 141/2012).', q: 'Qual percentual foi aplicado em saúde no último exercício? Quais são as filas atuais para consultas, exames e cirurgias e o estoque de medicamentos básicos?' },
-    d: { nome: 'Educação', base: 'Piso mínimo: 25% municípios/estados e 18% União (Art. 212 CF).', q: 'Qual percentual foi aplicado em manutenção do ensino? Quantos alunos aguardam vaga e quais escolas precisam de reforma?' },
-    a: { nome: 'Saneamento e Esgoto', base: 'Marco Legal do Saneamento (Lei 14.026/2020) e Art. 225 CF.', q: 'Qual o plano e cronograma oficial para universalizar água tratada e coleta/tratamento de esgoto, e quais obras estão contratadas?' },
-    o: { nome: 'Orçamento e Obras', base: 'Transparência obrigatória (LC 101/2000, art. 48) e Lei 14.133/2021.', q: 'Quais obras públicas estão paralisadas ou atrasadas, quanto já foi pago em cada contrato e qual o novo prazo de entrega?' },
-    f: { nome: 'Folha de Pessoal e Comissionados (LRF)', base: 'Lei de Responsabilidade Fiscal (LC 101/2000, arts. 19 a 23 — teto de 54% da RCL na Prefeitura e 49% no Estado) e Art. 37 CF.', q: 'Qual o percentual atual da Receita Corrente Líquida (RCL) comprometido com a Despesa Total com Pessoal? Quantos servidores efetivos, temporários e cargos comissionados estão ativos hoje na folha e onde está publicada a relação nominal com cargo, lotação e remuneração?' },
-    p: { nome: 'Segurança Pública', base: 'Polícias Civil/Militar (Estado), PF/PRF (União), Guarda (Município) — Art. 144 CF.', q: 'Qual o efetivo atual em atividade, o orçamento executado no último ano e o plano de ação para a região?' },
-    t: { nome: 'Transporte e Mobilidade', base: 'Política Nacional de Mobilidade Urbana (Lei 12.587/2012).', q: 'Qual a planilha de custos da tarifa, os subsídios pagos às operadoras e os índices de cumprimento de horários?' }
+    s: {
+        nome: 'Saúde',
+        base: 'Piso mínimo: 15% municípios e 12% estados (LC 141/2012).',
+        q: '1. Execução orçamentária em saúde: valores empenhados, liquidados e pagos no último exercício encerrado, percentual apurado frente ao piso constitucional e link/identificador do demonstrativo (RREO/SIOPS);\n2. Filas de espera (consultas, exames e cirurgias): quantidade total de pacientes aguardando, discriminada por especialidade/procedimento, unidade/regulador, tempo médio e tempo máximo de espera;\n3. Estoque de medicamentos básicos (REMUME/atenção primária): relação dos itens com status atual (em estoque, abaixo do mínimo ou zerado) e data do último inventário.'
+    },
+    d: {
+        nome: 'Educação',
+        base: 'Piso mínimo: 25% municípios/estados e 18% União (Art. 212 CF) e 70% FUNDEB (Art. 212-A CF).',
+        q: '1. Execução orçamentária em MDE e FUNDEB: valores empenhados, liquidados e pagos no último exercício, percentuais apurados no SIOPE/RREO e saldo remanescente;\n2. Vagas e quadro docente: fila atual de espera por creche/escola (por bairro/etapa) e déficit atual de professores efetivos versus temporários;\n3. Infraestrutura e contratos: lista de unidades com obras, reformas ou climatização pendentes, com número de contrato, valor pago e prazo previsto.'
+    },
+    a: {
+        nome: 'Saneamento e Esgoto',
+        base: 'Marco Legal do Saneamento (Lei 14.026/2020 — metas 99% água e 90% esgoto) e Art. 225 CF.',
+        q: '1. Cobertura atual e déficit por bairro: índices oficiais de atendimento de água tratada, coleta e tratamento de esgoto;\n2. Obras e investimentos contratados: relação dos contratos de expansão de rede (nº do contrato, empresa, valor original, aditivos, valor pago e percentual físico executado);\n3. Cronograma de universalização e metas contratuais pactuadas com a concessionária/autarquia (SNIS/SINISA).'
+    },
+    o: {
+        nome: 'Orçamento e Obras',
+        base: 'Transparência obrigatória (LC 101/2000, art. 48) e Lei de Licitações (Lei 14.133/2021).',
+        q: '1. Obras paralisadas ou atrasadas: relação completa com objeto, localização, nº do contrato, CNPJ da empresa executora, valor original, soma de aditivos, valor já liquidado/pago e motivo oficial da paralisação (art. 115, § 5º da Lei 14.133/2021);\n2. Dispensas e inexigibilidades dos últimos 12 meses: relação por objeto/fornecedor com valor acumulado no exercício;\n3. Novo cronograma físico-financeiro de entrega e identificação do fiscal de cada contrato.'
+    },
+    f: {
+        nome: 'Folha de Pessoal e Comissionados (LRF)',
+        base: 'Lei de Responsabilidade Fiscal (LC 101/2000, arts. 19 a 23 — teto de 54% da RCL na Prefeitura e 49% no Estado) e Art. 37 CF.',
+        q: '1. Despesa Total com Pessoal (DTP) e Receita Corrente Líquida (RCL): percentual apurado no último RGF/SICONFI e demonstrativo detalhado;\n2. Quadro de pessoal ativo: quantitativo discriminado entre servidores efetivos, temporários e cargos em comissão/funções de confiança;\n3. Relação nominal e link direto no Portal da Transparência contendo cargo, lotação física, ato de nomeação e remuneração bruta.'
+    },
+    p: {
+        nome: 'Segurança Pública',
+        base: 'Polícias Civil/Militar (Estado), PF/PRF (União), Guarda Municipal (Município) — Art. 144 CF.',
+        q: '1. Efetivo operacional ativo na região (previsto versus lotado) e distribuição por turno/batalhão ou guarda;\n2. Execução orçamentária em segurança (empenhado, liquidado e pago no último exercício) em equipamentos, viaturas e videomonitoramento;\n3. Indicadores trimestrais de ocorrências e plano de ação preventivo para os pontos críticos.'
+    },
+    t: {
+        nome: 'Transporte e Mobilidade',
+        base: 'Política Nacional de Mobilidade Urbana (Lei 12.587/2012) e Lei de Concessões (Lei 8.987/1995).',
+        q: '1. Planilha tarifária e subsídios públicos: composição do custo da tarifa e valores totais repassados à(s) operadora(s) nos últimos 12 meses;\n2. Frota e cumprimento de horários: idade média da frota, percentual de viagens cumpridas/atrasadas e veículos com acessibilidade PCD operante;\n3. Relação de autuações/glosas aplicadas por descumprimento contratual no último exercício.'
+    }
 };
 
 function chaveCob() {
@@ -3729,7 +3803,9 @@ function chaveCob() {
 $('cTxt').oninput = () => { rascunhos[chaveCob()] = $('cTxt').value; };
 
 function montaCobranca() {
-    const esf = $('cEsf').value, tipo = $('cTipo').value, p = P_TEMAS[$('cTema').value];
+    const esf = Q_ESF[$('cEsf')?.value] ? $('cEsf').value : 'm';
+    const tipo = $('cTipo')?.value || 'lai';
+    const p = P_TEMAS[$('cTema')?.value] || P_TEMAS.s;
     const uf = $('gUf').value, mun = $('gMun').value;
     const local = esf === 'n' ? 'Brasil' : esf === 'e' ? (uf || '[Seu Estado]') : (mun && uf ? `${mun}/${uf}` : '[Sua Cidade/UF]');
     const dadosExtra = (esf === 'm' && cityDiag.resumo) ? `\n\nDados oficiais de referência (IBGE): ${cityDiag.resumo}.` : '';
@@ -3737,13 +3813,14 @@ function montaCobranca() {
     $('cQuemBox').innerHTML = `<div class="insight"><strong>Quem executa:</strong> ${Q_ESF[esf].quem}<br><strong>Quem fiscaliza:</strong> ${Q_ESF[esf].fisc}<br>${p.base}</div>`;
 
     const sig = getSignatureLine(true);
+    const hojeBr = new Date().toLocaleDateString('pt-BR');
     let txt = '';
     if (tipo === 'lai') {
-        txt = `À autoridade responsável (${Q_ESF[esf].quem}) - ${local},\n\nCom base na Lei de Acesso à Informação (Lei 12.527/2011), solicito os seguintes dados sobre ${p.nome}:\n\n${p.q}${dadosExtra}\n\nPeço resposta em formato digital no prazo legal de até 20 dias (prorrogáveis por mais 10, art. 11).\n\n${sig}`;
+        txt = `À autoridade responsável (${Q_ESF[esf].quem}) - ${local},\n\nCom base na Lei de Acesso à Informação (Lei nº 12.527/2011), solicito os seguintes dados sobre ${p.nome} em formato aberto/estruturado (planilha CSV/XLSX ou PDF pesquisável — art. 8º, § 3º, III), com indicação expressa da data de corte (posição mais recente disponível até ${hojeBr}):\n\n${p.q}${dadosExtra}\n\nSolicito resposta no prazo legal de até 20 dias (prorrogáveis por mais 10 mediante justificativa expressa, art. 11). Em caso de negativa, parcial ou total, peço a fundamentação legal e a indicação da instância recursal (arts. 11, § 4º e 15).\n\n${sig}`;
     } else if (tipo === 'ouv') {
-        txt = `À Ouvidoria (${Q_ESF[esf].quem}) - ${local},\n\nCom base na Lei 13.460/2017, registro reclamação/pedido de providências sobre ${p.nome}:\n\n${p.q}${dadosExtra}\n\nSituação observada: (descreva aqui)\n\nSolicito resposta conclusiva no prazo legal de 30 dias.\n\n${sig}`;
+        txt = `À Ouvidoria (${Q_ESF[esf].quem}) - ${local},\n\nCom base na Lei nº 13.460/2017 (Código de Defesa do Usuário de Serviços Públicos), registro reclamação/pedido de providências sobre ${p.nome}:\n\n${p.q}${dadosExtra}\n\nSituação observada: (descreva local, data e fato objetivo)\n\nSolicito número de protocolo e resposta conclusiva no prazo legal de 30 dias (art. 16).\n\n${sig}`;
     } else {
-        txt = `Ao Ministério Público / Tribunal de Contas (${Q_ESF[esf].fisc}) - ${local},\n\nApresento notícia de fato sobre ${p.nome} (responsabilidade: ${Q_ESF[esf].quem}), pedindo fiscalização quanto a:\n\n${p.q}${dadosExtra}\n\nFatos/protocolo anterior: (descreva aqui)\n\n${sig}`;
+        txt = `Ao Ministério Público / Tribunal de Contas (${Q_ESF[esf].fisc}) - ${local},\n\nApresento notícia de fato / representação cidadã sobre ${p.nome} (órgão fiscalizado: ${Q_ESF[esf].quem}), solicitando apuração quanto aos pontos abaixo:\n\n${p.q}${dadosExtra}\n\nFatos/protocolo anterior: (descreva evidências ou protocolo LAI sem resposta)\n\n${sig}`;
     }
     $('cTxt').value = rascunhos[chaveCob()] ?? txt;
     if (typeof renderPoliticaDispatch === 'function') renderPoliticaDispatch();
@@ -3993,12 +4070,15 @@ function baixarIcs(i) {
 function exportarTudo() {
     const payload = {
         app: 'Cidadão BR Backup Completo',
-        versao: 21,
+        versao: 22,
         exportadoEm: new Date().toISOString(),
         uf: lsGet('cid_uf', ''),
         mun: lsGet('cid_mun', ''),
         sigNome: lsGet('cid_sig_nome', ''),
         sigContato: lsGet('cid_sig_contato', ''),
+        sigDoc: lsGet('cid_sig_doc', ''),
+        sigEnd: lsGet('cid_sig_end', ''),
+        sigFull: lsGet('cid_sig_full', '0'),
         cobrancas,
         criticas: muralCriticas,
         cuidados: cuidadosState,
@@ -6303,7 +6383,7 @@ const UF_DIRECT_CHANNELS = {
     MA: { mpEmail: 'ouvidoria@mpma.mp.br', tceEmail: 'ouvidoria@tcema.tc.br' },
     MG: { mpEmail: 'ouvidoria@mpmg.mp.br', mpOuv: 'https://www.mpmg.mp.br/portal/menu/conheca-o-mpmg/ouvidoria/', tceEmail: 'ouvidoria@tce.mg.gov.br', tceOuv: 'https://ouvidoria.tce.mg.gov.br/' },
     MS: { mpEmail: 'ouvidoria@mpms.mp.br', tceEmail: 'ouvidoria@tce.ms.gov.br', tceOuv: 'https://www.tce.ms.gov.br/ouvidoria' },
-    MT: { govOuv: 'https://www.ouvidoria.mt.gov.br/', mpEmail: 'ouvidoria@mpmt.mp.br', mpWa: '5565992710792', tceEmail: 'ouvidoria@tce.mt.gov.br', tceTel: '0800-647-2011' },
+    MT: { govOuv: 'https://www.ouvidoria.mt.gov.br/', mpEmail: 'ouvidoria@mpmt.mp.br', mpWa: '5565992710792', tceEmail: 'ouvidoria@tce.mt.gov.br', tceOuv: 'https://servicos.tce.mt.gov.br/ouvidoria/incluir/outros', tceTel: '0800-647-2011' },
     PA: { mpEmail: 'ouvidoria@mppa.mp.br', tceEmail: 'ouvidoria@tcepa.tc.br' },
     PB: { mpEmail: 'ouvidoria@mppb.mp.br', mpOuv: 'https://www.mppb.mp.br/index.php/pt/ouvidoria', tceEmail: 'ouvidoria@tce.pb.gov.br' },
     PE: { mpEmail: 'ouvidor@mppe.mp.br', mpOuv: 'https://portal.mppe.mp.br/ouvidoria', mpWa: '5581996790221', tceEmail: 'ouvidoria@tcepe.tc.br', tceOuv: 'https://ouvidoria.tcepe.tc.br/' },
@@ -6497,6 +6577,7 @@ function resolveComplaintTargets(ctx = {}) {
     const ufInfo = getUfChannelInfo(uf);
     const cityInfo = getCityChannelInfo(uf, mun);
     const emails = [];
+    const escalationEmails = [];
     const telefones = [];
     const extras = [];
     let destinatario = '';
@@ -6510,6 +6591,12 @@ function resolveComplaintTargets(ctx = {}) {
     const addEmail = (rotulo, addr) => {
         const clean = cleanEmailAddr(addr);
         if (clean && !emails.some(e => e.email === clean)) emails.push({ rotulo, email: clean });
+    };
+    const addEscEmail = (rotulo, addr) => {
+        const clean = cleanEmailAddr(addr);
+        if (clean && !emails.some(e => e.email === clean) && !escalationEmails.some(e => e.email === clean)) {
+            escalationEmails.push({ rotulo, email: clean });
+        }
     };
     const addTel = (rotulo, num) => {
         const clean = String(num || '').replace(/[^\d+]/g, '');
@@ -6596,15 +6683,15 @@ function resolveComplaintTargets(ctx = {}) {
             addTel('Ouvidoria Pública', '162');
             addTel(`Ministério Público`, '127');
         } else {
-            // Esfera Municipal ('m')
+            // Esfera Municipal ('m'): pedido LAI/Ouvidoria vai direto à Prefeitura; MP/TCE ficam como escalonamento separado (evita abrir protocolo paralelo desnecessário no TCE antes de cobrar o executor)
             allowCustomCity = Boolean(uf && mun);
             destinatario = mun && uf
                 ? (cityInfo ? `${cityInfo.nome} (${mun}/${uf})` : `Prefeitura Municipal de ${mun}/${uf} (Ouvidoria / e-SIC)`)
                 : 'Ouvidoria / e-SIC da Prefeitura Municipal';
 
             if (cityInfo?.email) addEmail(`Ouvidoria Prefeitura de ${mun}`, cityInfo.email);
-            if (ufInfo.mpEmail) addEmail(`Fiscalização MP-${uf}`, ufInfo.mpEmail);
-            if (ufInfo.tceEmail) addEmail(`Fiscalização TCE-${uf}`, ufInfo.tceEmail);
+            if (ufInfo.mpEmail) addEscEmail(`Escalar p/ MP-${uf}`, ufInfo.mpEmail);
+            if (ufInfo.tceEmail) addEscEmail(`Escalar p/ TCE-${uf}`, ufInfo.tceEmail);
 
             if (cityInfo?.wa) {
                 whatsapp = { rotulo: `WhatsApp Oficial Ouvidoria ${mun}${cityInfo.waLabel ? ' ' + cityInfo.waLabel : ''}`, num: cityInfo.wa };
@@ -6648,7 +6735,7 @@ function resolveComplaintTargets(ctx = {}) {
         if (Array.isArray(ctx.refLinks)) {
             ctx.refLinks.forEach(([lbl, u]) => { if (lbl && safeUrl(u)) extras.push([lbl, u]); });
         }
-        return { destinatario, prazoTipo, assunto, emails, whatsapp, telefones, portalPrincipal, portalSecundario, extras, allowCustomCity, uf, mun };
+        return { destinatario, prazoTipo, assunto, emails, escalationEmails, whatsapp, telefones, portalPrincipal, portalSecundario, extras, allowCustomCity, uf, mun };
     }
 
     // ==================== 2. DIREITOS DO DIA A DIA (REGULADORES OFICIAIS) ====================
@@ -6893,7 +6980,7 @@ function resolveComplaintTargets(ctx = {}) {
             addTel('Ministério Público', '127');
             addTel('MEC / FNDE', '0800-616161');
         }
-        return { destinatario, prazoTipo, assunto, emails, whatsapp, telefones, portalPrincipal, portalSecundario, extras, allowCustomCity, uf, mun };
+        return { destinatario, prazoTipo, assunto, emails, escalationEmails, whatsapp, telefones, portalPrincipal, portalSecundario, extras, allowCustomCity, uf, mun };
     }
 
     // ==================== 4. CONVIVÊNCIA & POSTURAS URBANAS ====================
@@ -7121,6 +7208,22 @@ function renderDirectDispatchCard(boxEl, plan, opts = {}) {
             renderDirectDispatchCard(boxEl, plan, opts);
         });
         primaryBtns.push(`<button class="outline" style="font-size:12px; padding:8px 10px;" data-act="${actP2}">📋 Copiar + Abrir ${esc(p2.nome)} ↗</button>`);
+    }
+
+    // 4. Escalonamento separado para MP / TCE (quando o pedido principal é LAI/Ouvidoria ao executor, evitando ruído de mandar os 3 no mesmo Para:)
+    if (Array.isArray(plan.escalationEmails) && plan.escalationEmails.length) {
+        const escBtns = plan.escalationEmails.map(e => {
+            const actEsc = regAction(async () => {
+                const txt = getTxt();
+                await copiar(txt);
+                if (plan.prazoTipo) activeDispatchedProt[boxKey] = registrarEnvioDireto(protLabel, txt, plan.prazoTipo);
+                abrirMailtoMobile(buildDirectMailtoUrl([e.email], plan.assunto, txt));
+                showToast(`⚖️ Abrindo e-mail para ${e.rotulo} (inclua identificação completa se o TCE/MP pedir)`);
+                renderDirectDispatchCard(boxEl, plan, opts);
+            });
+            return `<button class="outline" style="font-size:11.5px; padding:7px 9px;" data-act="${actEsc}">⚖️ ${esc(e.rotulo)}</button>`;
+        }).join('');
+        primaryBtns.push(`<div class="metric-note" style="margin-top:2px;">Se a Prefeitura ignorar ou negar (ou se quiser enviar cópia separada ao controle externo):</div><div class="btn-row" style="margin:0;">${escBtns}</div>`);
     }
 
     // Barra pós-disparo para salvar o nº do protocolo sem trocar de tela

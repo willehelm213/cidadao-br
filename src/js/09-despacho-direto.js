@@ -14,7 +14,7 @@ const UF_DIRECT_CHANNELS = {
     MA: { mpEmail: 'ouvidoria@mpma.mp.br', tceEmail: 'ouvidoria@tcema.tc.br' },
     MG: { mpEmail: 'ouvidoria@mpmg.mp.br', mpOuv: 'https://www.mpmg.mp.br/portal/menu/conheca-o-mpmg/ouvidoria/', tceEmail: 'ouvidoria@tce.mg.gov.br', tceOuv: 'https://ouvidoria.tce.mg.gov.br/' },
     MS: { mpEmail: 'ouvidoria@mpms.mp.br', tceEmail: 'ouvidoria@tce.ms.gov.br', tceOuv: 'https://www.tce.ms.gov.br/ouvidoria' },
-    MT: { govOuv: 'https://www.ouvidoria.mt.gov.br/', mpEmail: 'ouvidoria@mpmt.mp.br', mpWa: '5565992710792', tceEmail: 'ouvidoria@tce.mt.gov.br', tceTel: '0800-647-2011' },
+    MT: { govOuv: 'https://www.ouvidoria.mt.gov.br/', mpEmail: 'ouvidoria@mpmt.mp.br', mpWa: '5565992710792', tceEmail: 'ouvidoria@tce.mt.gov.br', tceOuv: 'https://servicos.tce.mt.gov.br/ouvidoria/incluir/outros', tceTel: '0800-647-2011' },
     PA: { mpEmail: 'ouvidoria@mppa.mp.br', tceEmail: 'ouvidoria@tcepa.tc.br' },
     PB: { mpEmail: 'ouvidoria@mppb.mp.br', mpOuv: 'https://www.mppb.mp.br/index.php/pt/ouvidoria', tceEmail: 'ouvidoria@tce.pb.gov.br' },
     PE: { mpEmail: 'ouvidor@mppe.mp.br', mpOuv: 'https://portal.mppe.mp.br/ouvidoria', mpWa: '5581996790221', tceEmail: 'ouvidoria@tcepe.tc.br', tceOuv: 'https://ouvidoria.tcepe.tc.br/' },
@@ -208,6 +208,7 @@ function resolveComplaintTargets(ctx = {}) {
     const ufInfo = getUfChannelInfo(uf);
     const cityInfo = getCityChannelInfo(uf, mun);
     const emails = [];
+    const escalationEmails = [];
     const telefones = [];
     const extras = [];
     let destinatario = '';
@@ -221,6 +222,12 @@ function resolveComplaintTargets(ctx = {}) {
     const addEmail = (rotulo, addr) => {
         const clean = cleanEmailAddr(addr);
         if (clean && !emails.some(e => e.email === clean)) emails.push({ rotulo, email: clean });
+    };
+    const addEscEmail = (rotulo, addr) => {
+        const clean = cleanEmailAddr(addr);
+        if (clean && !emails.some(e => e.email === clean) && !escalationEmails.some(e => e.email === clean)) {
+            escalationEmails.push({ rotulo, email: clean });
+        }
     };
     const addTel = (rotulo, num) => {
         const clean = String(num || '').replace(/[^\d+]/g, '');
@@ -307,15 +314,15 @@ function resolveComplaintTargets(ctx = {}) {
             addTel('Ouvidoria Pública', '162');
             addTel(`Ministério Público`, '127');
         } else {
-            // Esfera Municipal ('m')
+            // Esfera Municipal ('m'): pedido LAI/Ouvidoria vai direto à Prefeitura; MP/TCE ficam como escalonamento separado (evita abrir protocolo paralelo desnecessário no TCE antes de cobrar o executor)
             allowCustomCity = Boolean(uf && mun);
             destinatario = mun && uf
                 ? (cityInfo ? `${cityInfo.nome} (${mun}/${uf})` : `Prefeitura Municipal de ${mun}/${uf} (Ouvidoria / e-SIC)`)
                 : 'Ouvidoria / e-SIC da Prefeitura Municipal';
 
             if (cityInfo?.email) addEmail(`Ouvidoria Prefeitura de ${mun}`, cityInfo.email);
-            if (ufInfo.mpEmail) addEmail(`Fiscalização MP-${uf}`, ufInfo.mpEmail);
-            if (ufInfo.tceEmail) addEmail(`Fiscalização TCE-${uf}`, ufInfo.tceEmail);
+            if (ufInfo.mpEmail) addEscEmail(`Escalar p/ MP-${uf}`, ufInfo.mpEmail);
+            if (ufInfo.tceEmail) addEscEmail(`Escalar p/ TCE-${uf}`, ufInfo.tceEmail);
 
             if (cityInfo?.wa) {
                 whatsapp = { rotulo: `WhatsApp Oficial Ouvidoria ${mun}${cityInfo.waLabel ? ' ' + cityInfo.waLabel : ''}`, num: cityInfo.wa };
@@ -359,7 +366,7 @@ function resolveComplaintTargets(ctx = {}) {
         if (Array.isArray(ctx.refLinks)) {
             ctx.refLinks.forEach(([lbl, u]) => { if (lbl && safeUrl(u)) extras.push([lbl, u]); });
         }
-        return { destinatario, prazoTipo, assunto, emails, whatsapp, telefones, portalPrincipal, portalSecundario, extras, allowCustomCity, uf, mun };
+        return { destinatario, prazoTipo, assunto, emails, escalationEmails, whatsapp, telefones, portalPrincipal, portalSecundario, extras, allowCustomCity, uf, mun };
     }
 
     // ==================== 2. DIREITOS DO DIA A DIA (REGULADORES OFICIAIS) ====================
@@ -604,7 +611,7 @@ function resolveComplaintTargets(ctx = {}) {
             addTel('Ministério Público', '127');
             addTel('MEC / FNDE', '0800-616161');
         }
-        return { destinatario, prazoTipo, assunto, emails, whatsapp, telefones, portalPrincipal, portalSecundario, extras, allowCustomCity, uf, mun };
+        return { destinatario, prazoTipo, assunto, emails, escalationEmails, whatsapp, telefones, portalPrincipal, portalSecundario, extras, allowCustomCity, uf, mun };
     }
 
     // ==================== 4. CONVIVÊNCIA & POSTURAS URBANAS ====================
@@ -832,6 +839,22 @@ function renderDirectDispatchCard(boxEl, plan, opts = {}) {
             renderDirectDispatchCard(boxEl, plan, opts);
         });
         primaryBtns.push(`<button class="outline" style="font-size:12px; padding:8px 10px;" data-act="${actP2}">📋 Copiar + Abrir ${esc(p2.nome)} ↗</button>`);
+    }
+
+    // 4. Escalonamento separado para MP / TCE (quando o pedido principal é LAI/Ouvidoria ao executor, evitando ruído de mandar os 3 no mesmo Para:)
+    if (Array.isArray(plan.escalationEmails) && plan.escalationEmails.length) {
+        const escBtns = plan.escalationEmails.map(e => {
+            const actEsc = regAction(async () => {
+                const txt = getTxt();
+                await copiar(txt);
+                if (plan.prazoTipo) activeDispatchedProt[boxKey] = registrarEnvioDireto(protLabel, txt, plan.prazoTipo);
+                abrirMailtoMobile(buildDirectMailtoUrl([e.email], plan.assunto, txt));
+                showToast(`⚖️ Abrindo e-mail para ${e.rotulo} (inclua identificação completa se o TCE/MP pedir)`);
+                renderDirectDispatchCard(boxEl, plan, opts);
+            });
+            return `<button class="outline" style="font-size:11.5px; padding:7px 9px;" data-act="${actEsc}">⚖️ ${esc(e.rotulo)}</button>`;
+        }).join('');
+        primaryBtns.push(`<div class="metric-note" style="margin-top:2px;">Se a Prefeitura ignorar ou negar (ou se quiser enviar cópia separada ao controle externo):</div><div class="btn-row" style="margin:0;">${escBtns}</div>`);
     }
 
     // Barra pós-disparo para salvar o nº do protocolo sem trocar de tela
