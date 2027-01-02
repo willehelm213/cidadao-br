@@ -46,11 +46,12 @@ Portal de cidadania **100% client-side** (sem servidor pago, sem rastreadores e 
 | `data/siconfi-rgf.json` | Indicadores oficiais de **Folha de Pessoal (% da RCL — LRF)** das **27 UFs** e municípios (SICONFI) |
 | `data/cgu-sancoes.json` | **Lista Negra oficial da CGU (CNEP Lei Anticorrupção + CEIS)** para checagem instantânea de CNPJs de empreiteiras/fornecedores |
 | `data/cgu-emendas.json` | Resumo oficial de **Emendas Parlamentares da CGU** (empenhado, pago e áreas por parlamentar) |
+| `data/radar-canetadas.json` | Feed diário automatizado de **Atos da Mesa, auxílios, cotão, penduricalhos e resoluções `PRC`/`PRS`** (`.github/workflows/sync-radar.yml`) |
 | `data/partidos-tse.json` | **30 partidos registrados** no TSE (sigla, número e nome oficial) |
 | `data/ies-uf.json` | **Universidades Públicas e Institutos Federais (IFs)** das 27 UFs |
 | `data/orgaos-uf.json` | Diretório auditado de Governo, Assembleia, TCE, MP, Defensoria e e-mails/links diretos de Ouvidorias das 27 UFs |
 | [`tests/app.test.mjs`](./tests/app.test.mjs) | Suíte de testes automatizados (`node:test`, zero dependências) |
-| `scripts/*.mjs` | Empacotador `build.mjs`, pipeline de dados (`sync-siconfi-rgf`, `sync-siconfi-entes`, `sync-tse-eleitos`) e auditor de links (`check-links`) |
+| `scripts/*.mjs` | Empacotador `build.mjs`, pipeline de dados (`sync-siconfi-rgf`, `sync-siconfi-entes`, `sync-tse-eleitos`, `sync-cgu-dados`, `sync-radar-canetadas`) e auditor de links (`check-links`) |
 
 ---
 
@@ -67,3 +68,4 @@ Portal de cidadania **100% client-side** (sem servidor pago, sem rastreadores e 
 - 🗺️ **Planejamento e próximos passos:** [`ROADMAP.md`](./ROADMAP.md)
 - 🤝 **Como rodar, testar e contribuir:** [`CONTRIBUTING.md`](./CONTRIBUTING.md)
 - 🤖 **Diretrizes técnicas e de segurança:** [`AGENTS.md`](./AGENTS.md)
+- 🧩 **Mapa de arquitetura de telas e UX:** [`UX_MAP.md`](./UX_MAP.md)
