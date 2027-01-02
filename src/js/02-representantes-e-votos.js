@@ -660,7 +660,7 @@ async function loadDepOrgaos(id) {
     }
 }
 
-let votCasaMode = 'camara';
+let votCasaMode = 'fora';
 function setVotCasa(mode, btn) {
     votCasaMode = mode === 'senado' ? 'senado' : mode === 'fora' ? 'fora' : 'camara';
     document.querySelectorAll('#votCasaPills .pill-btn').forEach(b => b.classList.remove('active'));

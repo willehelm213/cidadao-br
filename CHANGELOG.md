@@ -5,6 +5,11 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 
 ## [Unreleased]
 
+## [v29] — 2027-01-02
+### Alterado
+- **Aba `🚨 Fora do Plenário` aberta por padrão em `🗳️ Decisões & Votações do Congresso`:** ao abrir `Política & Poder`, o cidadão já vê imediatamente os alertas reais do dia (Vetos na LDO, Atos da Mesa, Penduricalhos) sem precisar clicar em nenhuma aba, com `🏛️ Câmara` e `🏛️ Senado` a 1 toque ao lado.
+- **`Network-First` para `data/radar-canetadas.json` no `sw.js` (`v29`):** garante que alertas novos do robô diário apareçam já no primeiro carregamento, sem servir o JSON antigo do cache.
+
 ## [v28] — 2027-01-02
 ### Adicionado
 - **Cobertura dos 3 Poderes no Robô Diário (`scripts/sync-radar-canetadas.mjs` + aba `🚨 Fora do Plenário`):** adicionada a 3ª frente **🇧🇷 Vetos & Cortes (Executivo)** monitorando diariamente vetos presidenciais na LDO/LOA, contingenciamentos e bloqueios de verbas (como universidades federais, institutos federais, saúde e educação) com balanceamento entre Executivo, Legislativo e Judiciário — integrado como pill dentro do card existente **`🗳️ Decisões & Votações do Congresso`** (zero card novo).
