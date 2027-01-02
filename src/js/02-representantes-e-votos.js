@@ -662,10 +662,17 @@ async function loadDepOrgaos(id) {
 
 let votCasaMode = 'camara';
 function setVotCasa(mode, btn) {
-    votCasaMode = mode === 'senado' ? 'senado' : 'camara';
+    votCasaMode = mode === 'senado' ? 'senado' : mode === 'fora' ? 'fora' : 'camara';
     document.querySelectorAll('#votCasaPills .pill-btn').forEach(b => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
-    loadVotacoesAtivas($('btnLoadVot'));
+    const isFora = votCasaMode === 'fora';
+    if ($('votPlenarioPane')) $('votPlenarioPane').style.display = isFora ? 'none' : 'block';
+    if ($('votForaPane')) $('votForaPane').style.display = isFora ? 'block' : 'none';
+    if (isFora) {
+        renderRadarCanetadas();
+    } else {
+        loadVotacoesAtivas($('btnLoadVot'));
+    }
 }
 
 function loadVotacoesAtivas(btn) {

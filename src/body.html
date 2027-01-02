@@ -162,14 +162,35 @@
         </div>
 
         <div class="card">
-            <h2>🗳️ Últimas Votações do Plenário</h2>
-            <div class="subtitle">Toque em qualquer votação para ler o projeto votado e ver como cada parlamentar do seu estado votou.</div>
+            <h2>🗳️ Decisões & Votações do Congresso <span class="badge" id="radarAutoMeta">Robô Diário</span></h2>
+            <div class="subtitle">Veja o que foi votado no <strong>Plenário</strong> (com voto nominal do seu estado) e o que passou <strong>Fora do Plenário</strong> (Atos da Mesa, auxílios, cotão e penduricalhos — atualizado todo dia às 06h).</div>
             <div class="pill-row" id="votCasaPills">
-                <button class="pill-btn active" onclick="setVotCasa('camara', this)">🏛️ Câmara (Deputados)</button>
-                <button class="pill-btn" onclick="setVotCasa('senado', this)">🏛️ Senado (Senadores)</button>
+                <button class="pill-btn active" onclick="setVotCasa('camara', this)">🏛️ Câmara</button>
+                <button class="pill-btn" onclick="setVotCasa('senado', this)">🏛️ Senado</button>
+                <button class="pill-btn" onclick="setVotCasa('fora', this)">🚨 Fora do Plenário</button>
             </div>
-            <div id="votacoesBox" class="subtitle">Toque abaixo para consultar as votações recentes ao vivo.</div>
-            <button class="outline" id="btnLoadVot" onclick="loadVotacoesAtivas(this)">Carregar votações recentes ao vivo</button>
+            <div id="votPlenarioPane">
+                <div id="votacoesBox" class="subtitle">Toque abaixo para consultar as votações recentes ao vivo.</div>
+                <button class="outline" id="btnLoadVot" onclick="loadVotacoesAtivas(this)">Carregar votações recentes ao vivo</button>
+            </div>
+            <div id="votForaPane" style="display:none;">
+                <div id="atosMesaAlertBox">
+                    <div class="pill-row" id="radarAutoPills">
+                        <button class="pill-btn active" onclick="setRadarCanetadasFilter('all', this)">🔥 Todos</button>
+                        <button class="pill-btn" onclick="setRadarCanetadasFilter('congresso', this)">🏛️ Congresso & Mesa</button>
+                        <button class="pill-btn" onclick="setRadarCanetadasFilter('jud', this)">⚖️ Judiciário & Teto</button>
+                    </div>
+                    <div id="radarAutoList" class="subtitle">Carregando alertas automáticos do radar diário...</div>
+                    <div class="btn-wrap" style="margin-top:8px;">
+                        <button onclick="cobrarSenadoresAtoMesa()">📣 Cobrar os 3 Senadores do meu Estado</button>
+                        <a class="btn-link" href="https://www12.senado.leg.br/transparencia" target="_blank" rel="noopener noreferrer">Transparência Senado ↗</a>
+                        <a class="btn-link" href="https://www.camara.leg.br/legislacao" target="_blank" rel="noopener noreferrer">Atos e Legislação Câmara ↗</a>
+                        <a class="btn-link" href="https://www.in.gov.br/servicos/diario-oficial-da-uniao" target="_blank" rel="noopener noreferrer">Diário Oficial (DOU) ↗</a>
+                    </div>
+                </div>
+                <div id="atosMesaBox" class="subtitle" style="margin-top:10px;">Toque abaixo para consultar ao vivo as Resoluções Internas recentes da Câmara (PRC) e do Senado (PRS).</div>
+                <button class="outline" id="btnLoadAtosMesa" onclick="loadAtosForaPlenario(this)">Carregar resoluções internas (Câmara e Senado) ao vivo</button>
+            </div>
         </div>
 
         <div class="card">
@@ -196,27 +217,6 @@
                     • <strong>Patrimônio TSE (Lei 9.504/1997, art. 11, § 1º, IV):</strong> reflete a soma dos bens declarados pelo candidato pelo <em>custo histórico de aquisição</em> no Imposto de Renda (sem atualização automática a valor de mercado).
                 </div>
             </details>
-        </div>
-
-        <div class="card">
-            <h2>🚨 Radar de "Canetadas" Fora do Plenário <span class="badge" id="radarAutoMeta">Robô Diário</span></h2>
-            <div class="subtitle">Reajustes de auxílios, cota parlamentar, penduricalhos acima do teto e regras internas muitas vezes <strong>não passam por votação nominal</strong> — são decididos por <strong>Ato da Mesa / Presidência</strong> ou fora do Plenário. Este radar é <strong>atualizado automaticamente todo dia às 06h</strong> via GitHub Actions.</div>
-            <div id="atosMesaAlertBox">
-                <div class="pill-row" id="radarAutoPills">
-                    <button class="pill-btn active" onclick="setRadarCanetadasFilter('all', this)">🔥 Todos</button>
-                    <button class="pill-btn" onclick="setRadarCanetadasFilter('congresso', this)">🏛️ Congresso & Mesa</button>
-                    <button class="pill-btn" onclick="setRadarCanetadasFilter('jud', this)">⚖️ Judiciário & Teto</button>
-                </div>
-                <div id="radarAutoList" class="subtitle">Carregando alertas automáticos do radar diário...</div>
-                <div class="btn-wrap" style="margin-top:8px;">
-                    <button onclick="cobrarSenadoresAtoMesa()">📣 Cobrar os 3 Senadores do meu Estado</button>
-                    <a class="btn-link" href="https://www12.senado.leg.br/transparencia" target="_blank" rel="noopener noreferrer">Transparência Senado ↗</a>
-                    <a class="btn-link" href="https://www.camara.leg.br/legislacao" target="_blank" rel="noopener noreferrer">Atos e Legislação Câmara ↗</a>
-                    <a class="btn-link" href="https://www.in.gov.br/servicos/diario-oficial-da-uniao" target="_blank" rel="noopener noreferrer">Diário Oficial (DOU) ↗</a>
-                </div>
-            </div>
-            <div id="atosMesaBox" class="subtitle" style="margin-top:10px;">Toque abaixo para consultar ao vivo as Resoluções Internas recentes da Câmara (PRC) e do Senado (PRS).</div>
-            <button class="outline" id="btnLoadAtosMesa" onclick="loadAtosForaPlenario(this)">Carregar resoluções internas (Câmara e Senado) ao vivo</button>
         </div>
 
         <div class="card">

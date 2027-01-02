@@ -5,6 +5,10 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 
 ## [Unreleased]
 
+## [v26] — 2027-01-02
+### Alterado
+- **Unificação de Layout em `🏛️ Política & Poder → Representantes`:** o **🚨 Radar de "Canetadas" Fora do Plenário** foi integrado como 3ª aba dentro do card **`🗳️ Decisões & Votações do Congresso`** (`🏛️ Câmara` · `🏛️ Senado` · `🚨 Fora do Plenário`), eliminando o card duplicado mais abaixo e reunindo no mesmo ponto tudo o que o Congresso decidiu no painel e fora dele.
+
 ## [v25] — 2027-01-02
 ### Adicionado
 - **🤖 Robô Diário Automático do Radar de "Canetadas" (`scripts/sync-radar-canetadas.mjs` + `.github/workflows/sync-radar.yml` + `data/radar-canetadas.json`):**

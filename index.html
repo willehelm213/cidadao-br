@@ -367,14 +367,35 @@
         </div>
 
         <div class="card">
-            <h2>🗳️ Últimas Votações do Plenário</h2>
-            <div class="subtitle">Toque em qualquer votação para ler o projeto votado e ver como cada parlamentar do seu estado votou.</div>
+            <h2>🗳️ Decisões & Votações do Congresso <span class="badge" id="radarAutoMeta">Robô Diário</span></h2>
+            <div class="subtitle">Veja o que foi votado no <strong>Plenário</strong> (com voto nominal do seu estado) e o que passou <strong>Fora do Plenário</strong> (Atos da Mesa, auxílios, cotão e penduricalhos — atualizado todo dia às 06h).</div>
             <div class="pill-row" id="votCasaPills">
-                <button class="pill-btn active" onclick="setVotCasa('camara', this)">🏛️ Câmara (Deputados)</button>
-                <button class="pill-btn" onclick="setVotCasa('senado', this)">🏛️ Senado (Senadores)</button>
+                <button class="pill-btn active" onclick="setVotCasa('camara', this)">🏛️ Câmara</button>
+                <button class="pill-btn" onclick="setVotCasa('senado', this)">🏛️ Senado</button>
+                <button class="pill-btn" onclick="setVotCasa('fora', this)">🚨 Fora do Plenário</button>
             </div>
-            <div id="votacoesBox" class="subtitle">Toque abaixo para consultar as votações recentes ao vivo.</div>
-            <button class="outline" id="btnLoadVot" onclick="loadVotacoesAtivas(this)">Carregar votações recentes ao vivo</button>
+            <div id="votPlenarioPane">
+                <div id="votacoesBox" class="subtitle">Toque abaixo para consultar as votações recentes ao vivo.</div>
+                <button class="outline" id="btnLoadVot" onclick="loadVotacoesAtivas(this)">Carregar votações recentes ao vivo</button>
+            </div>
+            <div id="votForaPane" style="display:none;">
+                <div id="atosMesaAlertBox">
+                    <div class="pill-row" id="radarAutoPills">
+                        <button class="pill-btn active" onclick="setRadarCanetadasFilter('all', this)">🔥 Todos</button>
+                        <button class="pill-btn" onclick="setRadarCanetadasFilter('congresso', this)">🏛️ Congresso & Mesa</button>
+                        <button class="pill-btn" onclick="setRadarCanetadasFilter('jud', this)">⚖️ Judiciário & Teto</button>
+                    </div>
+                    <div id="radarAutoList" class="subtitle">Carregando alertas automáticos do radar diário...</div>
+                    <div class="btn-wrap" style="margin-top:8px;">
+                        <button onclick="cobrarSenadoresAtoMesa()">📣 Cobrar os 3 Senadores do meu Estado</button>
+                        <a class="btn-link" href="https://www12.senado.leg.br/transparencia" target="_blank" rel="noopener noreferrer">Transparência Senado ↗</a>
+                        <a class="btn-link" href="https://www.camara.leg.br/legislacao" target="_blank" rel="noopener noreferrer">Atos e Legislação Câmara ↗</a>
+                        <a class="btn-link" href="https://www.in.gov.br/servicos/diario-oficial-da-uniao" target="_blank" rel="noopener noreferrer">Diário Oficial (DOU) ↗</a>
+                    </div>
+                </div>
+                <div id="atosMesaBox" class="subtitle" style="margin-top:10px;">Toque abaixo para consultar ao vivo as Resoluções Internas recentes da Câmara (PRC) e do Senado (PRS).</div>
+                <button class="outline" id="btnLoadAtosMesa" onclick="loadAtosForaPlenario(this)">Carregar resoluções internas (Câmara e Senado) ao vivo</button>
+            </div>
         </div>
 
         <div class="card">
@@ -401,27 +422,6 @@
                     • <strong>Patrimônio TSE (Lei 9.504/1997, art. 11, § 1º, IV):</strong> reflete a soma dos bens declarados pelo candidato pelo <em>custo histórico de aquisição</em> no Imposto de Renda (sem atualização automática a valor de mercado).
                 </div>
             </details>
-        </div>
-
-        <div class="card">
-            <h2>🚨 Radar de "Canetadas" Fora do Plenário <span class="badge" id="radarAutoMeta">Robô Diário</span></h2>
-            <div class="subtitle">Reajustes de auxílios, cota parlamentar, penduricalhos acima do teto e regras internas muitas vezes <strong>não passam por votação nominal</strong> — são decididos por <strong>Ato da Mesa / Presidência</strong> ou fora do Plenário. Este radar é <strong>atualizado automaticamente todo dia às 06h</strong> via GitHub Actions.</div>
-            <div id="atosMesaAlertBox">
-                <div class="pill-row" id="radarAutoPills">
-                    <button class="pill-btn active" onclick="setRadarCanetadasFilter('all', this)">🔥 Todos</button>
-                    <button class="pill-btn" onclick="setRadarCanetadasFilter('congresso', this)">🏛️ Congresso & Mesa</button>
-                    <button class="pill-btn" onclick="setRadarCanetadasFilter('jud', this)">⚖️ Judiciário & Teto</button>
-                </div>
-                <div id="radarAutoList" class="subtitle">Carregando alertas automáticos do radar diário...</div>
-                <div class="btn-wrap" style="margin-top:8px;">
-                    <button onclick="cobrarSenadoresAtoMesa()">📣 Cobrar os 3 Senadores do meu Estado</button>
-                    <a class="btn-link" href="https://www12.senado.leg.br/transparencia" target="_blank" rel="noopener noreferrer">Transparência Senado ↗</a>
-                    <a class="btn-link" href="https://www.camara.leg.br/legislacao" target="_blank" rel="noopener noreferrer">Atos e Legislação Câmara ↗</a>
-                    <a class="btn-link" href="https://www.in.gov.br/servicos/diario-oficial-da-uniao" target="_blank" rel="noopener noreferrer">Diário Oficial (DOU) ↗</a>
-                </div>
-            </div>
-            <div id="atosMesaBox" class="subtitle" style="margin-top:10px;">Toque abaixo para consultar ao vivo as Resoluções Internas recentes da Câmara (PRC) e do Senado (PRS).</div>
-            <button class="outline" id="btnLoadAtosMesa" onclick="loadAtosForaPlenario(this)">Carregar resoluções internas (Câmara e Senado) ao vivo</button>
         </div>
 
         <div class="card">
@@ -2419,10 +2419,17 @@ async function loadDepOrgaos(id) {
 
 let votCasaMode = 'camara';
 function setVotCasa(mode, btn) {
-    votCasaMode = mode === 'senado' ? 'senado' : 'camara';
+    votCasaMode = mode === 'senado' ? 'senado' : mode === 'fora' ? 'fora' : 'camara';
     document.querySelectorAll('#votCasaPills .pill-btn').forEach(b => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
-    loadVotacoesAtivas($('btnLoadVot'));
+    const isFora = votCasaMode === 'fora';
+    if ($('votPlenarioPane')) $('votPlenarioPane').style.display = isFora ? 'none' : 'block';
+    if ($('votForaPane')) $('votForaPane').style.display = isFora ? 'block' : 'none';
+    if (isFora) {
+        renderRadarCanetadas();
+    } else {
+        loadVotacoesAtivas($('btnLoadVot'));
+    }
 }
 
 function loadVotacoesAtivas(btn) {
@@ -4478,7 +4485,7 @@ const SEARCH_INDEX = [
     { k: 'abaixo assinado condominio sindico vazamento obra audiencia publica', t: 'Condomínio, Audiência Pública e Abaixo-Assinado', d: 'Regras de convivência + gerador de abaixo-assinado pronto', go: () => { openModule('convivencia'); $('convTipo').value = 'abaixo'; montaConvivencia(); } },
     { k: 'estagio bolsa auxilio pnaes meia entrada id jovem diploma', t: 'Estágio (Lei 11.788), Auxílios PNAES, Meia-Entrada e IES', d: 'Direitos do estudante + Universidades Públicas e IFs do seu estado', go: () => openModule('educacao') },
     { k: 'votacao votacoes plenario camara senado como votou deputado senador', t: 'Últimas Votações do Plenário (Câmara e Senado)', d: 'Veja como os deputados e senadores do seu estado votaram (Sim/Não)', go: () => { openModule('politica'); switchTab('rep', document.querySelectorAll('#nav-politica .nav-btn')[0]); loadVotacoesAtivas($('btnLoadVot')); setTimeout(() => $('votacoesBox')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100); } },
-    { k: 'ato mesa canetada recesso auxilio moradia cotao privilegio senador boletim administrativo fora do plenario aumento', t: '🚨 Radar de "Canetadas" Fora do Plenário (Atos da Mesa & Auxílio-Moradia)', d: 'Entenda reajustes decididos no recesso sem votação nominal e cobre os 3 Senadores do seu estado em 1 toque', go: () => { openModule('politica'); switchTab('rep', document.querySelectorAll('#nav-politica .nav-btn')[0]); setTimeout(() => $('atosMesaAlertBox')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100); } },
+    { k: 'ato mesa canetada recesso auxilio moradia cotao privilegio senador boletim administrativo fora do plenario aumento penduricalho teto', t: '🚨 Radar de "Canetadas" Fora do Plenário (Atos da Mesa, Auxílios & Penduricalhos)', d: 'Veja o feed diário automático do que passou fora do Plenário e cobre os 3 Senadores do seu estado em 1 toque', go: () => { openModule('politica'); switchTab('rep', document.querySelectorAll('#nav-politica .nav-btn')[0]); setVotCasa('fora', document.querySelectorAll('#votCasaPills .pill-btn')[2]); setTimeout(() => $('votCasaPills')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100); } },
     { k: 'veto pec mp jabuti emenda pix lrf stf tce comissionado plano diretor debate lideranca lc 237 como funciona politica', t: 'Entenda o Jogo Político (Cargos, Merdas Comuns e Tradutor)', d: 'Municipal, Estadual, União, Tradutor sem juridiquês e leitura de debates', go: () => { openModule('politica'); switchTab('temas', document.querySelectorAll('#nav-politica .nav-btn')[3]); setPolGuia('trad', document.querySelectorAll('#polGuiaPills .pill-btn')[3]); } }
 ];
 
