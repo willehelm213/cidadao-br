@@ -533,8 +533,10 @@ test('Radar de Canetadas Fora do Plenário (v24/v25): robô diário JSON, filtro
   assert.ok(radar.alertas.every((a) => /^https:\/\//.test(a.url)), 'Todos os alertas do radar devem ter URL HTTPS');
 
   const onlyJud = api.filterRadarCanetadas(radar.alertas, 'jud');
+  const onlyExec = api.filterRadarCanetadas(radar.alertas, 'exec');
   const onlyCong = api.filterRadarCanetadas(radar.alertas, 'congresso');
-  assert.equal(onlyJud.length + onlyCong.length, radar.alertas.length);
+  assert.equal(onlyJud.length + onlyExec.length + onlyCong.length, radar.alertas.length);
+  assert.ok(onlyExec.length >= 1, 'Radar diário deve monitorar Vetos Presidenciais / Cortes do Executivo');
 
   const mockSens = [
     { NomeParlamentar: 'Senador A', UfParlamentar: 'MT', EmailParlamentar: 'sen.a@senado.leg.br' },

@@ -1165,7 +1165,8 @@ async function getRadarCanetadas() {
 function filterRadarCanetadas(alertas, filter = 'all') {
     const arr = Array.isArray(alertas) ? alertas : [];
     if (filter === 'jud') return arr.filter(a => a.casa === 'jud');
-    if (filter === 'congresso') return arr.filter(a => a.casa !== 'jud');
+    if (filter === 'exec') return arr.filter(a => a.casa === 'exec');
+    if (filter === 'congresso') return arr.filter(a => a.casa !== 'jud' && a.casa !== 'exec');
     return arr;
 }
 

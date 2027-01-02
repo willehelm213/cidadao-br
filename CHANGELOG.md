@@ -5,6 +5,10 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 
 ## [Unreleased]
 
+## [v28] — 2027-01-02
+### Adicionado
+- **Cobertura dos 3 Poderes no Robô Diário (`scripts/sync-radar-canetadas.mjs` + aba `🚨 Fora do Plenário`):** adicionada a 3ª frente **🇧🇷 Vetos & Cortes (Executivo)** monitorando diariamente vetos presidenciais na LDO/LOA, contingenciamentos e bloqueios de verbas (como universidades federais, institutos federais, saúde e educação) com balanceamento entre Executivo, Legislativo e Judiciário — integrado como pill dentro do card existente **`🗳️ Decisões & Votações do Congresso`** (zero card novo).
+
 ## [v27] — 2027-01-02
 ### Alterado
 - **Service Worker `Network-First` para o HTML principal (`sw.js` v27):** atualizações publicadas no GitHub Pages agora aparecem já no **primeiro carregamento/F5** (sem exibir o layout da versão anterior em cache `Stale-While-Revalidate`), mantendo 100% do suporte offline como fallback.

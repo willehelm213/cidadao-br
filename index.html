@@ -368,7 +368,7 @@
 
         <div class="card">
             <h2>🗳️ Decisões & Votações do Congresso <span class="badge" id="radarAutoMeta">Robô Diário</span></h2>
-            <div class="subtitle">Veja o que foi votado no <strong>Plenário</strong> (com voto nominal do seu estado) e o que passou <strong>Fora do Plenário</strong> (Atos da Mesa, auxílios, cotão e penduricalhos — atualizado todo dia às 06h).</div>
+            <div class="subtitle">Veja o que foi votado no <strong>Plenário</strong> (com voto nominal do seu estado) e o que passou <strong>Fora do Plenário</strong> nos 3 Poderes (Atos da Mesa, Vetos Presidenciais/cortes e penduricalhos — atualizado todo dia às 06h).</div>
             <div class="pill-row" id="votCasaPills">
                 <button class="pill-btn active" onclick="setVotCasa('camara', this)">🏛️ Câmara</button>
                 <button class="pill-btn" onclick="setVotCasa('senado', this)">🏛️ Senado</button>
@@ -383,6 +383,7 @@
                     <div class="pill-row" id="radarAutoPills">
                         <button class="pill-btn active" onclick="setRadarCanetadasFilter('all', this)">🔥 Todos</button>
                         <button class="pill-btn" onclick="setRadarCanetadasFilter('congresso', this)">🏛️ Congresso & Mesa</button>
+                        <button class="pill-btn" onclick="setRadarCanetadasFilter('exec', this)">🇧🇷 Vetos & Cortes</button>
                         <button class="pill-btn" onclick="setRadarCanetadasFilter('jud', this)">⚖️ Judiciário & Teto</button>
                     </div>
                     <div id="radarAutoList" class="subtitle">Carregando alertas automáticos do radar diário...</div>
@@ -2922,7 +2923,8 @@ async function getRadarCanetadas() {
 function filterRadarCanetadas(alertas, filter = 'all') {
     const arr = Array.isArray(alertas) ? alertas : [];
     if (filter === 'jud') return arr.filter(a => a.casa === 'jud');
-    if (filter === 'congresso') return arr.filter(a => a.casa !== 'jud');
+    if (filter === 'exec') return arr.filter(a => a.casa === 'exec');
+    if (filter === 'congresso') return arr.filter(a => a.casa !== 'jud' && a.casa !== 'exec');
     return arr;
 }
 
@@ -4485,7 +4487,7 @@ const SEARCH_INDEX = [
     { k: 'abaixo assinado condominio sindico vazamento obra audiencia publica', t: 'Condomínio, Audiência Pública e Abaixo-Assinado', d: 'Regras de convivência + gerador de abaixo-assinado pronto', go: () => { openModule('convivencia'); $('convTipo').value = 'abaixo'; montaConvivencia(); } },
     { k: 'estagio bolsa auxilio pnaes meia entrada id jovem diploma', t: 'Estágio (Lei 11.788), Auxílios PNAES, Meia-Entrada e IES', d: 'Direitos do estudante + Universidades Públicas e IFs do seu estado', go: () => openModule('educacao') },
     { k: 'votacao votacoes plenario camara senado como votou deputado senador', t: 'Últimas Votações do Plenário (Câmara e Senado)', d: 'Veja como os deputados e senadores do seu estado votaram (Sim/Não)', go: () => { openModule('politica'); switchTab('rep', document.querySelectorAll('#nav-politica .nav-btn')[0]); loadVotacoesAtivas($('btnLoadVot')); setTimeout(() => $('votacoesBox')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100); } },
-    { k: 'ato mesa canetada recesso auxilio moradia cotao privilegio senador boletim administrativo fora do plenario aumento penduricalho teto', t: '🚨 Radar de "Canetadas" Fora do Plenário (Atos da Mesa, Auxílios & Penduricalhos)', d: 'Veja o feed diário automático do que passou fora do Plenário e cobre os 3 Senadores do seu estado em 1 toque', go: () => { openModule('politica'); switchTab('rep', document.querySelectorAll('#nav-politica .nav-btn')[0]); setVotCasa('fora', document.querySelectorAll('#votCasaPills .pill-btn')[2]); setTimeout(() => $('votCasaPills')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100); } },
+    { k: 'ato mesa canetada recesso auxilio moradia cotao privilegio senador boletim administrativo fora do plenario aumento penduricalho teto veto ldo loa contingenciamento corte universidades ifmt', t: '🚨 Radar de "Canetadas" Fora do Plenário (3 Poderes: Mesa, Vetos/Cortes & Teto)', d: 'Veja o feed diário automático (Congresso, Vetos Presidenciais e Judiciário) e cobre os 3 Senadores do seu estado', go: () => { openModule('politica'); switchTab('rep', document.querySelectorAll('#nav-politica .nav-btn')[0]); setVotCasa('fora', document.querySelectorAll('#votCasaPills .pill-btn')[2]); setTimeout(() => $('votCasaPills')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100); } },
     { k: 'veto pec mp jabuti emenda pix lrf stf tce comissionado plano diretor debate lideranca lc 237 como funciona politica', t: 'Entenda o Jogo Político (Cargos, Merdas Comuns e Tradutor)', d: 'Municipal, Estadual, União, Tradutor sem juridiquês e leitura de debates', go: () => { openModule('politica'); switchTab('temas', document.querySelectorAll('#nav-politica .nav-btn')[3]); setPolGuia('trad', document.querySelectorAll('#polGuiaPills .pill-btn')[3]); } }
 ];
 

@@ -163,7 +163,7 @@
 
         <div class="card">
             <h2>🗳️ Decisões & Votações do Congresso <span class="badge" id="radarAutoMeta">Robô Diário</span></h2>
-            <div class="subtitle">Veja o que foi votado no <strong>Plenário</strong> (com voto nominal do seu estado) e o que passou <strong>Fora do Plenário</strong> (Atos da Mesa, auxílios, cotão e penduricalhos — atualizado todo dia às 06h).</div>
+            <div class="subtitle">Veja o que foi votado no <strong>Plenário</strong> (com voto nominal do seu estado) e o que passou <strong>Fora do Plenário</strong> nos 3 Poderes (Atos da Mesa, Vetos Presidenciais/cortes e penduricalhos — atualizado todo dia às 06h).</div>
             <div class="pill-row" id="votCasaPills">
                 <button class="pill-btn active" onclick="setVotCasa('camara', this)">🏛️ Câmara</button>
                 <button class="pill-btn" onclick="setVotCasa('senado', this)">🏛️ Senado</button>
@@ -178,6 +178,7 @@
                     <div class="pill-row" id="radarAutoPills">
                         <button class="pill-btn active" onclick="setRadarCanetadasFilter('all', this)">🔥 Todos</button>
                         <button class="pill-btn" onclick="setRadarCanetadasFilter('congresso', this)">🏛️ Congresso & Mesa</button>
+                        <button class="pill-btn" onclick="setRadarCanetadasFilter('exec', this)">🇧🇷 Vetos & Cortes</button>
                         <button class="pill-btn" onclick="setRadarCanetadasFilter('jud', this)">⚖️ Judiciário & Teto</button>
                     </div>
                     <div id="radarAutoList" class="subtitle">Carregando alertas automáticos do radar diário...</div>

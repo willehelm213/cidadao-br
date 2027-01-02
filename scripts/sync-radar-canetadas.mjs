@@ -74,6 +74,9 @@ function classifyItem(titulo, origem) {
   if (/penduricalh|stf|cnj|judiciari|juiz|desembargador|promotor|licenca premio|acima do teto/.test(t)) {
     return { cat: '⚖️ Judiciário / Teto', casa: 'jud' };
   }
+  if (/\b(veta|vetou|veto presidencial|veto de lula|veto do presidente|veto ao|veto a |contingenci|bloqueio de verb|corte de verb|decreto presidencial|medida provisoria|planalto|lula veta|governo bloqueia|governo corta|ldo|loa)\b/.test(t)) {
+    return { cat: '🇧🇷 Executivo / Vetos', casa: 'exec' };
+  }
   if (/emenda pix|orcamento secreto|fundo eleitoral|isencao|tributo|imposto|lrf/.test(t)) {
     return { cat: '💸 Orçamento / Emendas', casa: 'orc' };
   }
@@ -192,6 +195,7 @@ function deduplicateAlerts(rawItems) {
   });
 
   const kept = [];
+  const countByBucket = { exec: 0, jud: 0, cong: 0 };
   for (const item of sorted) {
     const toks = tokenize(item.titulo);
     const dup = kept.some((k) => {
@@ -208,6 +212,9 @@ function deduplicateAlerts(rawItems) {
     });
     if (dup) continue;
     const { cat, casa } = classifyItem(item.titulo, item.fonte);
+    const bucket = casa === 'exec' ? 'exec' : casa === 'jud' ? 'jud' : 'cong';
+    if (countByBucket[bucket] >= 6) continue;
+    countByBucket[bucket]++;
     kept.push({
       titulo: item.titulo.slice(0, 180),
       fonte: item.fonte.slice(0, 45),
@@ -218,7 +225,7 @@ function deduplicateAlerts(rawItems) {
       _ts: item.ts,
       _toks: toks
     });
-    if (kept.length >= 12) break;
+    if (kept.length >= 16) break;
   }
 
   return kept
@@ -239,6 +246,11 @@ async function main() {
       requireImpact: false
     },
     {
+      name: 'Executivo — Vetos Presidenciais, LDO/LOA & Cortes',
+      url: 'https://news.google.com/rss/search?q=(%22veta%22+OR+%22vetou%22+OR+%22veto+presidencial%22+OR+%22contingenciamento%22+OR+%22bloqueio+de+verbas%22)+(%22LDO%22+OR+%22LOA%22+OR+%22universidades%22+OR+%22institutos+federais%22+OR+%22orcamento%22+OR+%22educacao%22+OR+%22saude%22)+when:45d&hl=pt-BR&gl=BR&ceid=BR:pt-419',
+      requireImpact: false
+    },
+    {
       name: 'Agência Senado (Oficial)',
       url: 'https://www12.senado.leg.br/noticias/feed/todasnoticias/RSS',
       requireImpact: true
@@ -250,7 +262,7 @@ async function main() {
 
   for (let i = 0; i < feeds.length; i++) {
     const f = feeds[i];
-    if (i > 0) await new Promise((r) => setTimeout(r, 2200));
+    if (i > 0) await new Promise((r) => setTimeout(r, 2800));
     try {
       const xml = await fetchText(f.url);
       const parsed = parseRssXml(xml, f.name);

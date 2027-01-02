@@ -1,7 +1,31 @@
 {
-  "updatedAt": "2027-01-02T03:31:59.879Z",
-  "fontesAtivas": 5,
+  "updatedAt": "2027-01-02T04:57:47.280Z",
+  "fontesAtivas": 6,
   "alertas": [
+    {
+      "titulo": "Veto de Lula à proteção contra bloqueio de verba em universidades é criticado por deputados da base",
+      "fonte": "Estadão",
+      "data": "2027-01-01",
+      "cat": "🇧🇷 Executivo / Vetos",
+      "casa": "exec",
+      "url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxQWGppVnFJV3pEMUoxQzIzUUtMYkZUTjFyVW80UEJLenBkUHphaGMwbW1WWXFmUVZYNzRJWk1PQ0JYdVJLTHF1S2RVdjlmRkZNTlktRjl0b0JWUDRISFhKVTZIN1Z4RnV6WHd2MlJmZTZXRFAxNFI2MTNENTVvYm43Ql9IdmpVMzlPSmFlcTQ5QTBGU3dLR2VJY2tVOWVDQmw2WXVMbmFHc0xmSmMweFFlRHJFQzJJaXcyQ0hNRmN2V2xFWGJ0VURlQkd5R3p5Rk8wU1HSAdcBQVVfeXFMT2xXcDZFS1NRcnMyX3VoVGtLdHpjRW41ZTBYbW0yY1BNMVFISUR0bk9IZzVXRHRHcVdCQXlsbkp5dUZtRDl2WFRGamdLdm13YVVmZ212ZWpJejFyalA5ZDgtNDI0dDhudUJ1ckpuMkNUdUgxcnRfWWdWZm1qU1M1OG1GekpxYzZtSTBPelA1REFSMllHdzJyYXE4UzdPNVlwcVNWUDRDSnNiMXpNY3pCUmpqQjRaM1k4Vm1fa0E1R2ZLZHBBT1BvbzNVb0tZUjJmRUlXeXJMaFE?oc=5"
+    },
+    {
+      "titulo": "Lula veta 97 trechos da LDO de 2027 aprovada pelo Congresso",
+      "fonte": "Agência Brasil",
+      "data": "2027-01-01",
+      "cat": "🇧🇷 Executivo / Vetos",
+      "casa": "exec",
+      "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxNc2JPMnctdnZ6YVMydTlRbjVqem1wT25ndTZtRnR5TExOa1ZNOTVncjBfbTU4cWdmYzdvWVhWTDZQYXozMzdaUmJsOFNnaG4yR21kaW54OVQ2bUNBVTJRSy1ZY0ZybjhReU1vVDdxOV9QS0JfeW45bnlxLTNFZUlrdjJyUGVlTlR5TW40eXJqTDB1ZkxnVWtaNGlnOEV5Z1VCeDZkbjVlY245amFrbE1Md1AtZmV3NmFhV3FLcUpxN0trOXZNdlpXWUlIa25zcThrOVM4?oc=5"
+    },
+    {
+      "titulo": "Mabel veta previsão de reajuste de quase 70% para auditores fiscais de Goiânia",
+      "fonte": "Diário de Goiás",
+      "data": "2027-01-01",
+      "cat": "🇧🇷 Executivo / Vetos",
+      "casa": "exec",
+      "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxOYWl4aGcyT1ZCWGRJeHRHNkRFa0tYNHdSMHYxTmZEY0lBa0RPN0hHbmJIWWNHcDVnV0kxcXJCeHZBcnJnaEROR2lnTnRsRlBVMHgteTBVcU1FMlk3Z0Nyczc1VlFfeE1icGxWbGpETWlidDJ3dF9mbmVKYXlZd19lUFR3czdDQk9sdENYT2N3R3loc0NNTkxHSUJZVmdVb0c5eUEyVUhrZ05rRndITElpbS01Z2o?oc=5"
+    },
     {
       "titulo": "Fachin defende fim de penduricalhos e julgamentos colegiados em 2027",
       "fonte": "Jornal de Brasília",
@@ -9,6 +33,14 @@
       "cat": "⚖️ Judiciário / Teto",
       "casa": "jud",
       "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxOWG10XzNBLXdZclAyeTFBZGZBR3dqTnhXa29NQ3dxejBWX2Mzd2o5UVh3RUJLZEZaMjlYdnRTSDRNRFJ4eVl1Qk5yZGVMYVEtYXlqeTE5Rm5CN2wzdFlwb25YcVZlTFdUMjd3Wjd5VWp4QzhCYkRXUjZLR0J0bFNSb0FpcHN1aXhSY1JWMFo0ZzdYWGVDdE5DelRYbGpmSVhURFN4aTVQc2t2SVhHYlJobHBSalI0ZXhzQnpCMHc5R3V2ejJWUUE?oc=5"
+    },
+    {
+      "titulo": "Prefeita sanciona orçamento de 2027 com veto a 700 emendas parlamentares",
+      "fonte": "Campo Grande News",
+      "data": "2026-12-30",
+      "cat": "🇧🇷 Executivo / Vetos",
+      "casa": "exec",
+      "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxPSlJfZEhPTTB5UEhWM0NfdXFsN3E0Q1NQS0JNSHpGb2lrZXdUbVgyVXFINDNjNGJ2QUpuemlsNW5Va1IwbFRsbk5Hd003akNqbEdleHk3d3lfTGNkYnRtZ2hNRzdqcHh2dVlOR2FWeEw2TU9ENDNob2tZZXkwV29qWjBtVW5MbnhMaUVybWpheHE5S3NYYjIxUzlYWXVGSGpfOEZfQTdManhrY2pORjcxT3BEeVpRNE5FWkNlTHh5emU?oc=5"
     },
     {
       "titulo": "Cleitinho aciona TCU contra aumento de auxílio-moradia no Senado e auxílio-mudança a reeleitos",
@@ -51,12 +83,12 @@
       "url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxOUV9OWmRNdHhDT2VaaWdTbW1NOFh3U1g2NG9hYTEtSWtiWTc2cnFPTFU5QTNYc0I0Q09mdi11V1d5OTJscTdBSmlGTDY4bkFpM3lHamhLYmV3MXg4bU5aM1NUR2ptT3FveWNpNlZDaXA4Nm5ta0FSd2JSSm1vWFQ5VmJrNEpGUjh6REtic1d4cXk0RG1IXzhKQ0Q0Ni1OVEc1Y0lJR2xvaERRZjJMUmlDandFYWs3dzYwUWpuNkVGUFpCRmVZV2E1UTd2ZkI3ZG1UX3lJLThmTEhQUFE?oc=5"
     },
     {
-      "titulo": "Prometido há 8 meses, portal do CNJ sobre penduricalhos não saiu do papel",
-      "fonte": "Metrópoles",
-      "data": "2026-12-18",
-      "cat": "⚖️ Judiciário / Teto",
-      "casa": "jud",
-      "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPZ29zS3NFa1RocjNiVllxTGFKTmxaa0dGSUxYRnUwZkJ6bW5JUVBiaG5zQ2ZPLTFMYmVvdzhQOXRDZ0w3cmswUUJCdFBDaHRXNVV4UFJPSk9VazRyQTlUV0ktVXVQVmNkSm5GZldvSXlRWm5scEZuY3ROZGJpUTkwdnBwemc1cl8xcjRjTjRHd281SklUT2p0a3h3RzJvNW9rd0x6ZmJUZGt2b0lCc0lvTzYtQWhPeTI3N2ZyWA?oc=5"
+      "titulo": "Contingenciamento de recursos no Orçamento de 2027 coloca Transbrasiliana em alerta",
+      "fonte": "Jornal Bom Dia",
+      "data": "2026-12-23",
+      "cat": "🏛️ Congresso / Atos",
+      "casa": "congresso",
+      "url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxOcC11S2d4RkpaMFUyX1pCNEdFRWFLZWdxYXNsUUxEUXJVaTM0WlpCX3BPLXBGbE8tLWp4OWtydkwyYlBaQ2xCNUJkcmtVemlfUjZXZ05PNnFMMEpUNVZOZl82U2hxc2RfengxUmRJb1ZaR1NjNHVGRTBhNG1uOHR5UzhxYW5Ibmt4TGNoNGdUR3BOV2ttNGVTY0NRTk9YXzZuX3NzeUI4ZWkzMWZaa1duUEZ2dkx3Q0JCYm1wOVRyUkVBR0M1OWo4Qg?oc=5"
     },
     {
       "titulo": "Fazenda defende limitar verbas indenizatórias a 20% acima do teto",
