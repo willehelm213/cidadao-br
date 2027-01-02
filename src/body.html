@@ -940,6 +940,15 @@ Nome, cidade e UF:</textarea>
             </div>
             <div id="audContRes"></div>
         </div>
+
+        <div class="card">
+            <h2>🚫 Lista Negra da CGU (CNEP & CEIS) <span class="badge" id="cguSancoesBadge">CGU</span></h2>
+            <div class="subtitle">
+                Viu o CNPJ ou nome de uma empreiteira/fornecedor numa placa de obra, licitação ou nota fiscal? Confira na hora na base oficial da <strong>Controladoria-Geral da União</strong> (Lei Anticorrupção 12.846/2013 e Lei 14.133/2021).
+            </div>
+            <input type="text" id="cguSancaoQuery" placeholder="Digite o CNPJ (ex: 02.843.359/0001-56) ou nome da empresa..." aria-label="Buscar CNPJ ou nome de empresa na lista negra da CGU" oninput="searchCguSancoes()">
+            <div id="cguSancaoRes" class="subtitle">Digite um CNPJ ou nome acima para consultar a lista de empresas punidas e inidôneas da CGU.</div>
+        </div>
     </div>
 
     <!-- ==================== MÓDULO 10: ECONOMIA (CIDADE, ESTADO E PAÍS) ==================== -->

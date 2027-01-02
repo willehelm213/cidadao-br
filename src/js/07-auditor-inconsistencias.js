@@ -833,3 +833,102 @@ function runContractVerifier() {
         </div>
     `;
 }
+
+// ==================== CONSULTA LISTA NEGRA DA CGU (CNEP & CEIS — v23) ====================
+let cguSancoesCache = null;
+
+async function getCguSancoes() {
+    if (cguSancoesCache) return cguSancoesCache;
+    const j = await fetchLocalOrGhJson('cgu-sancoes.json');
+    if (j && j.itens) {
+        cguSancoesCache = j;
+        if ($('cguSancoesBadge')) {
+            $('cguSancoesBadge').textContent = `${Number(j.cnpjsUnicos || Object.keys(j.itens).length).toLocaleString('pt-BR')} CNPJs`;
+        }
+    }
+    return cguSancoesCache;
+}
+
+function lookupCguSancao(data, queryRaw) {
+    if (!data || !data.itens) return [];
+    const q = String(queryRaw || '').trim();
+    if (!q) return [];
+    const digits = q.replace(/\D/g, '');
+    if (digits.length === 14 && data.itens[digits]) {
+        return [{ cnpj: digits, rec: data.itens[digits] }];
+    }
+    const qNorm = normMunKey(q);
+    if (digits.length < 4 && qNorm.length < 3) return [];
+    const hits = [];
+    for (const [cnpj, rec] of Object.entries(data.itens)) {
+        if ((digits.length >= 4 && cnpj.includes(digits)) || (qNorm.length >= 3 && normMunKey(rec[0]).includes(qNorm))) {
+            hits.push({ cnpj, rec });
+            if (hits.length >= 10) break;
+        }
+    }
+    return hits;
+}
+
+async function searchCguSancoes() {
+    const box = $('cguSancaoRes');
+    if (!box) return;
+    const q = ($('cguSancaoQuery')?.value || '').trim();
+    const data = await getCguSancoes();
+    if (!data) {
+        box.innerHTML = '<div class="subtitle">Base local da CGU ainda indisponível. Consulte direto em <a class="inline-link" href="https://portaldatransparencia.gov.br/sancoes/consulta" target="_blank" rel="noopener noreferrer">Portal da Transparência (CGU) ↗</a>.</div>';
+        return;
+    }
+    if (!q) {
+        box.innerHTML = `<div class="subtitle">Base sincronizada da CGU em <strong>${esc(data.atualizadoEm || '')}</strong> (${Number(data.cnpjsUnicos || 0).toLocaleString('pt-BR')} CNPJs únicos — CNEP Lei Anticorrupção + CEIS). Digite um CNPJ ou razão social acima para checar.</div>`;
+        return;
+    }
+    const digits = q.replace(/\D/g, '');
+    const hits = lookupCguSancao(data, q);
+    const liveUrl = digits.length >= 11
+        ? `https://portaldatransparencia.gov.br/sancoes/consulta?cpfCnpj=${encodeURIComponent(digits)}`
+        : 'https://portaldatransparencia.gov.br/sancoes/consulta';
+
+    if (!hits.length) {
+        box.innerHTML = `
+            <div class="insight ok">
+                <strong>✅ Nenhum registro encontrado na base local da CGU para "${esc(q)}".</strong><br>
+                Para confirmação integral em tempo real (incluindo sanções estaduais/municipais mais antigas), confira no portal oficial:
+                <div class="btn-wrap" style="margin-top:6px;">${lk('Conferir no Portal da Transparência (CGU)', liveUrl)}</div>
+            </div>
+        `;
+        return;
+    }
+
+    box.innerHTML = hits.map(({ cnpj, rec }) => {
+        const [nome, origem, tipo, fim, orgao, uf, multa, fund] = rec;
+        const cnpjFmt = fmtCnpj(cnpj);
+        const isCnep = origem === 'CNEP';
+        const actDen = regAction(() => openQuickDispatchModal({
+            tituloModal: `🚨 Denunciar Contratação de Empresa Punida (${origem})`,
+            esf: 'm',
+            tipo: 'mp',
+            temaCob: 'o',
+            temaNome: `Empresa Punida na CGU — ${nome}`,
+            fato: `A empresa ${nome} (CNPJ ${cnpjFmt}) consta na base oficial da Controladoria-Geral da União (${origem} — ${tipo}${fim && fim !== 'Sem informação' ? `, fim previsto: ${fim}` : ''}; órgão sancionador: ${orgao || 'CGU'}${uf ? '/' + uf : ''}${multa ? `; multa: R$ ${multa}` : ''}).`,
+            pergunta: `Solicito verificação imediata quanto à existência de contratos ativos, pagamentos ou participação em licitações envolvendo a empresa sancionada ${nome} (CNPJ ${cnpjFmt}), frente à ${fund || 'Lei nº 12.846/2013 (Lei Anticorrupção) e art. 156 da Lei nº 14.133/2021'}.`,
+            protLabel: `CGU ${origem} • ${nome.slice(0, 28)}`
+        }));
+        return `
+            <div class="insight ${isCnep ? 'alert' : 'warn'}">
+                <div style="display:flex; justify-content:space-between; gap:6px; flex-wrap:wrap; align-items:center;">
+                    <strong>${isCnep ? '🔴' : '🟠'} ${esc(nome)}</strong>
+                    <span class="sem-chip ${isCnep ? 'alert' : 'warn'}">${esc(origem)}</span>
+                </div>
+                <div class="metric-note" style="margin-top:3px;">
+                    <strong>CNPJ:</strong> <code>${esc(cnpjFmt)}</code> • <strong>Sanção:</strong> ${esc(tipo)}<br>
+                    <strong>Órgão:</strong> ${esc(orgao || 'CGU')}${uf ? ` (${esc(uf)})` : ''} • <strong>Fim da sanção:</strong> ${esc(fim || 'Sem informação')}${multa ? ` • <strong>Multa:</strong> R$ ${esc(multa)}` : ''}
+                    ${fund ? `<br><strong>Base legal:</strong> ${esc(fund)}` : ''}
+                </div>
+                <div class="btn-wrap" style="margin-top:6px;">
+                    <button data-act="${actDen}">🚀 Denunciar ao MP / TCE (1 Toque)</button>
+                    ${lk('Ver ficha na CGU', `https://portaldatransparencia.gov.br/sancoes/consulta?cpfCnpj=${encodeURIComponent(cnpj)}`)}
+                </div>
+            </div>
+        `;
+    }).join('');
+}

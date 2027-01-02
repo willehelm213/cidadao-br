@@ -12,7 +12,7 @@ Este arquivo define a arquitetura, regras de modificação, comandos de verifica
   - `sw.js` e `manifest.webmanifest` — Service Worker para uso offline real (HTTP/HTTPS) e manifesto PWA.
   - `tests/app.test.mjs` — Suíte de testes automatizados (`node:test` nativo, zero dependências).
   - `scripts/check-links.mjs` — Auditor automatizado de URLs oficiais.
-  - `scripts/sync-siconfi-rgf.mjs`, `scripts/sync-siconfi-entes.mjs`, `scripts/sync-tse-eleitos.mjs` — Pipeline reprodutível de sincronização e validação de dados oficiais (SICONFI e TSE).
+  - `scripts/sync-siconfi-rgf.mjs`, `scripts/sync-siconfi-entes.mjs`, `scripts/sync-tse-eleitos.mjs`, `scripts/sync-cgu-dados.mjs` — Pipeline reprodutível de sincronização e validação de dados oficiais (SICONFI, TSE e CGU via `CGU_API_KEY` em Secret).
 - **Dados estáticos (`data/`):**
   - `data/eleitos/<UF>.json` — Prefeitos, Vices, Vereadores (TSE 2024) e Governadores/Vices/Dep. Estaduais (2022 e 2026).
   - `data/siconfi-entes.json` — CNPJs oficiais de Prefeituras e Estados (Tesouro Nacional).

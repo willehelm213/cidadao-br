@@ -131,7 +131,7 @@ function loadAppSandbox() {
   // Evita disparo assíncrono de init() durante testes unitários puros
   const code =
     scriptMatch[1].replace(/\binit\(\);\s*$/, '') +
-    '\n;globalThis.__exports = { esc, safeUrl, toHttps, normMunKey, ibgeSlug, fmtCnpj, cleanEmailAddr, linkLote, buildGmailComposeUrl, particionarLotes, calcClt, calcParc, calcInss2026, calcIrrf2026, calcLiq, normVoteGroup, normSenadoVote, majorityVoteForUf, buildCityShareUrl, detectCityInconsistencies, auditPublicContract, LICIT_LIMITS_2026, calcFisherRealRate, classifyEconomicProfile, extractSidraSeries, openMethodologyModal, UF_DIRECT_CHANNELS, resolveComplaintTargets, buildDirectMailtoUrl, buildDirectGmailUrl, registrarEnvioDireto, cobrancas, getSignatureLine, saveSignature, montaCobranca };';
+    '\n;globalThis.__exports = { esc, safeUrl, toHttps, normMunKey, ibgeSlug, fmtCnpj, cleanEmailAddr, linkLote, buildGmailComposeUrl, particionarLotes, calcClt, calcParc, calcInss2026, calcIrrf2026, calcLiq, normVoteGroup, normSenadoVote, majorityVoteForUf, buildCityShareUrl, detectCityInconsistencies, auditPublicContract, LICIT_LIMITS_2026, calcFisherRealRate, classifyEconomicProfile, extractSidraSeries, openMethodologyModal, UF_DIRECT_CHANNELS, resolveComplaintTargets, buildDirectMailtoUrl, buildDirectGmailUrl, registrarEnvioDireto, cobrancas, getSignatureLine, saveSignature, montaCobranca, lookupCguSancao, lookupCguEmendaAutor };';
   vm.createContext(sandbox);
   vm.runInContext(code, sandbox);
   return { api: sandbox.__exports, getEl };
@@ -500,6 +500,28 @@ test('Central de Envio Direto em 1 Toque (v21): resolução automática de desti
   const idxProt = api.registrarEnvioDireto('Teste Envio Direto', 'Texto único de protocolo v21', 'lai');
   assert.equal(idxProt, 0);
   assert.ok(Number(api.cobrancas[0].envio) > 0, 'registrarEnvioDireto deve iniciar o cronômetro legal imediatamente');
+});
+
+test('Integração CGU Portal da Transparência (v23): Lista Negra CNEP/CEIS e Emendas Parlamentares por autor', () => {
+  const sancoesPath = path.join(ROOT, 'data', 'cgu-sancoes.json');
+  const emendasPath = path.join(ROOT, 'data', 'cgu-emendas.json');
+  assert.ok(fs.existsSync(sancoesPath), 'data/cgu-sancoes.json deve existir');
+  assert.ok(fs.existsSync(emendasPath), 'data/cgu-emendas.json deve existir');
+
+  const sancoes = JSON.parse(fs.readFileSync(sancoesPath, 'utf8'));
+  const emendas = JSON.parse(fs.readFileSync(emendasPath, 'utf8'));
+  assert.ok(Object.keys(sancoes.itens || {}).length > 100, 'Base CNEP/CEIS deve conter centenas de CNPJs oficiais');
+  assert.ok(Object.keys(emendas.autores || {}).length > 10, 'Base de Emendas CGU deve conter autores agregados');
+
+  const [sampleCnpj, sampleRec] = Object.entries(sancoes.itens)[0];
+  const hitByCnpj = api.lookupCguSancao(sancoes, api.fmtCnpj(sampleCnpj));
+  assert.equal(hitByCnpj.length, 1);
+  assert.equal(hitByCnpj[0].cnpj, sampleCnpj);
+  assert.equal(hitByCnpj[0].rec[0], sampleRec[0]);
+
+  const [sampleAutor] = Object.keys(emendas.autores);
+  const hitAutor = api.lookupCguEmendaAutor(emendas, sampleAutor.toLowerCase());
+  assert.ok(hitAutor && Array.isArray(hitAutor.stats) && hitAutor.stats[0] >= 1);
 });
 
 test('Integridade do DOM, Acessibilidade WCAG e ausência de padrões inseguros', () => {

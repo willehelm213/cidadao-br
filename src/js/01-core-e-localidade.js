@@ -213,7 +213,7 @@ function openModule(mod, fromPop = false) {
     if (currentModule === 'mural') renderMural();
     if (currentModule === 'calc') { calcClt(); calcLiq(); calcImp(); calcSva(); calcLuz(); calcParc(); }
     if (currentModule === 'protocolos') renderMinhasCob();
-    if (currentModule === 'auditoria') { renderFieldChecklist(); montaAuditoriaCampo(); runContractVerifier(); renderCityAuditPanel(); }
+    if (currentModule === 'auditoria') { renderFieldChecklist(); montaAuditoriaCampo(); runContractVerifier(); renderCityAuditPanel(); if (typeof searchCguSancoes === 'function') searchCguSancoes(); }
     if (currentModule === 'economia') { renderEconNationalPanel(); loadLocalAndStateEconomy($('gUf').value, $('gMun').value); }
 
     if (!fromPop && !suppressHistory) {

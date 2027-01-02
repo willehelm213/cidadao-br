@@ -1145,6 +1145,15 @@ Nome, cidade e UF:</textarea>
             </div>
             <div id="audContRes"></div>
         </div>
+
+        <div class="card">
+            <h2>🚫 Lista Negra da CGU (CNEP & CEIS) <span class="badge" id="cguSancoesBadge">CGU</span></h2>
+            <div class="subtitle">
+                Viu o CNPJ ou nome de uma empreiteira/fornecedor numa placa de obra, licitação ou nota fiscal? Confira na hora na base oficial da <strong>Controladoria-Geral da União</strong> (Lei Anticorrupção 12.846/2013 e Lei 14.133/2021).
+            </div>
+            <input type="text" id="cguSancaoQuery" placeholder="Digite o CNPJ (ex: 02.843.359/0001-56) ou nome da empresa..." aria-label="Buscar CNPJ ou nome de empresa na lista negra da CGU" oninput="searchCguSancoes()">
+            <div id="cguSancaoRes" class="subtitle">Digite um CNPJ ou nome acima para consultar a lista de empresas punidas e inidôneas da CGU.</div>
+        </div>
     </div>
 
     <!-- ==================== MÓDULO 10: ECONOMIA (CIDADE, ESTADO E PAÍS) ==================== -->
@@ -1428,7 +1437,7 @@ function openModule(mod, fromPop = false) {
     if (currentModule === 'mural') renderMural();
     if (currentModule === 'calc') { calcClt(); calcLiq(); calcImp(); calcSva(); calcLuz(); calcParc(); }
     if (currentModule === 'protocolos') renderMinhasCob();
-    if (currentModule === 'auditoria') { renderFieldChecklist(); montaAuditoriaCampo(); runContractVerifier(); renderCityAuditPanel(); }
+    if (currentModule === 'auditoria') { renderFieldChecklist(); montaAuditoriaCampo(); runContractVerifier(); renderCityAuditPanel(); if (typeof searchCguSancoes === 'function') searchCguSancoes(); }
     if (currentModule === 'economia') { renderEconNationalPanel(); loadLocalAndStateEconomy($('gUf').value, $('gMun').value); }
 
     if (!fromPop && !suppressHistory) {
@@ -1731,6 +1740,7 @@ let orgaosUfCache = null;
 let siconfiCache = null;
 let siconfiRgfCache = null;
 let partidosTseCache = null;
+let cguEmendasCache = null;
 
 function normMunKey(s) {
     return String(s || '')
@@ -1783,6 +1793,48 @@ async function getPartidosTse() {
     const j = await fetchLocalOrGhJson('partidos-tse.json');
     if (j) partidosTseCache = j;
     return partidosTseCache || {};
+}
+
+async function getCguEmendas() {
+    if (cguEmendasCache) return cguEmendasCache;
+    const j = await fetchLocalOrGhJson('cgu-emendas.json');
+    if (j) cguEmendasCache = j;
+    return cguEmendasCache || null;
+}
+
+function lookupCguEmendaAutor(data, nome) {
+    if (!data || !data.autores || !nome) return null;
+    const key = normMunKey(nome);
+    if (data.autores[key]) return { key, stats: data.autores[key], anos: data.anos || [] };
+    const tokens = key.split(/\s+/).filter(t => t.length >= 3);
+    if (tokens.length < 2) return null;
+    for (const [k, stats] of Object.entries(data.autores)) {
+        if (tokens.every(t => k.includes(t))) return { key: k, stats, anos: data.anos || [] };
+    }
+    return null;
+}
+
+async function renderParlCguEmendas(nome, seq) {
+    const box = document.querySelector('#modalBody .js-cgu-emenda-box');
+    if (!box) return;
+    const data = await getCguEmendas();
+    if (seq !== modalSeq) return;
+    const hit = lookupCguEmendaAutor(data, nome);
+    if (!hit) {
+        box.innerHTML = '';
+        return;
+    }
+    const [qtd, emp, pago, funcs] = hit.stats;
+    const anosStr = (hit.anos || []).join('/');
+    box.innerHTML = `
+        <div class="insight" style="margin-top:8px;">
+            <strong>💸 Emendas Parlamentares (CGU ${esc(anosStr)}):</strong>
+            <strong>${qtd}</strong> emenda(s) mapeada(s) • Empenhado: <strong>${fmtCompact(emp)}</strong> • Pago: <strong>${fmtCompact(pago)}</strong>${funcs ? `<br><span style="color:var(--muted)">Áreas principais: ${esc(funcs)}</span>` : ''}
+            <div class="btn-wrap" style="margin-top:5px;">
+                ${lk('Ver emendas no Portal da Transparência (CGU)', `https://portaldatransparencia.gov.br/emendas/consulta?ordenarPor=autor&direcao=asc`)}
+            </div>
+        </div>
+    `;
 }
 
 function fmtCnpj(c) {
@@ -2211,10 +2263,12 @@ function btnContato(nome, email) {
 function openSenador(i) {
     const x = allSens[i]; if (!x) return;
     const c = x.CodigoParlamentar;
+    const emSeq = ++modalSeq;
     $('modalTitle').textContent = x.NomeParlamentar || 'Senador(a)';
     $('modalSub').textContent = `Senador(a) • ${x.SiglaPartidoParlamentar || 'S/P'}-${x.UfParlamentar || ''}` + (x.EmailParlamentar ? ` • ${x.EmailParlamentar}` : '');
     const perfUrl = c ? `https://www25.senado.leg.br/web/senadores/senador/-/perfil/${encodeURIComponent(c)}` : (x.UrlPaginaParlamentar || 'https://www25.senado.leg.br/web/senadores');
     $('modalBody').innerHTML = `
+        <div class="js-cgu-emenda-box"></div>
         <div class="subtabs">
             <button class="subtab-btn active" id="stSenV" onclick="loadSenVotos('${esc(c || '')}')">Votos</button>
             <button class="subtab-btn" id="stSenC" onclick="loadSenComissoes('${esc(c || '')}')">Comissões</button>
@@ -2230,6 +2284,7 @@ function openSenador(i) {
     `;
     btnContato(x.NomeParlamentar, x.EmailParlamentar);
     openModalUI();
+    renderParlCguEmendas(x.NomeParlamentar, emSeq);
     if (c) loadSenVotos(String(c));
     else $('senMBody').innerHTML = '<div class="subtitle">Código parlamentar indisponível.</div>';
 }
@@ -2294,9 +2349,11 @@ async function loadSenVotos(cod) {
 function openDeputado(id) {
     const d = allDeps.find(x => x.id === id);
     if (!d) return;
+    const emSeq = ++modalSeq;
     $('modalTitle').textContent = d.nome;
     $('modalSub').textContent = `Deputado(a) Federal • ${d.siglaPartido || 'S/P'}-${d.siglaUf}` + (d.email ? ` • ${d.email}` : '');
     $('modalBody').innerHTML = `
+        <div class="js-cgu-emenda-box"></div>
         <div class="subtabs">
             <button class="subtab-btn active" id="stG" onclick="loadDepGastos(${id})">Gastos/Mês</button>
             <button class="subtab-btn" id="stV" onclick="loadDepVotos(${id})">Votos</button>
@@ -2313,6 +2370,7 @@ function openDeputado(id) {
     `;
     btnContato(d.nome, d.email);
     openModalUI();
+    renderParlCguEmendas(d.nome, emSeq);
     loadDepGastos(id);
 }
 
@@ -4167,6 +4225,7 @@ const SEARCH_INDEX = [
     { k: 'como funciona calculos formulas leis metodologia fontes explicacao regras transparencia', t: '📖 Guia Completo do App: Todos os Cálculos, Fórmulas, Fontes e Leis', d: 'Veja passo a passo como cada conta do aplicativo é feita e qual artigo de lei fundamenta cada regra', go: () => openMethodologyModal() },
     { k: 'inconsistencia auditoria irregularidade obra parada placa superavit falta remedio escola sem professor emenda pix aditivo dispensa licitacao superfaturamento fantasma', t: '🔎 Radar de Inconsistências Públicas (Cidade, Obras, Educação, Saúde e Contratos)', d: 'Cruze 7 APIs oficiais, audite Emendas Pix, inspecione obras/escolas/UBS e cheque limites da Lei 14.133', go: () => openModule('auditoria') },
     { k: 'emenda pix transferencia especial prestacao de contas plano de trabalho impedido transferegov', t: 'Auditoria ao Vivo de Emendas Pix (TransfereGov)', d: 'Veja quem enviou Emendas Pix para sua prefeitura, se há verba travada ou prazo vencido sem prestação de contas', go: () => { openModule('auditoria'); setAuditFilter('infra', document.querySelectorAll('#auditFilterRow .pill-btn')[1]); } },
+    { k: 'cnpj empresa punida inidonea lista negra cgu cnep ceis empreiteira corrupcao sancao fornecedor', t: '🚫 Lista Negra da CGU: Consultar CNPJ / Empresa Punida (CNEP & CEIS)', d: 'Cheque se uma empreiteira ou fornecedor está punido pela Lei Anticorrupção ou impedido de licitar', go: () => { openModule('auditoria'); setTimeout(() => $('cguSancaoQuery')?.focus(), 100); } },
     { k: 'aditivo contrato licitacao dispensa fracionamento 25% 50% lei 14133 sobrepreco obra reforma', t: 'Verificador de Aditivos e Dispensas sem Licitação (Lei 14.133/2021)', d: 'Teste valores de placas de obras e contratos contra os tetos legais de 2026', go: () => { openModule('auditoria'); setTimeout(() => $('audContTipo')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100); } },
     { k: 'internet celular vivo claro tim oi nio sva fatura cobranca anatel plano wi-fi wifi', t: 'Internet / Celular cobrando SVA ou plano caro', d: 'Modelo de contestação na Anatel (1331) e Consumidor.gov.br', go: () => { openModule('direitos'); $('dirModel').value = 'sva'; montaDireito(); } },
     { k: 'cancelar cancelamento multa fidelidade contrato operadora academia', t: 'Cancelamento negado ou multa abusiva', d: 'Direito de cancelamento simples (CDC + Anatel)', go: () => { openModule('direitos'); $('dirModel').value = 'cancel'; montaDireito(); } },
@@ -5912,6 +5971,105 @@ function runContractVerifier() {
             </div>
         </div>
     `;
+}
+
+// ==================== CONSULTA LISTA NEGRA DA CGU (CNEP & CEIS — v23) ====================
+let cguSancoesCache = null;
+
+async function getCguSancoes() {
+    if (cguSancoesCache) return cguSancoesCache;
+    const j = await fetchLocalOrGhJson('cgu-sancoes.json');
+    if (j && j.itens) {
+        cguSancoesCache = j;
+        if ($('cguSancoesBadge')) {
+            $('cguSancoesBadge').textContent = `${Number(j.cnpjsUnicos || Object.keys(j.itens).length).toLocaleString('pt-BR')} CNPJs`;
+        }
+    }
+    return cguSancoesCache;
+}
+
+function lookupCguSancao(data, queryRaw) {
+    if (!data || !data.itens) return [];
+    const q = String(queryRaw || '').trim();
+    if (!q) return [];
+    const digits = q.replace(/\D/g, '');
+    if (digits.length === 14 && data.itens[digits]) {
+        return [{ cnpj: digits, rec: data.itens[digits] }];
+    }
+    const qNorm = normMunKey(q);
+    if (digits.length < 4 && qNorm.length < 3) return [];
+    const hits = [];
+    for (const [cnpj, rec] of Object.entries(data.itens)) {
+        if ((digits.length >= 4 && cnpj.includes(digits)) || (qNorm.length >= 3 && normMunKey(rec[0]).includes(qNorm))) {
+            hits.push({ cnpj, rec });
+            if (hits.length >= 10) break;
+        }
+    }
+    return hits;
+}
+
+async function searchCguSancoes() {
+    const box = $('cguSancaoRes');
+    if (!box) return;
+    const q = ($('cguSancaoQuery')?.value || '').trim();
+    const data = await getCguSancoes();
+    if (!data) {
+        box.innerHTML = '<div class="subtitle">Base local da CGU ainda indisponível. Consulte direto em <a class="inline-link" href="https://portaldatransparencia.gov.br/sancoes/consulta" target="_blank" rel="noopener noreferrer">Portal da Transparência (CGU) ↗</a>.</div>';
+        return;
+    }
+    if (!q) {
+        box.innerHTML = `<div class="subtitle">Base sincronizada da CGU em <strong>${esc(data.atualizadoEm || '')}</strong> (${Number(data.cnpjsUnicos || 0).toLocaleString('pt-BR')} CNPJs únicos — CNEP Lei Anticorrupção + CEIS). Digite um CNPJ ou razão social acima para checar.</div>`;
+        return;
+    }
+    const digits = q.replace(/\D/g, '');
+    const hits = lookupCguSancao(data, q);
+    const liveUrl = digits.length >= 11
+        ? `https://portaldatransparencia.gov.br/sancoes/consulta?cpfCnpj=${encodeURIComponent(digits)}`
+        : 'https://portaldatransparencia.gov.br/sancoes/consulta';
+
+    if (!hits.length) {
+        box.innerHTML = `
+            <div class="insight ok">
+                <strong>✅ Nenhum registro encontrado na base local da CGU para "${esc(q)}".</strong><br>
+                Para confirmação integral em tempo real (incluindo sanções estaduais/municipais mais antigas), confira no portal oficial:
+                <div class="btn-wrap" style="margin-top:6px;">${lk('Conferir no Portal da Transparência (CGU)', liveUrl)}</div>
+            </div>
+        `;
+        return;
+    }
+
+    box.innerHTML = hits.map(({ cnpj, rec }) => {
+        const [nome, origem, tipo, fim, orgao, uf, multa, fund] = rec;
+        const cnpjFmt = fmtCnpj(cnpj);
+        const isCnep = origem === 'CNEP';
+        const actDen = regAction(() => openQuickDispatchModal({
+            tituloModal: `🚨 Denunciar Contratação de Empresa Punida (${origem})`,
+            esf: 'm',
+            tipo: 'mp',
+            temaCob: 'o',
+            temaNome: `Empresa Punida na CGU — ${nome}`,
+            fato: `A empresa ${nome} (CNPJ ${cnpjFmt}) consta na base oficial da Controladoria-Geral da União (${origem} — ${tipo}${fim && fim !== 'Sem informação' ? `, fim previsto: ${fim}` : ''}; órgão sancionador: ${orgao || 'CGU'}${uf ? '/' + uf : ''}${multa ? `; multa: R$ ${multa}` : ''}).`,
+            pergunta: `Solicito verificação imediata quanto à existência de contratos ativos, pagamentos ou participação em licitações envolvendo a empresa sancionada ${nome} (CNPJ ${cnpjFmt}), frente à ${fund || 'Lei nº 12.846/2013 (Lei Anticorrupção) e art. 156 da Lei nº 14.133/2021'}.`,
+            protLabel: `CGU ${origem} • ${nome.slice(0, 28)}`
+        }));
+        return `
+            <div class="insight ${isCnep ? 'alert' : 'warn'}">
+                <div style="display:flex; justify-content:space-between; gap:6px; flex-wrap:wrap; align-items:center;">
+                    <strong>${isCnep ? '🔴' : '🟠'} ${esc(nome)}</strong>
+                    <span class="sem-chip ${isCnep ? 'alert' : 'warn'}">${esc(origem)}</span>
+                </div>
+                <div class="metric-note" style="margin-top:3px;">
+                    <strong>CNPJ:</strong> <code>${esc(cnpjFmt)}</code> • <strong>Sanção:</strong> ${esc(tipo)}<br>
+                    <strong>Órgão:</strong> ${esc(orgao || 'CGU')}${uf ? ` (${esc(uf)})` : ''} • <strong>Fim da sanção:</strong> ${esc(fim || 'Sem informação')}${multa ? ` • <strong>Multa:</strong> R$ ${esc(multa)}` : ''}
+                    ${fund ? `<br><strong>Base legal:</strong> ${esc(fund)}` : ''}
+                </div>
+                <div class="btn-wrap" style="margin-top:6px;">
+                    <button data-act="${actDen}">🚀 Denunciar ao MP / TCE (1 Toque)</button>
+                    ${lk('Ver ficha na CGU', `https://portaldatransparencia.gov.br/sancoes/consulta?cpfCnpj=${encodeURIComponent(cnpj)}`)}
+                </div>
+            </div>
+        `;
+    }).join('');
 }
 
 // ==================== 10. ECONOMIA (CIDADE, ESTADO E PAÍS) + GUIA COMPLETO DE CÁLCULOS E LEIS (v20) ====================

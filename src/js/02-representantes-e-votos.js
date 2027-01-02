@@ -4,6 +4,7 @@ let orgaosUfCache = null;
 let siconfiCache = null;
 let siconfiRgfCache = null;
 let partidosTseCache = null;
+let cguEmendasCache = null;
 
 function normMunKey(s) {
     return String(s || '')
@@ -56,6 +57,48 @@ async function getPartidosTse() {
     const j = await fetchLocalOrGhJson('partidos-tse.json');
     if (j) partidosTseCache = j;
     return partidosTseCache || {};
+}
+
+async function getCguEmendas() {
+    if (cguEmendasCache) return cguEmendasCache;
+    const j = await fetchLocalOrGhJson('cgu-emendas.json');
+    if (j) cguEmendasCache = j;
+    return cguEmendasCache || null;
+}
+
+function lookupCguEmendaAutor(data, nome) {
+    if (!data || !data.autores || !nome) return null;
+    const key = normMunKey(nome);
+    if (data.autores[key]) return { key, stats: data.autores[key], anos: data.anos || [] };
+    const tokens = key.split(/\s+/).filter(t => t.length >= 3);
+    if (tokens.length < 2) return null;
+    for (const [k, stats] of Object.entries(data.autores)) {
+        if (tokens.every(t => k.includes(t))) return { key: k, stats, anos: data.anos || [] };
+    }
+    return null;
+}
+
+async function renderParlCguEmendas(nome, seq) {
+    const box = document.querySelector('#modalBody .js-cgu-emenda-box');
+    if (!box) return;
+    const data = await getCguEmendas();
+    if (seq !== modalSeq) return;
+    const hit = lookupCguEmendaAutor(data, nome);
+    if (!hit) {
+        box.innerHTML = '';
+        return;
+    }
+    const [qtd, emp, pago, funcs] = hit.stats;
+    const anosStr = (hit.anos || []).join('/');
+    box.innerHTML = `
+        <div class="insight" style="margin-top:8px;">
+            <strong>💸 Emendas Parlamentares (CGU ${esc(anosStr)}):</strong>
+            <strong>${qtd}</strong> emenda(s) mapeada(s) • Empenhado: <strong>${fmtCompact(emp)}</strong> • Pago: <strong>${fmtCompact(pago)}</strong>${funcs ? `<br><span style="color:var(--muted)">Áreas principais: ${esc(funcs)}</span>` : ''}
+            <div class="btn-wrap" style="margin-top:5px;">
+                ${lk('Ver emendas no Portal da Transparência (CGU)', `https://portaldatransparencia.gov.br/emendas/consulta?ordenarPor=autor&direcao=asc`)}
+            </div>
+        </div>
+    `;
 }
 
 function fmtCnpj(c) {
@@ -484,10 +527,12 @@ function btnContato(nome, email) {
 function openSenador(i) {
     const x = allSens[i]; if (!x) return;
     const c = x.CodigoParlamentar;
+    const emSeq = ++modalSeq;
     $('modalTitle').textContent = x.NomeParlamentar || 'Senador(a)';
     $('modalSub').textContent = `Senador(a) • ${x.SiglaPartidoParlamentar || 'S/P'}-${x.UfParlamentar || ''}` + (x.EmailParlamentar ? ` • ${x.EmailParlamentar}` : '');
     const perfUrl = c ? `https://www25.senado.leg.br/web/senadores/senador/-/perfil/${encodeURIComponent(c)}` : (x.UrlPaginaParlamentar || 'https://www25.senado.leg.br/web/senadores');
     $('modalBody').innerHTML = `
+        <div class="js-cgu-emenda-box"></div>
         <div class="subtabs">
             <button class="subtab-btn active" id="stSenV" onclick="loadSenVotos('${esc(c || '')}')">Votos</button>
             <button class="subtab-btn" id="stSenC" onclick="loadSenComissoes('${esc(c || '')}')">Comissões</button>
@@ -503,6 +548,7 @@ function openSenador(i) {
     `;
     btnContato(x.NomeParlamentar, x.EmailParlamentar);
     openModalUI();
+    renderParlCguEmendas(x.NomeParlamentar, emSeq);
     if (c) loadSenVotos(String(c));
     else $('senMBody').innerHTML = '<div class="subtitle">Código parlamentar indisponível.</div>';
 }
@@ -567,9 +613,11 @@ async function loadSenVotos(cod) {
 function openDeputado(id) {
     const d = allDeps.find(x => x.id === id);
     if (!d) return;
+    const emSeq = ++modalSeq;
     $('modalTitle').textContent = d.nome;
     $('modalSub').textContent = `Deputado(a) Federal • ${d.siglaPartido || 'S/P'}-${d.siglaUf}` + (d.email ? ` • ${d.email}` : '');
     $('modalBody').innerHTML = `
+        <div class="js-cgu-emenda-box"></div>
         <div class="subtabs">
             <button class="subtab-btn active" id="stG" onclick="loadDepGastos(${id})">Gastos/Mês</button>
             <button class="subtab-btn" id="stV" onclick="loadDepVotos(${id})">Votos</button>
@@ -586,6 +634,7 @@ function openDeputado(id) {
     `;
     btnContato(d.nome, d.email);
     openModalUI();
+    renderParlCguEmendas(d.nome, emSeq);
     loadDepGastos(id);
 }
 

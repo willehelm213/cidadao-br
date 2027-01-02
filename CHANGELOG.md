@@ -5,6 +5,12 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 
 ## [Unreleased]
 
+## [v23] — 2027-01-01
+### Adicionado
+- **Integração Segura com a API do Portal da Transparência (CGU — `scripts/sync-cgu-dados.mjs` + `.github/workflows/sync-cgu.yml`):** sincronização automatizada via Secret privado `CGU_API_KEY` no GitHub Actions (zero segredos expostos no frontend!) gerando duas novas bases públicas offline em `data/`:
+  - **🚫 Consulta Lista Negra da CGU (CNEP & CEIS — `data/cgu-sancoes.json`):** novo buscador instantâneo por CNPJ ou razão social dentro de **🔎 Radar de Inconsistências**, identificando empresas punidas pela **Lei Anticorrupção (12.846/2013)** ou impedidas de licitar (**Lei 14.133/2021**) com botão **🚀 Denunciar ao MP / TCE (1 Toque)** já preenchido.
+  - **💸 Emendas Parlamentares da CGU no Raio-X de Deputados e Senadores (`data/cgu-emendas.json`):** exibe total de emendas, valor **Empenhado vs. Pago** e principais áreas de destino ao abrir o perfil de qualquer Deputado Federal ou Senador.
+
 ## [v22] — 2027-01-01
 ### Adicionado
 - **Assinatura Rápida Completa Opcional (exigida por TCEs/Ouvidorias):** novos campos locais opcionais de **CPF/RG** e **Endereço/Bairro** com opção *"Incluir identificação completa nos pedidos oficiais"* (evitando devolução de protocolo por falta de qualificação — ex.: RN nº 20/2022 do TCE-MT) + preenchimento automático da assinatura no **E-mail a Parlamentares**.

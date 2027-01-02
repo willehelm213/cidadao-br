@@ -44,6 +44,8 @@ Portal de cidadania **100% client-side** (sem servidor pago, sem rastreadores e 
 | `data/eleitos/<UF>.json` | **5.568 municípios** (Prefeitos, Vices e **58.174 Vereadores** de 2024 com votos, patrimônio e redes sociais) + eleitos estaduais 2022/2026 |
 | `data/siconfi-entes.json` | **5.598 CNPJs oficiais** de Prefeituras e Estados (Tesouro Nacional / SICONFI) |
 | `data/siconfi-rgf.json` | Indicadores oficiais de **Folha de Pessoal (% da RCL — LRF)** das **27 UFs** e municípios (SICONFI) |
+| `data/cgu-sancoes.json` | **Lista Negra oficial da CGU (CNEP Lei Anticorrupção + CEIS)** para checagem instantânea de CNPJs de empreiteiras/fornecedores |
+| `data/cgu-emendas.json` | Resumo oficial de **Emendas Parlamentares da CGU** (empenhado, pago e áreas por parlamentar) |
 | `data/partidos-tse.json` | **30 partidos registrados** no TSE (sigla, número e nome oficial) |
 | `data/ies-uf.json` | **Universidades Públicas e Institutos Federais (IFs)** das 27 UFs |
 | `data/orgaos-uf.json` | Diretório auditado de Governo, Assembleia, TCE, MP, Defensoria e e-mails/links diretos de Ouvidorias das 27 UFs |
